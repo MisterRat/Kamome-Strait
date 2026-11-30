@@ -116,6 +116,8 @@ SIMS.add({
     drillStep(dt || 0, camMode == 1 && started && !RPL.on);
     if (started && !paused) cmdStep();
     if (started && !paused) mgStep(dt || 0);
+    if (started && !paused) tdStep(dt || 0);
+    if (started && !paused) eatStep(dt || 0) /* the enemy's anti-tank in-game guns */;
     if (!paused) iphStep(dt || 0);
   },
   /* at the gunner's sights the mouse lays the in-game gun (the sights piece): a click captures the pointer, then the left button fires the 75
@@ -173,6 +175,9 @@ SIMS.add({
     TANK.peri = !!st.peri;
     orbReset() /* out of the orbit view, as the camera key does going to first person */;
   },
+  canBail: true,
+  bail: () => (TDMG.bailT = IPH.t, tdBail()) /* the pause menu's Bail out: at once */,
+  shake: () => (TDMG ? TDMG.shake : 0),
   hudLate: (dt) => (gsightHud(), tankHudLate(), cmdHud(dt)),
   /* the camera's field of view: in first person the station's (the eye's hint: a sight's, the periscope's, the compartment's), else 65 */
   view: (dt, f) => {
@@ -198,6 +203,8 @@ SIMS.add({
     mgReset();
     gunReset();
     iphReset();
+    tdReset();
+    eatClear();
     tankSettle();
     BA.update(pos, true) /* the ground round her, all at once */;
     TANK.trav = 0;
@@ -246,7 +253,8 @@ SIMS.add({
     ['coach', 'shrink coach panel', ['KeyK'], null],
     ['quality', 'graphics: Auto / Low / Medium / High', ['KeyN'], null],
     ['mute', 'sound on / off', ['KeyU'], null],
-    ['bail', '', [], null],
+    ['bail', 'bail out (press twice)', ['KeyJ'], null],
+    ['ext', 'the fire extinguishers', ['KeyX'], null],
     ['trimDn', '', [], null],
     ['trimUp', '', [], null],
     ['trimRL', '', [], null],
@@ -319,7 +327,8 @@ SIMS.add({
       applyQuality();
       note('GRAPHICS: ' + QL.mode.toUpperCase());
     },
-    bail: () => {},
+    bail: () => tdBail() /* J twice */,
+    ext: () => tdExtinguish(),
     guide: () => {},
   },
   /* the on-screen boxes (the shared display options): the minimap, the compass strip and the controls box for now; the page's other
@@ -380,7 +389,7 @@ function tankHudLate() {
   r.style.display = (drv || camMode != 1) && started && !paused && !PHOTO.on ? '' : 'none';
   if (r.style.display === '') {
     const G = ['R', 'N', '1st', '2nd', '3rd', '4th', '5th'][DRV.gear];
-    r.innerHTML = (DRV.engine ? '' : DRV.crank > 0 ? 'STARTING &middot; ' : 'ENGINE OFF' + (DRV.battery ? '' : ', BATTERY OFF') + ' &middot; ') + G + (DRV.shift > 0 ? ' &middot; SHIFTING' : '') + (DRV.clutch > 0.5 ? ' &middot; CLUTCH' : '') + ' &middot; ' + Math.round(Math.abs(DRV.v) * 3.6) + ' km/h &middot; ' + Math.round(DRV.rpm / 10) * 10 + ' rpm' + (DRV.park && Math.abs(DRV.v) < 0.1 ? ' &middot; PARKED' : '');
+    r.innerHTML = (DRV.engine ? '' : DRV.crank > 0 ? 'STARTING &middot; ' : 'ENGINE OFF' + (DRV.battery ? '' : ', BATTERY OFF') + ' &middot; ') + G + (DRV.shift > 0 ? ' &middot; SHIFTING' : '') + (DRV.clutch > 0.5 ? ' &middot; CLUTCH' : '') + ' &middot; ' + Math.round(Math.abs(DRV.v) * 3.6) + ' km/h &middot; ' + Math.round(DRV.rpm / 10) * 10 + ' rpm' + (DRV.park && Math.abs(DRV.v) < 0.1 ? ' &middot; PARKED' : '') + tdText();
   }
 }
 /* the tank's Hardcore options (the shared FM piece switches and saves them; the Hardcore tab shows them) */

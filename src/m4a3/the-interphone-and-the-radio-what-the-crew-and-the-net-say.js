@@ -46,6 +46,7 @@ CMD_ORD.push(
   [
     'RADIO - AIR SUPPORT ON WHAT I LOOK AT',
     () => {
+      if (TDMG.radio) return note('THE RADIO IS OUT');
       const t = gunTarget(),
         p = t ? t.p : pos.clone();
       iphSay('COMMANDER', 'KAMOME CONTROL, THIS IS TANK SIX-FOUR: REQUEST AIR SUPPORT, ENEMY ' + (t ? 'AT THE TARGET I AM MARKING' : 'NEAR MY POSITION') + ', OVER', true);
@@ -57,6 +58,7 @@ CMD_ORD.push(
   [
     'RADIO - REPORT POSITION',
     () => {
+      if (TDMG.radio) return note('THE RADIO IS OUT');
       const g = Math.round(((((-TANK.hdg * 180) / Math.PI) % 360) + 360) % 360);
       iphSay('COMMANDER', 'BAKER SIX, THIS IS SIX-FOUR: AT ' + Math.round(pos.x) + ' ' + Math.round(-pos.z) + ', HEADING ' + String(g).padStart(3, '0') + ', ' + (G75.ready.AP + G75.floor.AP + G75.ready.HE + G75.floor.HE + G75.ready.SMK + G75.floor.SMK) + ' ROUNDS, OVER', true);
       iphSay('BAKER SIX', 'SIX-FOUR, ROGER, OUT', true);

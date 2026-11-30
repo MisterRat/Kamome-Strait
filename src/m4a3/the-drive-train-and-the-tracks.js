@@ -235,12 +235,13 @@ function tankDrive(h) {
   if (hc) dtControlsHC(h);
   else (dtControls(h), dtAuto(h), (DRV.clutch = 0));
   dtStarter(h);
+  if (TDMG && (TDMG.eng || TDMG.out)) (DRV.engine = false), (DRV.crank = 0) /* the engine knocked out, or the crew gone (the damage piece) */;
   const g = 9.81,
     m = DT.M,
     hd = TANK.hdg;
   DRV.kind = BA.kind(pos.x, pos.z);
   const mu = DT.MU[DRV.kind] ?? 0.6,
-    crr = DT.CRR[DRV.kind] ?? 0.05;
+    crr = (DT.CRR[DRV.kind] ?? 0.05) + (TDMG && TDMG.track ? 3 : 0) /* a thrown track: she cannot move */;
   /* the engine: on the clutch with the tracks turning it, else slipping the clutch to pull away */
   const ratio = DT.G[DRV.gear] * DT.FD,
     wrpm = ratio ? (Math.abs(DRV.v) / DT.R) * Math.abs(ratio) * (60 / (2 * Math.PI)) : 0,

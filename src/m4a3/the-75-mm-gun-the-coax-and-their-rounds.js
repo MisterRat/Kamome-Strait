@@ -44,7 +44,7 @@ const G75 = {
 };
 const D2R_ = Math.PI / 180;
 /* the hand-loading times: the ready rack and the floor bins (game mode half) */
-const g75LoadT = (fromReady) => (fromReady ? 3 : 8) * (FM.use('load') ? 1 : 0.5) /* 20 rounds a minute at most; the floor bins an estimate */;
+const g75LoadT = (fromReady) => (fromReady ? 3 : 8) * (FM.use('load') ? 1 : 0.5) * (TDMG && TDMG.crew < 5 ? 1.6 : 1) /* a man down: slower */ /* 20 rounds a minute at most; the floor bins an estimate */;
 /* the in-game gun's line in the world, and its muzzle */
 function g75Dir(out) {
   const c = Math.cos(TANK.elev);
@@ -94,7 +94,7 @@ function gunRange(id, range) {
 }
 /* lay the in-game gun toward its demand at the mount's rates; the stabilizer holds the elevation in the world */
 function g75Lay(dt) {
-  const tr = 24 * D2R_,
+  const tr = (TDMG && TDMG.ring ? 2 : 24) * D2R_ /* a jammed turret ring: by hand (the damage piece) */,
     er = 5 * D2R_;
   let d = ((G75.trD - TANK.trav + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
   TANK.trav += Math.max(-tr * dt, Math.min(tr * dt, d * Math.min(1, dt * 8)));
@@ -104,6 +104,7 @@ function g75Lay(dt) {
 /* the loader: the round called, from the ready rack if it has one, else from the floor; between shots he refills the ready rack */
 function g75Loader(dt) {
   G75.last += dt;
+  if (TDMG && TDMG.gun) return void (G75.loading = null) /* the in-game gun out of action (the damage piece) */;
   if (G75.loading) {
     if ((G75.load -= dt) <= 0) {
       G75.loaded = G75.loading;
@@ -281,6 +282,7 @@ function g75Impact(s, hit) {
     fxAdd(p.clone(), hit.ground ? 0x8a7a60 : 0x555555, 1.5, 6, 1.5, 1.5, false);
     if (!hit.ground) SND.boom(p, 0.6);
   }
+  eatNear(p) /* its crew duck (the enemy's anti-tank in-game guns) */;
   if (!R.bullet || hit.board) for (const fn of G75.hooks) fn(s, hit);
 }
 /* each frame: lay the in-game gun, load, fire the coax if held, fly the rounds, recoil back */

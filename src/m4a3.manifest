@@ -28,6 +28,8 @@ m4a3/the-drive-train-and-the-tracks.js
 m4a3/the-driver-s-compartment-station-4-buttoned-up.js
 m4a3/the-75-mm-gun-the-coax-and-their-rounds.js
 m4a3/the-machine-guns-the-50-on-the-roof-and-the-bow-30.js
+m4a3/hits-and-damage-what-strikes-her-and-what-it-does.js
+m4a3/the-enemy-anti-tank-in-game-gun-type-1-47-mm.js
 m4a3/the-gunner-s-sights-m10c-periscope-and-m70f-telescope.js
 m4a3/the-loader-s-station-the-breech-and-the-ready-rack.js
 shared/mission-and-replay-state-what-every-simulator-reads.js
@@ -221,6 +223,7 @@ m4a3/the-commander-s-orders-the-driver-the-route-and-the-map.js
 m4a3/the-commander-s-fire-commands-the-ai-gunner.js
 m4a3/the-interphone-and-the-radio-what-the-crew-and-the-net-say.js
 m4a3/training-drills-the-commander-and-the-bow-gunner.js
+m4a3/training-drills-the-enemy-on-the-range.js
 shared/loop.js
 shared/time-of-day-and-weather.js
 shared/runway-lights-edges-centreline-green-thresholds.js
