@@ -135,6 +135,7 @@ function tmisStep(dt) {
 }
 function tmisEnd(won, G) {
   TMIS.done = true;
+  campEnd(won) /* the campaign moves on (the campaign piece) */;
   const men = (TMIS.sq || []).reduce((a, s) => a + infAlive(s).length, 0),
     all = (TMIS.sq || []).length * 12 || 1,
     s = won ? Math.round(drillMark(TMIS.t, 300, 1200, 25) + drillMark(TDMG.hits, 2, 15, 20) + (TDMG.pens ? 0 : 15) + (men / all) * 30 + drillMark(INF.aloneT, 10, 120, 10)) : 0;
@@ -173,6 +174,20 @@ SIMS.add({
   id: 'm4a3',
   missions: TMIS_LIST,
   missionPick: (it, first) => {
+    if (it[0] === 'camp') {
+      /* the campaign: its next mission (the campaign piece) */
+      const id = CAMP_ORDER[Math.min(CAMP.i, CAMP_ORDER.length - 1)];
+      it = TMIS_LIST.find((m) => m[0] === id) || it;
+      reset();
+      CAMP.on = true;
+      TDMG.crew = CAMP.crew;
+      paused = false;
+      camMode = 1;
+      tmisSetup(it[0]);
+      cp.copy(TANK.toW(new THREE.Vector3(-15, 7, 0)).add(pos));
+      if (STATION.stn !== it[3]) STATION.take(it[3]);
+      return note('CAMPAIGN: ' + it[1].toUpperCase());
+    }
     reset() /* the park, every enemy cleared (the role's spawn) */;
     paused = false;
     camMode = 1;

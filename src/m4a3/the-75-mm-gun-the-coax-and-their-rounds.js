@@ -44,7 +44,7 @@ const G75 = {
 };
 const D2R_ = Math.PI / 180;
 /* the hand-loading times: the ready rack and the floor bins (game mode half) */
-const g75LoadT = (fromReady) => (fromReady ? 3 : 8) * (FM.use('load') ? 1 : 0.5) * (TDMG && TDMG.crew < 5 ? 1.6 : 1) /* a man down: slower */ /* 20 rounds a minute at most; the floor bins an estimate */;
+const g75LoadT = (fromReady) => (fromReady ? 3 : 8) * (FM.use('load') ? 1 : 0.5) * (TDMG && TDMG.crew < 5 ? 1.6 : 1) /* a man down: slower */ * (typeof campXP === 'function' ? campXP() : 1) /* the crew's experience (the campaign) */ /* 20 rounds a minute at most; the floor bins an estimate */;
 /* the in-game gun's line in the world, and its muzzle */
 function g75Dir(out) {
   const c = Math.cos(TANK.elev);
