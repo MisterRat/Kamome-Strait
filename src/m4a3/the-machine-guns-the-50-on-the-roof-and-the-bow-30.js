@@ -49,6 +49,7 @@ function mgFire(id, dt, p, d) {
       scene.add(s.spr);
     }
     if (G75.shells.length < 200) G75.shells.push(s);
+    SND.guns(true);
   }
 }
 /* each frame: F held at the commander's head-out view fires the .50, at the bow gunner's the .30 */

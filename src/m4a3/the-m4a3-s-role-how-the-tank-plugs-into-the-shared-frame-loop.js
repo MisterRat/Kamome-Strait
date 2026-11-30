@@ -146,7 +146,7 @@ SIMS.add({
   drillSplit: (stn) => stn === 1 /* the commander: his orders on the left, a drill on the right */,
   drillSay: (who, txt) => iphSay(who, txt) /* the instructor on the interphone strip */,
   drillWho: () => 'COMMANDER',
-  drillHC: () => ['gearbox', 'start', 'roll', 'sights', 'load'].some((k) => FM.use(k)),
+  drillHC: () => ['gearbox', 'start', 'roll', 'sights', 'load', 'tracks'].some((k) => FM.use(k)),
   drillTitle: (stn) => (stn === 1 ? 'COMMANDER' : stn === 2 ? 'GUNNER' : stn === 3 ? 'LOADER' : stn === 5 ? 'BOW GUNNER' : 'DRIVER'),
   /* first person: the station's eye (TANK.EYE), turned by its own look and the head. Through the driver's M6 periscope the head turns the
      periscope (it rotates in the hatch) and tilts it a little for near or far; the field is narrow (the window mask: tankHudLate) */
@@ -293,6 +293,8 @@ SIMS.add({
   act: {
     camera: () => {
       if (ROAM.on) return roamExit();
+      /* Hardcore: no outside view in a mission (the PCE's rule) */
+      if (camMode == 1 && FM.use('outside') && TMIS && TMIS.on && TMIS.on !== 'free' && !TMIS.done) return note('HARDCORE: NO OUTSIDE VIEW IN A MISSION');
       camMode ^= 1;
       if (camMode == 1) orbReset();
     },
@@ -404,4 +406,4 @@ function tankHudLate() {
   }
 }
 /* the tank's Hardcore options (the shared FM piece switches and saves them; the Hardcore tab shows them) */
-SIMS.add({ id: 'm4a3', hcKeys: ['gearbox', 'start', 'roll', 'sights', 'load'] });
+SIMS.add({ id: 'm4a3', hcKeys: ['gearbox', 'start', 'roll', 'sights', 'load', 'tracks', 'outside'] });

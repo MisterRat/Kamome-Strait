@@ -166,6 +166,7 @@ function g75Fire() {
   fxAdd(p.clone().addScaledVector(d, 1.2), 0xffc070, 1.4, 4.5, 0.12, 0, true);
   fxAdd(p.clone().addScaledVector(d, 3), 0x9a8a70, 2, 7, 1.4, 1.5, false);
   SND.boom(p, 1.6);
+  if (camMode == 1 && STATION.stn >= 2 && STATION.stn <= 3) SND.burst(500, 60, 0.6, 0.9, 0.7) /* inside the turret: the report and the breech's clang, heavier */;
   return true;
 }
 /* the coax: about 500 rounds a minute while held; every fifth a tracer */
@@ -189,6 +190,7 @@ function g75Coax(dt, on) {
       scene.add(s.spr);
     }
     if (G75.shells.length < 160) G75.shells.push(s);
+    SND.guns(true) /* the machine guns' voice (shared) */;
   }
 }
 /* a board (a drill's): where segment a -> b passes through its panel, else null */

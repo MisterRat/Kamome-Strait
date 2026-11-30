@@ -70,6 +70,7 @@ function tdHit(p, dir, kind, range) {
   TDMG.hits++;
   TDMG.shake = Math.max(TDMG.shake, kind === 'bullet' ? 0.05 : 0.6);
   if (kind !== 'bullet') SND.boom(p, kind === 'mortar' ? 0.7 : 1);
+  tdRing(kind !== 'bullet') /* the hit ringing on her armour (the voices piece) */;
   if (TDMG.practice) return void (kind !== 'bullet' && tdSay('HIT - ' + face.replace('turret', 'TURRET ').toUpperCase()));
   if (R.track && (face === 'side' || face === 'front' || face === 'rear') && Math.random() < R.track) return tdPart('track');
   const ch = (R[face] || 0) * Math.pow(0.5, (range || 0) / R.falloff);
@@ -99,6 +100,10 @@ function tdPart(k) {
 /* each frame: the fire, the effects on her (the gun, the turret, the engine: read where they act), the shake */
 function tdStep(dt) {
   TDMG.shake = Math.max(0, TDMG.shake - dt * 1.5);
+  /* Hardcore: a careless turn throws a track (a lateral hauled full at speed for more than a second) */
+  if (FM.use('tracks') && !TDMG.track && Math.abs(DRV.v) > 6 && Math.max(DRV.latL || 0, DRV.latR || 0) > 0.9) {
+    if ((TDMG.turnT = (TDMG.turnT || 0) + dt) > 1.2 && Math.random() < dt * 0.6) tdPart('track');
+  } else TDMG.turnT = 0;
   if (TDMG.gun) G75.loaded = null;
   if (TDMG.eng) DRV.engine = false;
   if (TDMG.fire > 0 && !TDMG.out) {
