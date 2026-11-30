@@ -10,8 +10,8 @@
      8  The stalled tank    a Sherman stopped by a mine in front of the line: hold it for five minutes until the M32 comes, against the
                             engineers sent to blow it; the tow route mined
      9  Hill 56             caves on three sides of the hill, mines in the gaps between; two squads onto the top
-     10 The bridge          the coral road's bridge over the lagoon's tip: a 47 mm covers it from the far side, a demolition party is
-                            setting its charges: kill them before the charges are set (a minute's work at its middle) */
+     10 The bridge          the coral road's longest causeway bridge on the neck to Port Ugaki: a 47 mm covers it from the far end,
+                            a demolition party is setting its charges: kill them before the charges are set (a minute's work at its middle) */
 const TSPEC = {};
 const tPlace = (x, z, h) => {
   pos.set(x, 0, z);
@@ -30,13 +30,22 @@ TSPEC.m1 = {
   title: 'Mission 1: The landing',
   what: 'Off the LCM on Beach Orange and up the beach exit to Camp Buckner: the exit is mined, the engineers have taped a lane through.',
   set(M) {
-    const [bx, bz] = LAND.P.beach;
-    tPlace(bx - 50, bz + 130, hSouth) /* just off the LCM's ramp, on the sand */;
-    M.lcm = en5Mesh(MODELS.get('us-lcm3'), bx - 50, Math.max(WORLD.hm(bx - 50, bz + 105), -0.5), bz + 105, hSouth);
+    const F = FS.army.find((a) => a.id === 'beach'),
+      [bx, bz] = F ? [F.O.x, F.O.z] : LAND.P.beach,
+      inl = (d) => (F ? F.w(0, -d) : [bx, bz + d]) /* inland from the water's edge (the site's frame: d < 0 inland) */;
+    const [tx, tz] = inl(45),
+      [cx, cz] = LAND.P.camp;
+    tPlace(tx, tz, facing(tx, tz, cx, cz));
+    const [lx, lz] = inl(-12);
+    M.lcm = en5Mesh(MODELS.get('us-lcm3'), lx, SEA.Y, lz, TANK.hdg) /* the LCM at the water's edge, her ramp down */;
     /* the mines across the exit, a lane through them, its tapes */
-    for (let x = bx - 150; x <= bx + 50; x += 7) if (Math.abs(x - (bx - 50)) > 6) en5Mine(x, bz + 230 + ((x * 7) % 9) - 4);
+    const [ex, ez] = inl(190);
+    for (let u = -100; u <= 100; u += 7) if (Math.abs(u) > 6) {
+      const [x, z] = F ? F.w(u, -190 + ((u * 7) % 9) - 4) : [ex + u, ez];
+      en5Mine(x, z);
+    }
     const { part, bx: B } = GX;
-    en5Mesh([-1, 1].map((s) => part(B(40, 0.05, 0.08), 0xf2f2ea, 0, 0.35, s * 5)), bx - 50, WORLD.hm(bx - 50, bz + 230), bz + 230, hSouth);
+    en5Mesh([-1, 1].map((s) => part(B(40, 0.05, 0.08), 0xf2f2ea, 0, 0.35, s * 5)), ex, WORLD.hm(ex, ez), ez, TANK.hdg);
     iphSay('BEACHMASTER', 'SIX-FOUR, THE EXIT IS MINED - KEEP BETWEEN THE TAPES. OUT', true);
   },
   goals: () => [['Through the mines with both tracks', !TDMG.track], ['At Camp Buckner', near2([pos.x, pos.z], LAND.P.camp, 60)]],
@@ -69,20 +78,22 @@ TSPEC.m5 = {
     islDitch(true);
     tPlace(10250, 27250, hWest);
     M.nests = [
-      [9150, 27100],
-      [9100, 27450],
+      [8950, 27100],
+      [8900, 27450],
     ].map(([x, z]) => en5Cave(x, z, hEast));
-    en5Reg(9520, 27250);
-    M.eng = infSquad('us', 10200, 27250, [[9520, 27250]], 6, hWest);
+    const [dx, dz] = LAND.P.ditch;
+    M.edge = [dx + 22, dz];
+    en5Reg(dx + 20, dz);
+    M.eng = infSquad('us', 10200, 27250, [M.edge], 6, hWest);
     M.eng.name = 'ENGINEERS';
     M.work = 0;
     iphSay('BAKER SIX', 'SIX-FOUR, TAKE THE ENGINEERS UP TO THE DITCH AND COVER THEM WHILE THEY BRIDGE IT. OUT', true);
   },
   tick(M, dt) {
-    if (!LAND.bridged && sqAt(M.eng, [9520, 27250], 12) && !M.eng.pin) M.work += dt;
+    if (!LAND.bridged && sqAt(M.eng, M.edge, 12) && !M.eng.pin) M.work += dt;
     if (!LAND.bridged && M.work > 60) islDitch(false), iphSay('ENGINEERS (PHONE)', 'TANK, THE DITCH IS BRIDGED - COME ON OVER');
   },
-  goals: (M) => [['The ditch bridged', LAND.bridged], ['Across the ditch', pos.x < 9440]],
+  goals: (M) => [['The ditch bridged', LAND.bridged], ['Across the ditch', pos.x < LAND.P.ditch[0] - 40]],
   fail: (M) => !infAlive(M.eng).length && !LAND.bridged,
 };
 TSPEC.m6 = {
@@ -97,7 +108,7 @@ TSPEC.m6 = {
       [8950, 27500],
     ].map(([x, z]) => en5Cave(x, z, hEast));
     M.caves.forEach((c) => (c.t.hp = c.t.hp0 = 1e9)) /* sealed from above, not shot out */;
-    M.sq = M.caves.map((c, i) => infSquad('us', 9650, 26950 + i * 300, [[9150, c.port.z + (i - 1) * 120], [c.port.x - 25, c.port.z]], 10, hWest));
+    M.sq = M.caves.map((c, i) => infSquad('us', 9650, 26950 + i * 300, [[LAND.P.ditch[0] - 30, c.port.z + (i - 1) * 120], [c.port.x - 25, c.port.z]], 10, hWest));
     M.held = [0, 0, 0];
     iphSay('BAKER SIX', 'SIX-FOUR, BLOWTORCH AND CORKSCREW ON THE THREE CAVES. HOLD THE PORTS. OUT', true);
   },
@@ -178,22 +189,27 @@ TSPEC.m9 = {
 };
 TSPEC.m10 = {
   title: 'Mission 10: The bridge',
-  what: 'The coral road\'s bridge over the lagoon\'s tip: a 47 mm covers it from the far side and a demolition party is setting its charges. Stop them before they are set (a minute at its middle).',
+  what: 'The coral road north up the neck to Port Ugaki crosses the water on a 540 m causeway bridge: a 47 mm covers it from the far end and a demolition party is setting its charges at the middle. Stop them before the charges are set (a minute\'s work).',
   set(M) {
-    const [bx, bz] = LAND.P.bridge;
-    tPlace(bx + 900, bz + 60, hWest);
-    M.gun = eatAdd(bx - 260, bz + 10, hEast);
-    M.party = infSquad('jp', bx - 70, bz, [[bx, bz]], 6, hEast);
+    const B = LAND.bridge();
+    M.B = B;
+    const [sx, sz] = B ? B.at(B.ia - 40) : [2390, 23330],
+      [nx, nz] = B ? B.at(B.ib + 12) : [2412, 22200],
+      [mx, mz] = B ? B.mid : [2440, 22520];
+    M.mid = [mx, mz];
+    M.south = B ? B.at(B.ia - 4) : [2425, 22923];
+    tPlace(sx, sz, facing(sx, sz, mx, mz));
+    M.gun = eatAdd(nx + 30, nz, facing(nx, nz, sx, sz));
+    M.party = infSquad('jp', nx, nz, [[mx, mz]], 6, facing(nx, nz, mx, mz));
     M.work = 0;
     M.blown = false;
-    iphSay('BAKER SIX', 'SIX-FOUR, THEY ARE MINING THE BRIDGE. GET THERE BEFORE IT GOES. OUT', true);
+    iphSay('BAKER SIX', 'SIX-FOUR, THEY ARE MINING THE BRIDGE ON THE NECK. GET THERE BEFORE IT GOES. OUT', true);
   },
   tick(M, dt) {
-    const [bx, bz] = LAND.P.bridge;
-    if (!M.blown && sqAt(M.party, [bx, bz], 10)) M.work += dt;
-    if (!M.blown && M.work > 60) (M.blown = true), explode(new THREE.Vector3(bx, 4, bz), 20), LAND.bridgeM && (LAND.bridgeM.visible = false), iphSay('BAKER SIX', 'THE BRIDGE IS DOWN', true);
+    if (!M.blown && sqAt(M.party, M.mid, 10)) M.work += dt;
+    if (!M.blown && M.work > 60) (M.blown = true), explode(new THREE.Vector3(M.mid[0], 0, M.mid[1]), 20), iphSay('BAKER SIX', 'THE BRIDGE IS DOWN', true);
   },
-  goals: (M) => [['The demolition party', !infAlive(M.party).length], ['The 47 mm', M.gun.t.dead], ['At the bridge', near2([pos.x, pos.z], [LAND.P.bridge[0] + 80, LAND.P.bridge[1]], 50)]],
+  goals: (M) => [['The demolition party', !infAlive(M.party).length], ['The 47 mm', M.gun.t.dead], ['At the bridge', near2([pos.x, pos.z], M.south, 60)]],
   fail: (M) => M.blown,
 };
 /* the menu: after mission 3, in order */
@@ -202,7 +218,6 @@ for (const id of ['m4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10']) TMIS_LIST.push([id
 /* setting up and running one (the mission piece calls these for a TSPEC mission) */
 function tspecSet(id) {
   islBuild();
-  if (LAND.bridgeM) LAND.bridgeM.visible = true;
   const M = (TMIS.M = { id });
   TSPEC[id].set(M);
   TMIS.sq = M.sq || [];

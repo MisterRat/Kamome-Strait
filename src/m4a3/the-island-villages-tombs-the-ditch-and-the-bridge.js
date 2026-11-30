@@ -1,20 +1,20 @@
 /* THE ISLAND (PLAN_M4A3_Sherman_Tank 4, 12; T7): the named places of the land west of Camp Buckner, checked against this world's ground
-   (the heights: PLAN 4.1's table put some in the lagoon or the bay; LAND.P has them where the land is), and what stands there:
+   (the sea is at SEA.Y, -7.97 m: the low ground between it and 0 m is land, the coastal flats and marsh), and what stands there:
      villages      Uezato, Tabaru, Tomari, Nakama: Okinawan houses (low walls, hipped roofs of red tile) in their plots; solid (PHYS)
      tombs         turtle-back tombs on Kagi Ridge's east slope (the enemy's pillboxes in mission 4: their doors are fire ports)
      the ditch     the tank ditch across the open ground below Kagi Ridge: 2.3 m deep with wire, a tank cannot cross it (a solid box,
                    PHYS) until the engineers bridge it (mission 5); a strip drawn on the ground and its spoil bank
-     the bridge    the coral road's bridge over the lagoon's southern tip (mission 10)
+     the bridge    the army's coral road north up the neck to Port Ugaki crosses the water on three causeway bridges (the world's
+                   own, WORLD.RT); mission 10 is fought at the longest, 540 m (LAND.bridge() finds it)
    The world's own coral walls and windbreaks are the fields' (the battle area). The places in the world (x, z): */
 var LAND = {
   P: {
     camp: [13100, 27700],
     beach: [13300, 27250] /* Beach Orange, the east shore */,
-    able: [12000, 26600] /* the start line */,
-    uezato: [11000, 26650],
-    tabaru: [11000, 27600],
-    bridge: [10170, 26880] /* across the lagoon's tip, east-west */,
-    ditch: [9500, 27250] /* its middle; it runs north-south, 500 m */,
+    able: [11150, 26800] /* Phase Line Able: the army's site (FS.army 'front') */,
+    uezato: [9650, 26650] /* west of the marsh pond */,
+    tabaru: [9700, 27500],
+    ditch: [9150, 27250] /* its middle; it runs north-south, 500 m, below Kagi Ridge */,
     kagi: [8200, 27000] /* Kagi Ridge's crest */,
     tombs: [8800, 27350],
     tomari: [5700, 27600] /* the grove and the village behind the ridge */,
@@ -47,15 +47,7 @@ function islTomb() {
     part(bx(0.15, 0.8, 0.7), 0x0b0b0a, 1.0, 0.7, 0) /* the door */,
   ];
 }
-/* the bridge: a coral-stone causeway bridge of five arches, 120 m, 6 m wide, its deck 4 m over the water, along +x */
-function islBridge() {
-  const { part, bx } = GX,
-    ST = 0xc4b896;
-  const P = [part(bx(120, 0.6, 6), ST, 0, 4.0, 0), ...[-1, 1].map((s) => part(bx(120, 0.6, 0.3), ST, 0, 4.6, s * 2.85))];
-  for (let i = 0; i <= 5; i++) P.push(part(bx(3, 6, 6), ST, -60 + i * 24, 0.7, 0));
-  return P;
-}
-const islLand = (x, z) => WORLD.hm(x, z) > 1.5;
+const islLand = (x, z) => WORLD.hm(x, z) > SEA.Y + 2;
 /* build what stands on the island, once (it stays with the world) */
 function islBuild() {
   if (LAND.built) return;
@@ -79,12 +71,6 @@ function islBuild() {
   village(LAND.P.nakama, 8);
   const m = new THREE.Mesh(acc.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true }));
   scene.add(m);
-  /* the bridge (not solid: she drives over it in mission 10, on its deck: a surface) */
-  const [bx0, bz0] = LAND.P.bridge,
-    br = new THREE.Mesh(new GX.Acc().add(islBridge(), GX.xf(0, 0, 0, 0)).geometry(), new THREE.MeshLambertMaterial({ vertexColors: true }));
-  br.position.set(bx0, 0, bz0);
-  scene.add(br);
-  LAND.bridgeM = br;
   /* the ditch: a dark strip and its spoil bank, and its solid until it is bridged */
   const [dx, dz] = LAND.P.ditch,
     { part, bx } = GX,
@@ -118,3 +104,17 @@ function islTombPost(x, z, yaw) {
   EN5.caves.push(c);
   return c;
 }
+/* the coral road's longest bridge on the neck to Port Ugaki: its two ends and its middle (world points), and the road's points */
+LAND.bridge = () => {
+  const R = WORLD.RT.list().find((r) => r.coral && r.to === 'navjp');
+  if (!R) return null;
+  let best = null;
+  for (let k = 0, s = -1; k <= R.n; k++) {
+    const b = k < R.n && !isNaN(R.y[k]);
+    if (b && s < 0) s = k;
+    if (!b && s >= 0) ((!best || k - s > best[1] - best[0]) && (best = [s, k - 1])), (s = -1);
+  }
+  if (!best) return null;
+  const at = (k) => [R.x[Math.max(0, Math.min(R.n - 1, k))], R.z[Math.max(0, Math.min(R.n - 1, k))]];
+  return { R, a: at(best[0]), b: at(best[1]), mid: at((best[0] + best[1]) >> 1), ia: best[0], ib: best[1], at };
+};

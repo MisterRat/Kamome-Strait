@@ -1,5 +1,5 @@
 /* THE CAMPAIGN, DEPOT MIKAWA AND NAVAL GUNFIRE (PLAN_M4A3_Sherman_Tank 12; T8).
-     the campaign   the missions in order (1 to 11): the menu's Campaign line plays the next one; a mission won moves the front on (the
+     the campaign   the missions in order (1 to 12): the menu's Campaign line plays the next one; a mission won moves the front on (the
                     next one), lost it is played again. The crew keep their experience (each mission won: the loader a little quicker,
                     up to a fifth), and a man lost stays lost for the next mission unless a replacement comes (one a mission). Kept in
                     the browser's storage (store 'm4a3camp').
@@ -9,8 +9,11 @@
      naval gunfire  the commander's radio page: NAVAL GUNFIRE ON WHAT I LOOK AT: a destroyer off the west shore (AI) fires eight
                     rounds over twenty seconds, the first a minute after the call, walked onto the point (each salvo nearer); its rounds
                     knock out what they land on. One call at a time. NGF.S: the settings in one place (game settings).
-   (Mission 12, Port Ugaki, is on the land across the strait to the west (port2): a tank cannot reach it from here; left for the
-   user's decision, with the PCE's escort of the LCMs and the P-51 player answering the tank's call for air support.) */
+     mission 12     Port Ugaki (FS.nav 'navjp', x 2,025, z 19,175), north up the neck from Depot Mikawa on the army's coral road
+                    and over its causeway bridges, under the port's coast battery: a 47 mm, two MG nests and a dug-in Ha-Go along the
+                    road, mines across it, a platoon in the base; the battery (COAST) knocked out; naval gunfire and air on call. (The
+                    user chose, 2026-11-30, an LCM landing when I had said the base could not be reached by land; it can, by this road,
+                    as the plan had it.) */
 var NGF = {
   S: { delay: 60 /* s from the call to the first round */, n: 8, gap: 2.5 /* s between rounds */, err0: 90 /* m, the first round's miss */, errK: 0.6, errMin: 12, kill: 10 /* m: what a round lands within is knocked out */ },
   on: null,
@@ -80,8 +83,47 @@ TSPEC.m11 = {
   fail: (M) => M.sq.every((s) => !infAlive(s).length),
 };
 TMIS_LIST.push(['m11', TSPEC.m11.title, TSPEC.m11.what, 1]);
+/* mission 12: Port Ugaki, up the neck on the coral road */
+TSPEC.m12 = {
+  title: 'Mission 12: Port Ugaki',
+  what: 'North up the neck on the coral road, over its bridges and under the port\'s battery, into the IJN base: a 47 mm, MG nests, a dug-in Ha-Go and mines along the road. Naval gunfire and air on call.',
+  set(M) {
+    const U = FS.nav.find((q) => q.navy === 'jp'),
+      [ux, uz] = U ? [U.O.x, U.O.z] : [2025, 19175],
+      B = LAND.bridge(),
+      at = B ? B.at : () => [2135, 21350],
+      off = (k, dx) => {
+        const [x, z] = at(k);
+        return [x + dx, z];
+      };
+    M.p = [ux, uz];
+    const [sx, sz] = at(432),
+      [tx, tz] = at(470);
+    tPlace(sx, sz, facing(sx, sz, tx, tz));
+    const [gx, gz] = off(475, 45);
+    M.gun = eatAdd(gx, gz, facing(gx, gz, sx, sz));
+    M.nests = [off(458, -60), off(520, 60)].map(([x, z]) => en5Cave(x, z, facing(x, z, sx, sz)));
+    const [hx, hz] = off(540, -40);
+    M.hago = etkAdd('hago', hx, hz, facing(hx, hz, sx, sz), true);
+    for (let i = -3; i <= 3; i++) {
+      const [mx, mz] = off(463, i * 5);
+      en5Mine(mx, mz);
+    }
+    M.jp = infSquad('jp', ux + 100, uz + 150, [], 12, facing(ux, uz, sx, sz));
+    M.bat = (typeof COAST !== 'undefined' ? COAST.G : []).filter((g) => g.t && Math.hypot(g.t.c.x - ux, g.t.c.z - uz) < 3000);
+    iphSay('BAKER SIX', 'SIX-FOUR, UP THE NECK INTO PORT UGAKI. THE BATTERY IS YOURS. NAVAL GUNFIRE AND AIR ARE ON CALL. OUT', true);
+  },
+  goals: (M) => [
+    ['The 47 mm', M.gun.t.dead],
+    ['The MG nests', M.nests.every((c) => c.t.dead)],
+    ['The Ha-Go', M.hago.t.dead],
+    ['The coast battery', M.bat.every((g) => g.t.dead)],
+    ['In the base', near2([pos.x, pos.z], M.p, 200)],
+  ],
+};
+TMIS_LIST.push(['m12', TSPEC.m12.title, TSPEC.m12.what, 1]);
 /* the campaign */
-const CAMP_ORDER = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10', 'm11'];
+const CAMP_ORDER = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10', 'm11', 'm12'];
 var CAMP = { i: 0, xp: 0, crew: 5, on: false };
 function campLoad() {
   const s = store.get('m4a3camp', null);

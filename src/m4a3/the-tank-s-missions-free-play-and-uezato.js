@@ -18,61 +18,61 @@ const TMIS_LIST = [
   ['m2', 'Mission 2: Uezato', 'With two infantry squads from Phase line Able across the walled fields into Uezato: MG nests, a 47 mm on the road gap, a dug-in Ha-Go, tank-hunters in the cane, mines on the road. The squads lead and phone you their targets.', 1],
   ['m3', 'Mission 3: Tabaru and the cane', 'From Uezato down the lane into Tabaru with the squads: MG nests either side, a 47 mm in the lane, tank-hunters in the cane; then hold Tabaru against a counterattack from the west.', 1],
 ];
-/* the places, in the world. PLAN 4.1 put Uezato at x 9,000-10,000 and Phase line Able at x 10,500, but in this world that ground is the
-   lagoon west of Camp Buckner and its sand; the outpost line is on the land between the lagoon and the camp (heights 5-15 m):
-   Uezato on the lagoon's east shore, Tabaru 1 km south of it, the start line 1 km east of Uezato */
+/* the places, in the world (the sea is at SEA.Y, -7.97 m: the low ground below 0 m round the marsh pond is land): the start line is
+   Phase Line Able (the army's site, x 11,150); Uezato 1.5 km west of it, beyond the marsh pond; Tabaru 850 m south of Uezato, at the
+   foot of Kagi Ridge */
 const UEZ = {
-  start: [12000, 26600, Math.PI / 2] /* facing west */,
-  village: [11000, 26650],
-  at47: [11300, 26550],
-  hago: [11150, 26850],
+  start: [11100, 26800, Math.PI / 2] /* facing west */,
+  village: [9650, 26650],
+  at47: [9900, 26870],
+  hago: [9750, 26950],
   nests: [
-    [11450, 26850],
-    [11250, 26380],
+    [10000, 27000],
+    [9800, 26450],
   ],
   men: [
-    [11750, 26560],
-    [11700, 26700],
-    [11500, 26640],
-    [11380, 26720],
+    [10600, 26900],
+    [10500, 27000],
+    [10300, 26950],
+    [10150, 26900],
   ],
   mines: [
-    [11610, 26585],
-    [11600, 26600],
-    [11590, 26615],
-    [11580, 26592],
-    [11570, 26608],
-    [11560, 26596],
+    [10710, 26790],
+    [10705, 26805],
+    [10700, 26820],
+    [10695, 26835],
+    [10690, 26850],
+    [10685, 26865],
   ],
   reg: [
-    [11500, 26650],
-    [11300, 26550],
+    [10300, 26900],
+    [9900, 26870],
   ],
   squads: [
-    [12020, 26520],
-    [12020, 26690],
+    [11120, 26720],
+    [11120, 26880],
   ],
 };
 /* Tabaru, south of Uezato down the lane, the cane between */
 const TAB = {
-  start: [11000, 26700, Math.PI] /* in Uezato, facing south */,
-  village: [11000, 27600],
-  at47: [11050, 27250],
+  start: [9650, 26700, Math.PI] /* in Uezato, facing south */,
+  village: [9700, 27500],
+  at47: [9750, 27250],
   nests: [
-    [10850, 27150],
-    [11200, 27300],
+    [9550, 27150],
+    [9900, 27300],
   ],
   men: [
-    [10950, 26980],
-    [11080, 27050],
-    [10920, 27420],
-    [11080, 27450],
+    [9600, 26950],
+    [9750, 27000],
+    [9580, 27400],
+    [9780, 27420],
   ],
   squads: [
-    [10940, 26720],
-    [11060, 26720],
+    [9600, 26720],
+    [9720, 26720],
   ],
-  counter: [10300, 27650],
+  counter: [9000, 27550],
 };
 const facing = (x, z, tx, tz) => Math.atan2(-(tx - x), -(tz - z));
 function tmisSetup(id) {
