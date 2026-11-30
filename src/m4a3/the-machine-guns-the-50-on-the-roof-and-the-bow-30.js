@@ -3,15 +3,18 @@
    gunner's, F is the coax: the main in-game gun's piece). Each fires along the player's line of sight (the commander swings the .50 on
    its mount with his head; the bow gun is laid through the bow gunner's periscope, its ball mount about 25 degrees each way), its bullets
    flying and striking like the coax's (G75.shells: the same flight and the same targets), one in five a tracer.
-   MG.R: the in-game gun settings, in one place: generic for now (the user's, 2026-11-26: generic settings first, the real figures
-   later), the bullets' muzzle speed (mv, m/s), drag factor (k) and effect (dmg), the rate of fire (rounds a minute), the rounds carried. */
+   MG.R: the in-game gun settings, in one place (the user's, 2026-11-26: generic settings first, then the real figures): the bullets'
+   muzzle speed (mv, m/s), drag factor (k), effect (dmg, a game setting), the rate of fire (rounds a minute), the rounds carried.
+   The real figures (the spec sheet, PLAN_M4A3_Sherman_Tank 3): the .50 M2HB, M2 ball 2,930 ft/s (893 m/s), 450 to 550 rounds a minute,
+   600 rounds carried; the bow .30 M1919A4, M2 ball 2,800 ft/s (853 m/s, as the coax), 400 to 550 rounds a minute, firing from the
+   tank's 6,750 rounds of .30 that it shares with the coax (G75.coax.n). The .50's drag factor is an estimate (the .30's is the coax's). */
 var MG = {
   R: {
-    m2: { name: '.50', mv: 850, k: 5e-4, dmg: 0.5, rate: 500, bullet: true } /* game setting */,
-    bow: { name: '.30', mv: 850, k: 8.6e-4, dmg: 0.25, rate: 500, bullet: true } /* game setting */,
+    m2: { name: '.50', mv: 893, k: 4.5e-4 /* an estimate */, dmg: 0.5, rate: 500, bullet: true } /* M2 ball */,
+    bow: { name: '.30', mv: 853, k: 8.65e-4, dmg: 0.25, rate: 475, bullet: true } /* M2 ball, as the coax */,
   },
-  N: { m2: 600, bow: 2000 } /* rounds carried: game settings */,
-  n: { m2: 600, bow: 2000 },
+  N: { m2: 600 } /* the .50's rounds carried (the bow gun's are the tank's .30: G75.coax.n) */,
+  n: { m2: 600 },
   t: { m2: 0, bow: 0 },
   k: { m2: 0, bow: 0 },
   on: null /* the one firing now */,
@@ -22,17 +25,18 @@ const MG_AT = { m2: [0.15, 3.15, 0.42], bow: [2.35, 1.45, 0.45] };
 function mgReset() {
   if (!MG) return;
   MG.n.m2 = MG.N.m2;
-  MG.n.bow = MG.N.bow;
   MG.on = null;
 }
 /* one in-game gun firing this frame: its bullets from p along d */
 function mgFire(id, dt, p, d) {
   const R = MG.R[id];
-  if (MG.n[id] <= 0) return;
+  const box = id === 'bow' ? G75.coax : MG.n /* the bow gun feeds from the tank's .30 */,
+    key = id === 'bow' ? 'n' : 'm2';
+  if (box[key] <= 0) return;
   MG.t[id] -= dt;
-  while (MG.t[id] <= 0 && MG.n[id] > 0) {
+  while (MG.t[id] <= 0 && box[key] > 0) {
     MG.t[id] += 60 / R.rate;
-    MG.n[id]--;
+    box[key]--;
     MG.k[id]++;
     const v = d.clone();
     v.x += (Math.random() - 0.5) * 0.003;

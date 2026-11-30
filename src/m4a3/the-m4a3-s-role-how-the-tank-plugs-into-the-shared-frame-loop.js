@@ -136,10 +136,10 @@ SIMS.add({
   keyStation: (e) => cmdMapKey(e) || (started && !paused && camMode == 1 && drillStns().includes(STATION.stn) && drillKey(e.code, e.repeat) ? (e.preventDefault(), true) : false),
   drillKeyFirst: (code, rep) => cmdKey(code, rep),
   drillSplit: (stn) => stn === 1 /* the commander: his orders on the left, a drill on the right */,
-  drillSay: (who, txt) => note(who + ': ' + txt),
+  drillSay: (who, txt) => iphSay(who, txt) /* the instructor on the interphone strip */,
   drillWho: () => 'COMMANDER',
   drillHC: () => ['gearbox', 'start', 'roll', 'sights', 'load'].some((k) => FM.use(k)),
-  drillTitle: (stn) => (stn === 1 ? 'COMMANDER' : stn === 2 ? 'GUNNER' : stn === 3 ? 'LOADER' : 'DRIVER'),
+  drillTitle: (stn) => (stn === 1 ? 'COMMANDER' : stn === 2 ? 'GUNNER' : stn === 3 ? 'LOADER' : stn === 5 ? 'BOW GUNNER' : 'DRIVER'),
   /* first person: the station's eye (TANK.EYE), turned by its own look and the head. Through the driver's M6 periscope the head turns the
      periscope (it rotates in the hatch) and tilts it a little for near or far; the field is narrow (the window mask: tankHudLate) */
   eye: (P, D) => {
