@@ -79,7 +79,7 @@
       for (const s of [-1, 1]) bank(-0.4, s * (W0 / 2 + 1.8), L0 + 1.0, 0);
       return P;
     },
-    { name: 'Tank revetment (earth and coral, sandbag-topped)', L: 12.6, W: 12.7, H: 2.9 },
+    { name: 'Tank revetment (earth and coral, sandbag-topped)', L: 12.6, W: 12.7, H: 2.9, D: 6 /* solid in cells of about 2 m: its banks, not the bay between them */ },
   );
   MODELS.add(
     'us-target',

@@ -442,7 +442,7 @@ const PHYS = (() => {
     GX.Acc.prototype.add = function (parts, T) {
       const s = this.p.length,
         r = add0.call(this, parts, T);
-      if (this.solid) (this.items || (this.items = [])).push([s, this.p.length]);
+      if (this.solid) (this.items || (this.items = [])).push([s, this.p.length, (parts && parts.D) || 0]) /* D: the model's own collision cells (MODELS info.D) */;
       return r;
     };
     GX.Acc.prototype.geometry = function () {
@@ -468,7 +468,7 @@ const PHYS = (() => {
     const A = m.geometry.attributes.position.array,
       e = m.matrixWorld.elements;
     /* each item its own job: its corners into world space, its size judged, its cells made */
-    for (const [a, b] of m.geometry.userData.solids)
+    for (const [a, b, dD] of m.geometry.userData.solids)
       job(e[12] + A[a], e[14] + A[a + 2], () => {
         if (!inScene(m) || b - a < 9) return;
         const S = new Float32Array(b - a);
@@ -502,7 +502,7 @@ const PHYS = (() => {
           cy = (y0 + y1) / 2,
           cz = (z0 + z1) / 2;
         for (let i = 0; i < S.length; i += 3) ((S[i] -= cx), (S[i + 1] -= cy), (S[i + 2] -= cz));
-        const parts = cells(S, w > 25 || h > 25 ? 0 : 1);
+        const parts = cells(S, dD || (w > 25 || h > 25 ? 0 : 1));
         if (parts.length) make({ o: m, parts, at: { p: new V(cx, cy, cz), q: { x: 0, y: 0, z: 0, w: 1 } }, name: 'OBSTACLE', kind: 'scenery', m: Infinity, scen: true });
       });
   };

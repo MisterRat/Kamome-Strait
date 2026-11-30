@@ -614,7 +614,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '1.12';
+const VERSION = '1.13';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'pce', name: 'PCE-842', key: 'pce842' };
@@ -4163,7 +4163,7 @@ const PHYS = (() => {
     GX.Acc.prototype.add = function (parts, T) {
       const s = this.p.length,
         r = add0.call(this, parts, T);
-      if (this.solid) (this.items || (this.items = [])).push([s, this.p.length]);
+      if (this.solid) (this.items || (this.items = [])).push([s, this.p.length, (parts && parts.D) || 0]) /* D: the model's own collision cells (MODELS info.D) */;
       return r;
     };
     GX.Acc.prototype.geometry = function () {
@@ -4189,7 +4189,7 @@ const PHYS = (() => {
     const A = m.geometry.attributes.position.array,
       e = m.matrixWorld.elements;
     /* each item its own job: its corners into world space, its size judged, its cells made */
-    for (const [a, b] of m.geometry.userData.solids)
+    for (const [a, b, dD] of m.geometry.userData.solids)
       job(e[12] + A[a], e[14] + A[a + 2], () => {
         if (!inScene(m) || b - a < 9) return;
         const S = new Float32Array(b - a);
@@ -4223,7 +4223,7 @@ const PHYS = (() => {
           cy = (y0 + y1) / 2,
           cz = (z0 + z1) / 2;
         for (let i = 0; i < S.length; i += 3) ((S[i] -= cx), (S[i + 1] -= cy), (S[i + 2] -= cz));
-        const parts = cells(S, w > 25 || h > 25 ? 0 : 1);
+        const parts = cells(S, dD || (w > 25 || h > 25 ? 0 : 1));
         if (parts.length) make({ o: m, parts, at: { p: new V(cx, cy, cz), q: { x: 0, y: 0, z: 0, w: 1 } }, name: 'OBSTACLE', kind: 'scenery', m: Infinity, scen: true });
       });
   };
@@ -4732,7 +4732,13 @@ const MODELS = (() => {
   return {
     add: (id, fn, info) => ((R[id] = { fn, info: info || {} }), id),
     has: (id) => !!R[id],
-    get: (id, ...a) => R[id].fn(...a),
+    /* a model's parts; info.D (if given) rides on them: how many collision cells across its longest side (PHYS), for a hollow
+       model (a revetment's U) that one convex hull would fill in */
+    get: (id, ...a) => {
+      const p = R[id].fn(...a);
+      if (R[id].info.D && Array.isArray(p)) p.D = R[id].info.D;
+      return p;
+    },
     info: (id) => (R[id] ? R[id].info : null),
     ids: () => Object.keys(R),
   };
@@ -6768,7 +6774,7 @@ const MODELS = (() => {
       for (const s of [-1, 1]) bank(-0.4, s * (W0 / 2 + 1.8), L0 + 1.0, 0);
       return P;
     },
-    { name: 'Tank revetment (earth and coral, sandbag-topped)', L: 12.6, W: 12.7, H: 2.9 },
+    { name: 'Tank revetment (earth and coral, sandbag-topped)', L: 12.6, W: 12.7, H: 2.9, D: 6 /* solid in cells of about 2 m: its banks, not the bay between them */ },
   );
   MODELS.add(
     'us-target',

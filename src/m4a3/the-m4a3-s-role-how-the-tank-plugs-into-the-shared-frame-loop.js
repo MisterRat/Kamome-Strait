@@ -22,7 +22,11 @@ const TANK = {
      glacis at the hull's front left (the model: 1.2 m ahead of centre, 0.52 m left, the hull roof 1.89 m); his own periscope in the hatch
      is just ahead of it. The other stations come with their phases (gunner and loader T3, bow gunner T4) */
   STN: {
-    1: [{ name: 'COMMANDER - HEAD OUT', e: [-0.25, 3.33, 0.42] /* standing in the cupola, his eyes 0.4 m over its rim */ }],
+    1: [
+      { name: 'COMMANDER - HEAD OUT', e: [-0.25, 3.33, 0.42] /* standing in the cupola, his eyes 0.4 m over its rim */ },
+      { name: 'COMMANDER - BUTTONED UP: THE VISION CUPOLA', e: [-0.25, 2.78, 0.42], blk: true /* down in the cupola, at its vision blocks */ },
+      { name: 'COMMANDER - THE MAP BOARD', e: [-0.25, 2.5, 0.42], pitch: -0.5, map: true /* the route laid on the chart (the commander's orders piece) */ },
+    ],
     /* the gunner's sights (the sights piece): they look along the in-game gun */
     2: [
       { name: 'GUNNER - PERISCOPE M10C, 1X', sight: 'p1', fov: 42 },
@@ -35,6 +39,11 @@ const TANK = {
       { name: 'DRIVER - HEAD OUT', e: [1.2, 2.58, -0.52] /* his seat up, his head out of the hatch */ },
       { name: 'DRIVER - BUTTONED UP: M6 PERISCOPE', e: [1.1, 2.12, -0.4], peri: true /* the seat down, the hatch shut, his eyes at the periscope's window */ },
       { name: 'DRIVER - BUTTONED UP: CONTROLS AND INSTRUMENTS', e: [0.5, 1.47, -0.52], yaw: 0.22, pitch: -0.36, inside: true /* in his seat, looking down at the laterals and the instrument box (the driver's compartment) */ },
+    ],
+    /* the assistant driver (bow gunner), right of the driver: his hatch, and his periscope over the ball-mounted in-game gun */
+    5: [
+      { name: 'BOW GUNNER - HEAD OUT', e: [1.2, 2.58, 0.52] },
+      { name: 'BOW GUNNER - BUTTONED UP: M6 PERISCOPE, THE BOW GUN', e: [1.1, 2.12, 0.4], peri: true },
     ],
   },
 };
@@ -101,9 +110,12 @@ SIMS.add({
     tankPose();
     dcompPose(dt || 0);
     G75.coax.on = camMode == 1 && STATION.stn === 2 && (kb('coax') > 0 || G75.rmb);
+    if (started && !paused) gunAI(dt || 0) /* the commander's fire commands, the AI gunner */;
     if (started && !paused) g75Step(dt || 0);
     ldrStep(dt || 0);
     drillStep(dt || 0, camMode == 1 && started && !RPL.on);
+    if (started && !paused) cmdStep();
+    if (started && !paused) mgStep(dt || 0);
   },
   /* at the gunner's sights the mouse lays the in-game gun (the sights piece): a click captures the pointer, then the left button fires the 75
      and the right one, held, the coax */
@@ -120,11 +132,13 @@ SIMS.add({
   mouseMove: (e) => gsightMouse(e),
   drillKeyLast: (code) => (camMode == 1 && STATION.stn === 3 && code === 'Space' ? (ldrSpace(), true) : false),
   /* the driver's training drills (the shared framework): T at station 4 opens the list; their keys before the bindings */
-  keyStation: (e) => (started && !paused && camMode == 1 && drillStns().includes(STATION.stn) && drillKey(e.code, e.repeat) ? (e.preventDefault(), true) : false),
+  keyStation: (e) => cmdMapKey(e) || (started && !paused && camMode == 1 && drillStns().includes(STATION.stn) && drillKey(e.code, e.repeat) ? (e.preventDefault(), true) : false),
+  drillKeyFirst: (code, rep) => cmdKey(code, rep),
+  drillSplit: (stn) => stn === 1 /* the commander: his orders on the left, a drill on the right */,
   drillSay: (who, txt) => note(who + ': ' + txt),
   drillWho: () => 'COMMANDER',
   drillHC: () => ['gearbox', 'start', 'roll', 'sights', 'load'].some((k) => FM.use(k)),
-  drillTitle: (stn) => (stn === 2 ? 'GUNNER' : stn === 3 ? 'LOADER' : 'DRIVER'),
+  drillTitle: (stn) => (stn === 1 ? 'COMMANDER' : stn === 2 ? 'GUNNER' : stn === 3 ? 'LOADER' : 'DRIVER'),
   /* first person: the station's eye (TANK.EYE), turned by its own look and the head. Through the driver's M6 periscope the head turns the
      periscope (it rotates in the hatch) and tilts it a little for near or far; the field is narrow (the window mask: tankHudLate) */
   eye: (P, D) => {
@@ -158,7 +172,7 @@ SIMS.add({
     TANK.peri = !!st.peri;
     orbReset() /* out of the orbit view, as the camera key does going to first person */;
   },
-  hudLate: () => (tankHudLate(), gsightHud()),
+  hudLate: (dt) => (gsightHud(), tankHudLate(), cmdHud(dt)),
   /* the camera's field of view: in first person the station's (the eye's hint: a sight's, the periscope's, the compartment's), else 65 */
   view: (dt, f) => {
     const want = !PHOTO.on && !ROAM.on && camMode == 1 && !orbitOn && f ? f : 65;
@@ -180,6 +194,8 @@ SIMS.add({
     pos.set(x, pk.y, z);
     dtReset();
     g75Reset();
+    mgReset();
+    gunReset();
     tankSettle();
     BA.update(pos, true) /* the ground round her, all at once */;
     TANK.trav = 0;
@@ -273,7 +289,7 @@ SIMS.add({
     st2: () => STATION.take(2),
     st3: () => STATION.take(3),
     st4: () => STATION.take(4),
-    st5: () => STATION.take(5) || note('BOW GUNNER - COMES WITH COMMAND (T4)'),
+    st5: () => STATION.take(5),
   },
   uiAct: {
     missions: () => toggleMenu(),
@@ -347,6 +363,18 @@ function tankHudLate() {
   const fp = camMode == 1 && !PHOTO.on && !ROAM.on && !paused,
     drv = fp && STATION.stn === 4;
   m.style.display = fp && TANK.peri ? '' : 'none';
+  let bk = document.getElementById('tkBlk');
+  if (!bk) {
+    bk = document.createElement('div');
+    bk.id = 'tkBlk';
+    bk.style.cssText = 'position:fixed;left:0;top:38%;width:100vw;height:20vh;transform:translateY(-50%);box-shadow:0 0 0 200vmax #070707;pointer-events:none;z-index:5;display:none;background:repeating-linear-gradient(90deg,transparent 0 15.5vw,#070707 15.5vw 16.67vw)';
+    document.body.appendChild(bk);
+  }
+  const sv = STATION.view();
+  const blk = fp && STATION.stn === 1 && sv && sv.blk;
+  bk.style.display = blk ? '' : 'none';
+  /* in the cupola, his eyes are inside the turret's outside: it is not drawn while he looks out through the blocks */
+  if (TANK.tur && blk) TANK.tur.material.visible = false /* after the sights' rule (gsightHud), which sets it each frame */;
   r.style.display = (drv || camMode != 1) && started && !paused && !PHOTO.on ? '' : 'none';
   if (r.style.display === '') {
     const G = ['R', 'N', '1st', '2nd', '3rd', '4th', '5th'][DRV.gear];

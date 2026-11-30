@@ -8,7 +8,13 @@ const MODELS = (() => {
   return {
     add: (id, fn, info) => ((R[id] = { fn, info: info || {} }), id),
     has: (id) => !!R[id],
-    get: (id, ...a) => R[id].fn(...a),
+    /* a model's parts; info.D (if given) rides on them: how many collision cells across its longest side (PHYS), for a hollow
+       model (a revetment's U) that one convex hull would fill in */
+    get: (id, ...a) => {
+      const p = R[id].fn(...a);
+      if (R[id].info.D && Array.isArray(p)) p.D = R[id].info.D;
+      return p;
+    },
     info: (id) => (R[id] ? R[id].info : null),
     ids: () => Object.keys(R),
   };
