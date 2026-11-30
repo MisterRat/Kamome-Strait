@@ -118,6 +118,7 @@ SIMS.add({
     if (started && !paused) mgStep(dt || 0);
     if (started && !paused) tdStep(dt || 0);
     if (started && !paused) eatStep(dt || 0) /* the enemy's anti-tank in-game guns */;
+    if (started && !paused) en5Step(dt || 0) /* mines, tank-hunters, mortars, caves */;
     if (!paused) iphStep(dt || 0);
   },
   /* at the gunner's sights the mouse lays the in-game gun (the sights piece): a click captures the pointer, then the left button fires the 75
@@ -205,6 +206,7 @@ SIMS.add({
     iphReset();
     tdReset();
     eatClear();
+    en5Clear();
     tankSettle();
     BA.update(pos, true) /* the ground round her, all at once */;
     TANK.trav = 0;
