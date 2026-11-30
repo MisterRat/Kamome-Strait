@@ -284,6 +284,7 @@ function g75Impact(s, hit) {
   }
   eatNear(p) /* its crew duck (the enemy's anti-tank in-game guns) */;
   en5Near(p, R) /* a cave's fire port */;
+  etkNear(p) /* an enemy tank's crew */;
   if (!R.bullet || hit.board) for (const fn of G75.hooks) fn(s, hit);
 }
 /* each frame: lay the in-game gun, load, fire the coax if held, fly the rounds, recoil back */

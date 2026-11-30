@@ -138,7 +138,7 @@ function eatStep(dt) {
     if (hit) {
       s.gone = true;
       spark(hit.clone());
-      tdHit(hit, s.v.clone(), 'at', s.r);
+      tdHit(hit, s.v.clone(), s.kind || 'at', s.r);
     }
     if (s.t > 6) s.gone = true;
     if (s.gone && s.spr) scene.remove(s.spr);
@@ -147,23 +147,27 @@ function eatStep(dt) {
 }
 function eatFire(e, d) {
   const S = EAT.S,
-    err = Math.max(S.errMin, S.err0 * Math.pow(S.errK, e.n)),
-    tgt = pos.clone().setY(pos.y + 1.4 + DRV.v * 0);
+    mz = e.p.clone().add(new THREE.Vector3(-Math.sin(e.aim), 0.05, -Math.cos(e.aim)).multiplyScalar(2.3));
+  eatShoot(mz, d, Math.max(S.errMin, S.err0 * Math.pow(S.errK, e.n)), 'at', S.mv);
+  e.n++;
+}
+/* a round from mz at her (d away), with its error (rad), its kind (for tdHit) and muzzle speed: the anti-tank in-game guns' and the
+   enemy tanks' (ETK) */
+function eatShoot(mz, d, err, kind, mv) {
+  const tgt = pos.clone().setY(pos.y + 1.4),
+    tf = d / mv;
   /* lead her by her speed over the flight */
-  const tf = d / S.mv;
   tgt.x += -Math.sin(TANK.hdg) * DRV.v * tf;
   tgt.z += -Math.cos(TANK.hdg) * DRV.v * tf;
-  const dir = tgt.clone().sub(e.p).normalize();
-  dir.y += (9.81 * tf) / 2 / S.mv /* the drop over the flight */;
+  const dir = tgt.clone().sub(mz).normalize();
+  dir.y += (9.81 * tf) / 2 / mv /* the drop over the flight */;
   dir.x += (Math.random() - 0.5) * 2 * err;
   dir.y += (Math.random() - 0.5) * 2 * err;
   dir.z += (Math.random() - 0.5) * 2 * err;
-  const mz = e.p.clone().add(new THREE.Vector3(-Math.sin(e.aim), 0.05, -Math.cos(e.aim)).multiplyScalar(2.3));
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffd090, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   spr.scale.set(0.6, 0.6, 1);
   scene.add(spr);
-  EAT.sh.push({ p: mz.clone(), v: dir.normalize().multiplyScalar(S.mv), t: 0, r: d, spr });
-  e.n++;
+  EAT.sh.push({ p: mz.clone(), v: dir.normalize().multiplyScalar(mv), t: 0, r: d, spr, kind });
   /* the flash and the dust it raises: what the crew see */
   fxAdd(mz.clone(), 0xffc070, 0.8, 3, 0.15, 3, true);
   for (let i = 0; i < 4; i++) fxAdd(mz.clone().add(new THREE.Vector3((Math.random() - 0.5) * 4, 0.3, (Math.random() - 0.5) * 4)), 0xa8956a, 2, 9, 4, 0.5, false);
