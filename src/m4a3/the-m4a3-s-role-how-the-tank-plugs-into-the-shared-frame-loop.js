@@ -120,6 +120,7 @@ SIMS.add({
     if (started && !paused) eatStep(dt || 0) /* the enemy's anti-tank in-game guns */;
     if (started && !paused) en5Step(dt || 0) /* mines, tank-hunters, mortars, caves */;
     if (started && !paused) etkStep(dt || 0) /* the enemy's tanks */;
+    if (started && !paused) infStep(dt || 0) /* the infantry, both sides */;
     if (started && !paused) tmisStep(dt || 0) /* the mission's goals */;
     if (!paused) iphStep(dt || 0);
   },
@@ -211,6 +212,7 @@ SIMS.add({
     en5Clear();
     etkClear();
     tmisClear();
+    infClear();
     tankSettle();
     BA.update(pos, true) /* the ground round her, all at once */;
     TANK.trav = 0;
