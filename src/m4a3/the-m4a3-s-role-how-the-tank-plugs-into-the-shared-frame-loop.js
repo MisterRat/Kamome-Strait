@@ -116,6 +116,7 @@ SIMS.add({
     drillStep(dt || 0, camMode == 1 && started && !RPL.on);
     if (started && !paused) cmdStep();
     if (started && !paused) mgStep(dt || 0);
+    if (!paused) iphStep(dt || 0);
   },
   /* at the gunner's sights the mouse lays the in-game gun (the sights piece): a click captures the pointer, then the left button fires the 75
      and the right one, held, the coax */
@@ -196,6 +197,7 @@ SIMS.add({
     g75Reset();
     mgReset();
     gunReset();
+    iphReset();
     tankSettle();
     BA.update(pos, true) /* the ground round her, all at once */;
     TANK.trav = 0;

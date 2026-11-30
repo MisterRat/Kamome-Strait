@@ -42,7 +42,7 @@ const gunYd = (m) => Math.max(100, Math.round(m / 0.9144 / 100) * 100);
 /* a fire command: ammo 'AP', 'HE', 'SMK' or 'COAX' */
 function gunCommand(ammo) {
   const t = gunTarget();
-  if (!t) return cmdSay('NO TARGET IN SIGHT - LOOK AT IT (THE CROSS) AND GIVE THE COMMAND');
+  if (!t) return note('NO TARGET IN SIGHT - LOOK AT IT (THE CROSS) AND GIVE THE COMMAND');
   const r = t.p.distanceTo(pos),
     yd = gunYd(r);
   Object.assign(GUN, { on: true, T: t.p, ammo: ammo === 'COAX' ? GUN.ammo : ammo, coax: ammo === 'COAX', shots: ammo === 'COAX' ? 0 : 1, cx: 0, cy: 0, laid: false, burst: 0 });
@@ -57,7 +57,7 @@ function gunCommand(ammo) {
   else say75('GUNNER', 'IDENTIFIED');
 }
 function gunCorrect(dx, dy, words) {
-  if (!GUN.on) return cmdSay('NO FIRE COMMAND GIVEN');
+  if (!GUN.on) return note('NO FIRE COMMAND GIVEN');
   GUN.cx += dx;
   GUN.cy += dy;
   GUN.laid = false;
@@ -80,7 +80,7 @@ CMD_ORD.push(
   ['DOWN TWO', () => gunCorrect(0, -2, 'DOWN TWO')],
   ['LEFT TWO', () => gunCorrect(-2, 0, 'LEFT TWO')],
   ['RIGHT TWO', () => gunCorrect(2, 0, 'RIGHT TWO')],
-  ['FIRE AGAIN', () => (GUN.on ? ((GUN.shots = 1), cmdSay('FIRE')) : cmdSay('NO FIRE COMMAND GIVEN'))],
+  ['FIRE AGAIN', () => (GUN.on ? ((GUN.shots = 1), cmdSay('FIRE')) : note('NO FIRE COMMAND GIVEN'))],
   ['CEASE FIRE', () => gunCease()],
 );
 /* the AI gunner, each frame (before the in-game gun's own step): the bearing and the elevation for the target, the in-game gun fired
@@ -110,10 +110,7 @@ function gunAI(dt) {
     G75.coax.on = GUN.burst < 2;
     return;
   }
-  if (GUN.shots > 0 && G75.loaded === GUN.ammo && g75Fire()) {
-    GUN.shots--;
-    say75('GUNNER', 'ON THE WAY');
-  }
+  if (GUN.shots > 0 && G75.loaded === GUN.ammo && g75Fire()) GUN.shots-- /* g75Fire says ON THE WAY */;
 }
 /* the commander's cross: the middle of his view while the orders are open at station 1 */
 function gunCross() {
@@ -123,7 +120,7 @@ function gunCross() {
     document.body.appendChild(e);
     GUN.xh = e;
   }
-  const on = CMD.menu && camMode == 1 && STATION.stn === 1 && !(TANK.STN[1][STATION.sub] || {}).map;
+  const on = CMD.menu && CMD.page < 3 && camMode == 1 && STATION.stn === 1 && !(TANK.STN[1][STATION.sub] || {}).map;
   GUN.xh.style.display = on ? 'block' : 'none';
 }
 /* var, not const: the game's reset runs once as the page loads, before this piece is read (GUN is then still undefined) */

@@ -11,7 +11,7 @@
    kept, disengaged). */
 const CMD = {
   menu: false,
-  page: 0 /* 0 the driver's orders, 1 the gunner's */,
+  page: 0 /* 0 the driver's orders, 1 the gunner's, 2 the radio */,
   sel: 0,
   on: false /* the AI driver has orders */,
   spd: 0 /* the speed ordered, m/s (- astern) */,
@@ -34,13 +34,14 @@ const CMD_ORD = [
   ['DRIVER BACK UP', () => (NAV.on && NAV.off(), cmdGo(-2.5), (CMD.turn = 0), (CMD.hold = TANK.hdg))],
   ['DRIVER FOLLOW THE ROUTE', () => (NAV.pts.length ? (NAV.engage(true), cmdGo(CMD_SPD[2])) : note('NO ROUTE - LAY IT ON THE MAP BOARD (1 AGAIN)'))],
 ];
-const cmdSay = (t) => ((CMD.last = t), note(t));
+const cmdSay = (t) => ((CMD.last = t), iphSay('COMMANDER', t)) /* on the interphone */;
 function cmdGo(v) {
   CMD.on = true;
   CMD.spd = v;
   if (CMD.hold == null && !CMD.turn) CMD.hold = TANK.hdg;
 }
 function cmdTurn(d) {
+  iphSay('DRIVER', 'CHANGING COURSE');
   if (NAV.on) NAV.off('ROUTE DISENGAGED: THE COMMANDER HAS THE DRIVER');
   CMD.turn = d;
   CMD.hold = null;
@@ -56,16 +57,17 @@ function cmdStop() {
 function cmdGive(i) {
   const o = CMD_ORD[i];
   if (!o) return;
-  cmdSay(o[0]);
+  if (cmdCat(o[0]) !== 2) cmdSay(o[0]) /* the radio orders say their own words, on the net */;
   o[1]();
 }
-/* the orders on the page open: the driver's (G once) or the gunner's (G twice); their places in CMD_ORD */
-const cmdPage = () => CMD_ORD.map((o, i) => i).filter((i) => CMD_ORD[i][0].startsWith('DRIVER') === (CMD.page === 0));
+/* the orders on the page open: the driver's (G once), the gunner's (G twice), the radio (G three times); their places in CMD_ORD */
+const cmdCat = (w) => (w.startsWith('DRIVER') ? 0 : w.startsWith('RADIO') ? 2 : 1);
+const cmdPage = () => CMD_ORD.map((o, i) => i).filter((i) => cmdCat(CMD_ORD[i][0]) === CMD.page);
 /* the commander's keys (the shared drills' station keys, before a drill's): G the driver's orders, again the gunner's, again closed;
    with them open Q / E and Space */
 function cmdKey(code, rep) {
   if (STATION.stn !== 1 || camMode != 1) return false;
-  if (code === 'KeyG') return rep || (CMD.menu ? (CMD.page ? (CMD.menu = false) : ((CMD.page = 1), (CMD.sel = 0))) : ((CMD.menu = true), (CMD.page = 0), (CMD.sel = 0)), true);
+  if (code === 'KeyG') return rep || (CMD.menu ? (CMD.page === 2 ? (CMD.menu = false) : ((CMD.page++), (CMD.sel = 0))) : ((CMD.menu = true), (CMD.page = 0), (CMD.sel = 0)), true);
   if (!CMD.menu) return false;
   const P = cmdPage();
   if (code === 'KeyQ' || code === 'KeyE') return rep || ((CMD.sel = (CMD.sel + (code === 'KeyE' ? 1 : -1) + P.length) % P.length), true);
@@ -77,7 +79,7 @@ const cmdSpdWord = () => (CMD.spd < 0 ? 'BACKING' : CMD.spd === 0 ? 'STOPPED' : 
 function cmdHtml() {
   let h = '<b style="color:#9fc3d6">COMMANDER - ORDERS</b>';
   if (CMD.menu) {
-    h += '<br><span style="color:#9aa">' + (CMD.page ? 'THE GUNNER (fire commands)' : 'THE DRIVER') + '</span>';
+    h += '<br><span style="color:#9aa">' + (['THE DRIVER', 'THE GUNNER (fire commands)', 'THE RADIO'][CMD.page]) + '</span>';
     cmdPage().forEach((i, k) => {
       const o = CMD_ORD[i];
       h += '<div class="dbI" data-i="' + i + '">' + (k === CMD.sel ? '<b style="color:#ffd27a">&#9656; ' + o[0] + '</b>' : '&nbsp;&nbsp;' + o[0]) + '</div>';
@@ -86,7 +88,7 @@ function cmdHtml() {
   h +=
     '<br>Driver: <b>' + (NAV.on ? (NAV.sus ? 'ROUTE SUSPENDED - ENEMY IN SIGHT' : 'ON THE ROUTE, WAYPOINT ' + (NAV.i + 1) + ' OF ' + NAV.pts.length) : CMD.on ? cmdSpdWord() + (CMD.turn ? (CMD.turn < 0 ? ', TURNING LEFT' : ', TURNING RIGHT') : '') : 'AWAITING ORDERS') + '</b>' +
     (CMD.last ? '<br><span style="color:#b8c4c8">Last: ' + CMD.last + '</span>' : '') +
-    '<br><span style="color:#9aa">' + (CMD.menu ? '<b>Q / E</b> choose &middot; <b>Space</b> give it (or click) &middot; <b>G</b> ' + (CMD.page ? 'close' : "the gunner's") : '<b>G</b> orders &middot; <b>1</b> again: buttoned up, the map board') + '</span>';
+    '<br><span style="color:#9aa">' + (CMD.menu ? '<b>Q / E</b> choose &middot; <b>Space</b> give it (or click) &middot; <b>G</b> ' + (['the gunner', 'the radio', 'close'][CMD.page]) : '<b>G</b> orders &middot; <b>1</b> again: buttoned up, the map board') + '</span>';
   return h;
 }
 DRILLP.push({ stn: 1, show: () => STATION.stn === 1 && (CMD.menu || CMD.on || NAV.on), html: cmdHtml, click: (i) => ((CMD.sel = Math.max(0, cmdPage().indexOf(i))), cmdGive(i)), inDrill: true });

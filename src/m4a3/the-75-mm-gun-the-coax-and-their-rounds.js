@@ -136,7 +136,7 @@ function g75Loader(dt) {
   }
 }
 /* the interphone: what each man says (a note now; the interphone box comes with command, T4) */
-const say75 = (who, txt) => note(who + ': ' + txt);
+const say75 = (who, txt) => iphSay(who, txt) /* the interphone strip (the interphone piece) */;
 const V_ = () => new THREE.Vector3();
 /* fire the 75 mm */
 function g75Fire() {
