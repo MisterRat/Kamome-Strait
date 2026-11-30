@@ -24,13 +24,13 @@ DRILLS.push({
     D.e = eatAdd(x, z, Math.atan2(-(pos.x - x), -(pos.z - z)));
     D.e.tt = -6 /* a few seconds' grace before it lays */;
     D.spot = null;
-    drillSay('RANGE', 'STAND BY - AN ANTI-TANK GUN IS SOMEWHERE DOWN RANGE');
+    drillSay('RANGE', 'STAND BY - AN ANTI-TANK FCMD IS SOMEWHERE DOWN RANGE');
   },
   step(D) {
     const e = D.e,
       hits = TDMG.hits - D.h0;
     if (e.n && D.t0 == null) D.t0 = D.t;
-    if (D.spot == null && D.t0 != null && GUN.on && GUN.T && GUN.T.distanceTo(e.p) < 15) (D.spot = D.t - D.t0), drillSay('RANGE', 'ON IT');
+    if (D.spot == null && D.t0 != null && FCMD.on && FCMD.T && FCMD.T.distanceTo(e.p) < 15) (D.spot = D.t - D.t0), drillSay('RANGE', 'ON IT');
     if (e.t.dead || D.t > 150) {
       const ko = e.t.dead,
         sp = D.spot == null ? 60 : D.spot;

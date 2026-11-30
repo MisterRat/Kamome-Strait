@@ -330,7 +330,7 @@ DRILLS.push(
       const p = TANK.mesh.position;
       const L = Math.hypot(D.B.c.x - p.x, D.B.c.z - p.z);
       G75.trD = Math.atan2(-(D.B.c.x - p.x), -(D.B.c.z - p.z)) - TANK.hdg;
-      G75.elW = Math.atan2(D.B.c.y - p.y - 2.2, L) + gunRange(G75.loaded || G75.call, L);
+      G75.elW = Math.atan2(D.B.c.y - p.y - 2.2, L) + g75Range(G75.loaded || G75.call, L);
       if (G75.loaded) {
         if (D.up == null) (D.up = D.t), D.times.push(D.t - D.t0), G75.loaded !== G75.call && D.wrong++;
         if (D.t - D.up > 1.5 && g75Fire()) (D.up = null), D.callNext() /* the next round is called as the shot goes */;
@@ -346,7 +346,7 @@ function gLayErr(B) {
     to = B.c.clone().sub(p),
     L = to.length(),
     want = to.normalize(),
-    el = gunRange(G75.loaded || G75.call, L),
+    el = g75Range(G75.loaded || G75.call, L),
     d = g75Dir(V_());
   /* the in-game gun should sit el above the line to the target */
   const wantEl = Math.asin(want.y) + el,

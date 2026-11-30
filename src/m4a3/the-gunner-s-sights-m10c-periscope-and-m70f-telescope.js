@@ -4,7 +4,7 @@
      M10C periscope, 6x   11.3 deg: the full scale (picture 09, left)
      M70F telescope, 3x   12.3 deg, in the in-game gun's mount (picture 17)
    THE RETICLE 75-M61: the cross at the centre is the in-game gun's line (battle sight); the range lines below it, labelled 8, 16, 24, 32, 42
-   (hundreds of yards) with unlabelled lines between, each where the M61 needs its elevation for that range (gunRange: the same flight
+   (hundreds of yards) with unlabelled lines between, each where the M61 needs its elevation for that range (g75Range: the same flight
    as the shells, so a line on the target puts an M61 on it); short lead marks at 5 and 10 mils each side of the labelled lines. HE flies
    slower and needs more: on the real reticle the gunner corrects from his range card. Game mode: the lines labelled in yards, HE's own
    marks on the right when HE is up, and a lead mark on a moving target. Hardcore 'sights': the bare reticle.
@@ -86,7 +86,7 @@ function gsightHud() {
   /* the dashed centre line and the range lines (hundreds of yards) */
   const ranges = v.sight === 'p1' ? [4, 16] : [4, 8, 12, 16, 20, 24, 28, 32, 36, 42],
     lab = v.sight === 'p1' ? [4, 16] : [8, 16, 24, 32, 42],
-    yOf = (id, hy) => cy + Math.tan(gunRange(id, hy * 91.44)) * ppr;
+    yOf = (id, hy) => cy + Math.tan(g75Range(id, hy * 91.44)) * ppr;
   g.setLineDash([H / 120, H / 160]);
   line(cx, cy + cs, cx, yOf('AP', ranges[ranges.length - 1]) + 6);
   g.setLineDash([]);
@@ -125,10 +125,10 @@ function gsightHud() {
     const L = G75.lead,
       e = gsightEye(v, V_()),
       dist = e.distanceTo(L.p),
-      tof = gunFlight(G75.R[up || 'AP'], gunRange(up || 'AP', dist))[1],
+      tof = gunFlight(G75.R[up || 'AP'], g75Range(up || 'AP', dist))[1],
       rt = V_().copy(g75Dir(V_())).cross(new THREE.Vector3(0, 1, 0)).normalize(),
       lead = (L.v.dot(rt) * tof) / dist,
-      y = cy + Math.tan(gunRange(up || 'AP', dist)) * ppr,
+      y = cy + Math.tan(g75Range(up || 'AP', dist)) * ppr,
       x = cx - lead * ppr;
     g.strokeStyle = 'rgba(30,120,40,.95)';
     g.beginPath();
@@ -148,6 +148,6 @@ function gsightText() {
     ' &middot; CALL <b>' + G75.call + '</b> (Q/E) &middot; ready/floor ' + ['AP', 'HE', 'SMK'].map(L).join(' ') +
     ' &middot; .30 ' + G75.coax.n +
     ' &middot; STAB ' + (G75.stab ? 'ON' : 'OFF') + ' (Z)' +
-    (STATION.stn === 2 ? ' &middot; ' + (document.pointerLockElement === cv ? 'Space / click fire, F / right coax' : 'CLICK TO LAY THE GUN') : '')
+    (STATION.stn === 2 ? ' &middot; ' + (document.pointerLockElement === cv ? 'Space / click fire, F / right coax' : 'CLICK TO LAY THE FCMD') : '')
   );
 }

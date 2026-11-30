@@ -40,7 +40,7 @@ DRILLS.push(
     },
     step(D, dt) {
       if (D.wait > 0) return void ((D.wait -= dt) <= 0 && D.next());
-      if (!D.given && GUN.on && GUN.T && GUN.T.distanceTo(D.B.c) < 8) (D.given = true), D.ct.push(D.t - D.t0);
+      if (!D.given && FCMD.on && FCMD.T && FCMD.T.distanceTo(D.B.c) < 8) (D.given = true), D.ct.push(D.t - D.t0);
       if (D.t - D.t0 > 45) (drillSay('RANGE', 'TIME - TARGET DOWN'), (D.wait = 1.5));
     },
     stop: (D) => (gunCease(), RNG.stop(D)),

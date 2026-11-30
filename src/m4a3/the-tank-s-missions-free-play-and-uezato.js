@@ -79,6 +79,8 @@ function tmisSetup(id) {
   TMIS.on = id;
   TMIS.t = 0;
   TMIS.done = false;
+  islBuild() /* the villages, the tombs, the ditch, the bridge (once) */;
+  if (TSPEC[id]) return tspecSet(id) /* missions 1 and 4 to 10 (the island's missions piece) */;
   if (id === 'm3') return tmisTabaru();
   if (id !== 'm2') return;
   const [sx, sz, sh] = UEZ.start;
@@ -94,7 +96,7 @@ function tmisSetup(id) {
   UEZ.mines.forEach(([x, z]) => en5Mine(x, z));
   UEZ.reg.forEach(([x, z]) => en5Reg(x, z));
   TMIS.sq = UEZ.squads.map(([x, z]) => infSquad('us', x, z, [[UEZ.village[0] + 20, UEZ.village[1] + (z > 26600 ? 40 : -40)]], 12, sh));
-  iphSay('BAKER SIX', 'SIX-FOUR, MOVE OUT ON UEZATO WITH FIRST AND SECOND SQUADS. MG NESTS ON BOTH FLANKS, AN ANTI-TANK GUN ON THE ROAD GAP. STAY WITH THE INFANTRY. OUT', true);
+  iphSay('BAKER SIX', 'SIX-FOUR, MOVE OUT ON UEZATO WITH FIRST AND SECOND SQUADS. MG NESTS ON BOTH FLANKS, AN ANTI-TANK FCMD ON THE ROAD GAP. STAY WITH THE INFANTRY. OUT', true);
 }
 function tmisTabaru() {
   const [sx, sz, sh] = TAB.start;
@@ -108,10 +110,11 @@ function tmisTabaru() {
   TAB.men.forEach(([x, z]) => en5Man(x, z));
   TMIS.sq = TAB.squads.map(([x, z], k) => infSquad('us', x, z, [[TAB.village[0] + (k ? 30 : -30), TAB.village[1]]], 12, sh));
   TMIS.ca = null;
-  iphSay('BAKER SIX', 'SIX-FOUR, TAKE TABARU WITH THE SQUADS, UP THE LANE. EXPECT A COUNTERATTACK ONCE YOU ARE IN. OUT', true);
+  iphSay('BAKER SIX', 'SIX-FOUR, TAKE TABARU WITH THE SQUADS, DOWN THE LANE. EXPECT A COUNTERATTACK ONCE YOU ARE IN. OUT', true);
 }
 /* each second: the mission's goals */
 function tmisStep(dt) {
+  if (TSPEC[TMIS.on] && !TMIS.done) return tspecStep(dt);
   if (TMIS.on === 'm3' && !TMIS.done) return tmisStep3(dt);
   if (TMIS.on !== 'm2' || TMIS.done) return;
   TMIS.t += dt;
@@ -136,7 +139,7 @@ function tmisEnd(won, G) {
     all = (TMIS.sq || []).length * 12 || 1,
     s = won ? Math.round(drillMark(TMIS.t, 300, 1200, 25) + drillMark(TDMG.hits, 2, 15, 20) + (TDMG.pens ? 0 : 15) + (men / all) * 30 + drillMark(INF.aloneT, 10, 120, 10)) : 0;
   iphSay('BAKER SIX', won ? 'SIX-FOUR, WELL DONE. HOLD IN UEZATO. OUT' : 'SIX-FOUR IS OUT OF ACTION', true);
-  drillReport(TMIS.on === 'm3' ? 'Tabaru' : 'Uezato', s, [...G.map((g) => (g[1] ? 'Done: ' : 'Not done: ') + g[0]), 'Time ' + Math.round(TMIS.t / 60) + ' min', 'Hits taken ' + TDMG.hits + ', through ' + TDMG.pens, 'The infantry ' + men + ' of ' + all + '; the tank alone ' + Math.round(INF.aloneT) + ' s'], false, STATION.stn, won ? ' TAKEN. ' : ' FAILED. ');
+  drillReport(TSPEC[TMIS.on] ? TSPEC[TMIS.on].title.replace(/^Mission \d+: /, '') : TMIS.on === 'm3' ? 'Tabaru' : 'Uezato', s, [...G.map((g) => (g[1] ? 'Done: ' : 'Not done: ') + g[0]), 'Time ' + Math.round(TMIS.t / 60) + ' min', 'Hits taken ' + TDMG.hits + ', through ' + TDMG.pens, 'The infantry ' + men + ' of ' + all + '; the tank alone ' + Math.round(INF.aloneT) + ' s'], false, STATION.stn, won ? ' TAKEN. ' : ' FAILED. ');
 }
 function tmisStep3(dt) {
   TMIS.t += dt;
@@ -162,8 +165,8 @@ function tmisStep3(dt) {
 /* the goals in the commander's orders box */
 DRILLP.push({
   stn: 1,
-  show: () => (TMIS.on === 'm2' || TMIS.on === 'm3') && !TMIS.done && !CMD.menu && STATION.stn === 1,
-  html: () => '<b style="color:#9fc3d6">' + (TMIS.on === 'm3' ? 'TABARU' : 'UEZATO') + '</b>' + (TMIS.goals || []).map((g) => '<br>' + (g[1] ? '&#10003; ' : '&middot; ') + g[0]).join('') + '<br><span style="color:#9aa">G orders</span>',
+  show: () => TMIS.on && TMIS.on !== 'free' && !TMIS.done && !CMD.menu && STATION.stn === 1,
+  html: () => '<b style="color:#9fc3d6">' + (TSPEC[TMIS.on] ? TSPEC[TMIS.on].title.replace(/^Mission \d+: /, '').toUpperCase() : TMIS.on === 'm3' ? 'TABARU' : 'UEZATO') + '</b>' + (TMIS.goals || []).map((g) => '<br>' + (g[1] ? '&#10003; ' : '&middot; ') + g[0]).join('') + '<br><span style="color:#9aa">G orders</span>',
   inDrill: true,
 });
 SIMS.add({

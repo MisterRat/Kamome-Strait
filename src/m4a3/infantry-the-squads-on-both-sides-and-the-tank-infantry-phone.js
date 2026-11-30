@@ -211,8 +211,8 @@ CMD_ORD.push([
   "GUNNER - HE - THE INFANTRY'S TARGET",
   () => {
     if (!INF.call) return note('NO CALL FROM THE INFANTRY');
-    GUN.T = null;
-    Object.assign(GUN, { on: true, T: INF.call.p.clone(), ammo: 'HE', coax: false, shots: 1, cx: 0, cy: 0, laid: false, burst: 0 });
+    FCMD.T = null;
+    Object.assign(FCMD, { on: true, T: INF.call.p.clone(), ammo: 'HE', coax: false, shots: 1, cx: 0, cy: 0, laid: false, burst: 0 });
     G75.call = 'HE';
     iphSay('COMMANDER', 'GUNNER - HE - ' + INF.call.what + ' - FIRE');
     say75('GUNNER', 'IDENTIFIED');

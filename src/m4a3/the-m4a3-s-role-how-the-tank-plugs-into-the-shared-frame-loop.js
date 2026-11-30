@@ -43,7 +43,7 @@ const TANK = {
     /* the assistant driver (bow gunner), right of the driver: his hatch, and his periscope over the ball-mounted in-game gun */
     5: [
       { name: 'BOW GUNNER - HEAD OUT', e: [1.2, 2.58, 0.52] },
-      { name: 'BOW GUNNER - BUTTONED UP: M6 PERISCOPE, THE BOW GUN', e: [1.1, 2.12, 0.4], peri: true },
+      { name: 'BOW GUNNER - BUTTONED UP: M6 PERISCOPE, THE BOW FCMD', e: [1.1, 2.12, 0.4], peri: true },
     ],
   },
 };
@@ -121,6 +121,7 @@ SIMS.add({
     if (started && !paused) en5Step(dt || 0) /* mines, tank-hunters, mortars, caves */;
     if (started && !paused) etkStep(dt || 0) /* the enemy's tanks */;
     if (started && !paused) infStep(dt || 0) /* the infantry, both sides */;
+    if (started && LAND && !LAND.built) islBuild() /* the island's villages, tombs, ditch and bridge, once */;
     if (started && !paused) tmisStep(dt || 0) /* the mission's goals */;
     if (!paused) iphStep(dt || 0);
   },
