@@ -141,7 +141,7 @@ const say75 = (who, txt) => iphSay(who, txt) /* the interphone strip (the interp
 const V_ = () => new THREE.Vector3();
 /* fire the 75 mm */
 function g75Fire() {
-  if (!G75.loaded) return note(G75.loading ? 'NOT UP YET - LOADING ' + G75.loading : 'NO ROUND IN THE FCMD'), false;
+  if (!G75.loaded) return note(G75.loading ? 'NOT UP YET - LOADING ' + G75.loading : 'NO ROUND IN THE GUN'), false;
   if (G75.last < 2.9) return false /* 20 rounds a minute at most */;
   const id = G75.loaded,
     R = G75.R[id],

@@ -208,6 +208,7 @@ shared/mouse-orbit-camera-drag-to-circle-the-plane-whee.js
 shared/roam-camera-y-a-free-camera-that-works-like-phot.js
 shared/gamepad.js
 shared/controls-the-lookup-tables-and-key-names-built-from-the-current-simulator.js
+shared/the-controller-and-touch-press-the-keys.js
 shared/the-help-built-from-the-current-simulator-s-doc-rows.js
 shared/held-keys-kb-rudl-is-1-while-any-key-bound-to-ru.js
 shared/picks-the-controller-to-use-windows-can-list-sev.js
@@ -233,6 +234,8 @@ m4a3/the-tank-s-missions-free-play-and-uezato.js
 m4a3/the-tank-s-missions-the-island-1-and-4-to-10.js
 m4a3/the-campaign-depot-mikawa-and-naval-gunfire.js
 m4a3/the-m4a3-s-voices-each-frame.js
+m4a3/the-controller-each-station-s-buttons-from-one-table.js
+m4a3/doc-rows-and-the-on-screen-controls-box.js
 shared/loop.js
 shared/time-of-day-and-weather.js
 shared/runway-lights-edges-centreline-green-thresholds.js

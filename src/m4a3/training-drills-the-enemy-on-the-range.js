@@ -24,7 +24,7 @@ DRILLS.push({
     D.e = eatAdd(x, z, Math.atan2(-(pos.x - x), -(pos.z - z)));
     D.e.tt = -6 /* a few seconds' grace before it lays */;
     D.spot = null;
-    drillSay('RANGE', 'STAND BY - AN ANTI-TANK FCMD IS SOMEWHERE DOWN RANGE');
+    drillSay('RANGE', 'STAND BY - AN ANTI-TANK GUN IS SOMEWHERE DOWN RANGE');
   },
   step(D) {
     const e = D.e,

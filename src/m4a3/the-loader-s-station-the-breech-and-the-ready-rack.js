@@ -56,7 +56,7 @@ const ldrHere = () => camMode == 1 && STATION.stn === 3 && !PHOTO.on && !ROAM.on
 /* Space at the loader's station: take a round, or ram it */
 function ldrSpace() {
   if (LDR.ph === 'idle') {
-    if (G75.loaded || G75.loading) return note('LOADER: THE FCMD IS LOADED');
+    if (G75.loaded || G75.loading) return note('LOADER: THE GUN IS LOADED');
     const id = FM.use('load') ? LDR.pick : G75.call,
       fromReady = G75.ready[id] > 0;
     if (!fromReady && G75.floor[id] <= 0) return note('NO ' + id + ' LEFT');

@@ -82,7 +82,7 @@ function tdHit(p, dir, kind, range) {
 function tdPart(k) {
   const say = {
     crew: 'A MAN IS HIT',
-    gun: 'THE FCMD IS OUT OF ACTION',
+    gun: 'THE GUN IS OUT OF ACTION',
     ring: 'THE TURRET IS JAMMED - TRAVERSING BY HAND',
     radio: 'THE RADIO IS OUT',
     engine: 'THE ENGINE HAS STOPPED',
@@ -136,7 +136,7 @@ function tdBail() {
 const tdText = () =>
   TDMG && (TDMG.log.length || TDMG.fire)
     ? ' &middot; <span style="color:#ff9a7a">' +
-      [TDMG.fire ? 'FIRE' : '', TDMG.track ? 'TRACK THROWN' : '', TDMG.eng ? 'ENGINE OUT' : '', TDMG.gun ? 'FCMD OUT' : '', TDMG.ring ? 'TURRET JAMMED' : '', TDMG.radio ? 'RADIO OUT' : '', TDMG.crew < 5 ? 'CREW ' + TDMG.crew + ' OF 5' : '', TDMG.out ? 'ABANDONED' : '']
+      [TDMG.fire ? 'FIRE' : '', TDMG.track ? 'TRACK THROWN' : '', TDMG.eng ? 'ENGINE OUT' : '', TDMG.gun ? 'GUN OUT' : '', TDMG.ring ? 'TURRET JAMMED' : '', TDMG.radio ? 'RADIO OUT' : '', TDMG.crew < 5 ? 'CREW ' + TDMG.crew + ' OF 5' : '', TDMG.out ? 'ABANDONED' : '']
         .filter(Boolean)
         .join(', ') +
       '</span>'

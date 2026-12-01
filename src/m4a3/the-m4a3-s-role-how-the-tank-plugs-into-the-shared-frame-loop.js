@@ -43,7 +43,7 @@ const TANK = {
     /* the assistant driver (bow gunner), right of the driver: his hatch, and his periscope over the ball-mounted in-game gun */
     5: [
       { name: 'BOW GUNNER - HEAD OUT', e: [1.2, 2.58, 0.52] },
-      { name: 'BOW GUNNER - BUTTONED UP: M6 PERISCOPE, THE BOW FCMD', e: [1.1, 2.12, 0.4], peri: true },
+      { name: 'BOW GUNNER - BUTTONED UP: M6 PERISCOPE, THE BOW GUN', e: [1.1, 2.12, 0.4], peri: true },
     ],
   },
 };
@@ -184,7 +184,7 @@ SIMS.add({
   canBail: true,
   bail: () => (TDMG.bailT = IPH.t, tdBail()) /* the pause menu's Bail out: at once */,
   shake: () => (TDMG ? TDMG.shake : 0),
-  hudLate: (dt) => (gsightHud(), tankHudLate(), cmdHud(dt)),
+  hudLate: (dt) => (gsightHud(), tankHudLate(), cmdHud(dt), tankHelpBox()),
   /* the camera's field of view: in first person the station's (the eye's hint: a sight's, the periscope's, the compartment's), else 65 */
   view: (dt, f) => {
     const want = !PHOTO.on && !ROAM.on && camMode == 1 && !orbitOn && f ? f : 65;
@@ -274,7 +274,7 @@ SIMS.add({
     ['trimAR', '', [], null],
     ['trimC', '', [], null],
     ['photo', 'photo mode', ['F9'], null],
-    ['targets', 'training drills (at the driver)', ['KeyT'], null],
+    ['targets', 'training drills', ['KeyT'], null],
     ['st1', 'commander', ['Digit1', 'Numpad1'], null],
     ['st2', 'gunner', ['Digit2', 'Numpad2'], null],
     ['st3', 'loader', ['Digit3', 'Numpad3'], null],
@@ -366,8 +366,6 @@ SIMS.add({
     { id: 'tweap', label: '', sel: '#tFire', g: 'Touch controls', sc: 'none' },
     { id: 'tbar', label: 'Top bar buttons (the pause button stays)', sel: '#tBar .tb:not(#tPause)', g: 'Touch controls', sc: 'mob' },
   ],
-  kbDoc: [],
-  padDoc: [],
 });
 /* the driver's view through the M6 periscope: a narrow window (about 40 by 13 degrees) in black; and the driver's readout (gear, speed,
    engine) while he drives, until the instrument panel comes with his compartment */
@@ -381,7 +379,7 @@ function tankHudLate() {
     document.body.appendChild(m);
     r = document.createElement('div');
     r.id = 'tkDrv';
-    r.style.cssText = 'position:fixed;left:12px;bottom:64px;font:600 13px/1.35 monospace;color:#f4f0dc;background:rgba(0,0,0,.45);padding:5px 9px;border-radius:4px;pointer-events:none;z-index:41;display:none';
+    r.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;font:600 13px/1.35 monospace;color:#f4f0dc;background:rgba(0,0,0,.45);padding:5px 9px;border-radius:4px;pointer-events:none;z-index:41;display:none';
     document.body.appendChild(r);
   }
   const fp = camMode == 1 && !PHOTO.on && !ROAM.on && !paused,

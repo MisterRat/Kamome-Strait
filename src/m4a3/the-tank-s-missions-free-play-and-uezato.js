@@ -96,7 +96,7 @@ function tmisSetup(id) {
   UEZ.mines.forEach(([x, z]) => en5Mine(x, z));
   UEZ.reg.forEach(([x, z]) => en5Reg(x, z));
   TMIS.sq = UEZ.squads.map(([x, z]) => infSquad('us', x, z, [[UEZ.village[0] + 20, UEZ.village[1] + (z > 26600 ? 40 : -40)]], 12, sh));
-  iphSay('BAKER SIX', 'SIX-FOUR, MOVE OUT ON UEZATO WITH FIRST AND SECOND SQUADS. MG NESTS ON BOTH FLANKS, AN ANTI-TANK FCMD ON THE ROAD GAP. STAY WITH THE INFANTRY. OUT', true);
+  iphSay('BAKER SIX', 'SIX-FOUR, MOVE OUT ON UEZATO WITH FIRST AND SECOND SQUADS. MG NESTS ON BOTH FLANKS, AN ANTI-TANK GUN ON THE ROAD GAP. STAY WITH THE INFANTRY. OUT', true);
 }
 function tmisTabaru() {
   const [sx, sz, sh] = TAB.start;

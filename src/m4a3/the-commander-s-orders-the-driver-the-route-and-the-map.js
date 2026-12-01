@@ -95,7 +95,7 @@ DRILLP.push({ stn: 1, show: () => STATION.stn === 1 && (CMD.menu || CMD.on || NA
 /* the AI driver: each step, the commander's orders (or the route) into the drive train's controls (DRV.ai) */
 function cmdStep() {
   const playerDrives = camMode == 1 && STATION.stn === 4,
-    hands = camMode != 1 && (kb('thrUp') || kb('thrDn') || kb('rollL') || kb('rollR'));
+    hands = camMode != 1 && (kb('thrUp') || kb('thrDn') || kb('rollL') || kb('rollR') || (TPAD && (TPAD.fw || TPAD.tu))) /* the keys or the controller's left stick */;
   if (playerDrives || hands) {
     if (CMD.on || NAV.on) {
       if (NAV.on) NAV.off('ROUTE DISENGAGED: YOU HAVE THE DRIVER');

@@ -1,4 +1,4 @@
-/* THE ENEMY'S ANTI-TANK IN-GAME FCMD: the Type 1 47 mm (PLAN_M4A3_Sherman_Tank 9; T5; References/Type 1 47mm). Dug in, sited on a gap
+/* THE ENEMY'S ANTI-TANK IN-GAME GUN: the Type 1 47 mm (PLAN_M4A3_Sherman_Tank 9; T5; References/Type 1 47mm). Dug in, sited on a gap
    or a lane for a flank shot, it holds its fire until she is close (Huber: every weapon held its fire until the tank team was near),
    then lays and fires; its first round may miss, each after it comes closer. Its muzzle flash and the dust it raises are what the crew
    see of it. It is a target (T): the 75's HE or AP on it knocks it out; rounds and bullets striking near it make its crew duck

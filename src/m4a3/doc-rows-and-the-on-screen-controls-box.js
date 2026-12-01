@@ -1,0 +1,63 @@
+/* THE M4A3'S DOC ROWS AND ITS ON-SCREEN CONTROLS BOX (as the PCE's): the Controls page's keyboard and controller tables (kbDoc, padDoc:
+   [label, binding ids or literal html, note, box line, 'box' = box only]; the shared help builds them), and the controls box (H): short,
+   only what the player needs where he is (the chase view or his station), for the keyboard and the controller (from the controller's
+   table, TPX). */
+SIMS.add({
+  id: 'm4a3',
+  kbDoc: [
+    ['Drive', 'W accelerator &middot; S brakes (stopped: backs her) &middot; A / D the left / right laterals', 'from the chase view and the driver; at the other stations the commander orders the AI driver', 0],
+    ['Stations', ['st1', 'st2', 'st3', 'st4', 'st5'], 'press again for the next view', 0],
+    ['Commander (1)', 'G the orders (again: the gunner\'s fire commands, the radio, closed) &middot; Q / E choose &middot; Space gives it &middot; F the .50, held (head out) &middot; 1 again: buttoned up, the map board', '', 0],
+    ['Map board (1, third view)', 'mouse: place, pick or drag a waypoint, drag the chart, wheel zooms &middot; Enter engages the route &middot; Backspace removes a waypoint &middot; 1 back to head out', '', 0],
+    ['Gunner (2)', 'click to capture the mouse, then the mouse lays the 75 &middot; Space or left button fires &middot; F or right button: the coax, held &middot; Z the stabilizer &middot; Q / E the round to call &middot; 2 again: the next sight', '', 0],
+    ['Loader (3)', 'Space takes the round, rams it, closes the breech &middot; Q / E the round (Hardcore: where your hand goes)', '', 0],
+    ['Driver (4)', ['parkBrake'], 'parking brake; 4 again: buttoned up, the controls', 0],
+    ['Driver, Hardcore', ['gearUp', 'gearDn', 'clutch', 'starter', 'battery'], 'E / Q gears, Shift clutch, R starter, V battery', 0],
+    ['Bow gunner (5)', 'F fires the bow gun, held (at the periscope: 5 twice)', '', 0],
+    ['Damage', ['ext', 'bail'], 'the extinguishers have two goes', 0],
+    ['Training drills', ['targets'], 'at each station: its own list', 0],
+    ['Missions', ['missions'], '', 0],
+    ['Camera', ['camera', 'clear'], '', 0],
+    ['Photo mode', ['photo'], '', 0],
+    ['Mouse', 'chase: drag to circle, wheel to zoom &middot; station: drag to look round &middot; sights: lays the 75 &middot; Esc frees it', '', 0],
+    ['Restart', ['restart'], '', 0],
+    ['Menus', ['pause', 'manual'], '', 0],
+    ['Display', ['help', 'map', 'mapOut', 'mapIn', 'quality', 'mute'], '', 0],
+  ],
+  padDoc: [
+    ['Drive', 'Left stick: up the accelerator, down the brakes (stopped: backs her), left / right the laterals', '', 0],
+    ['Look round', 'Right stick (at the gunner\'s sights it lays the 75)', '', 0],
+    ['Stations', 'LB / RB: the station before / after; from the chase view, back to the station', '', 0],
+    ['Camera', ['camera'], 'chase / station', 0],
+    ...tankPadDoc(),
+    ['Bail out', 'LB and RB held together for a second and a half', '', 0],
+    ['Restart', ['restart'], '', 0],
+    ['Menus', () => padText('pause') + ' opens the pause menu &middot; LB / RB switch tabs &middot; D-pad up / down and A choose &middot; B closes &middot; right stick scrolls these pages &middot; ' + padText('manual') + ' opens this manual', '', 0],
+  ],
+  helpBody: () => {
+    TBOX.ctx = '';
+    tankHelpBox();
+  },
+});
+/* the controls box, rebuilt when the player's place changes */
+const TBOX = { ctx: '' };
+function tankHelpBox() {
+  const c = tpxCtx(),
+    key = c + (camMode == 1 ? STATION.sub : '') + (FM.on ? 'h' : '');
+  if (key === TBOX.ctx) return;
+  TBOX.ctx = key;
+  const kb = {
+    chase: ['<b>W / S</b> accelerator / brakes &middot; <b>A / D</b> laterals', '<b>1-5</b> stations: commander, gunner, loader, driver, bow gunner', '<b>M</b> missions &middot; <b>O</b> minimap'],
+    cmd: ['<b>G</b> orders (again: gunner, radio) &middot; <b>Q / E</b> choose &middot; <b>Space</b> give', STATION.sub === 0 ? '<b>F</b> the .50, held &middot; <b>1</b> buttoned up' : '<b>1</b> the map board', '<b>T</b> drills &middot; drag to look round'],
+    map: ['Mouse: waypoints, drag the chart, wheel zooms', '<b>Enter</b> engage the route &middot; <b>Backspace</b> remove a waypoint', '<b>1</b> back to head out'],
+    gun: ['Click, then the mouse lays &middot; <b>Space</b> / left fires &middot; <b>F</b> / right: coax', '<b>Q / E</b> the round to call &middot; <b>Z</b> stabilizer &middot; <b>2</b> next sight', '<b>T</b> drills &middot; <b>Esc</b> frees the mouse'],
+    ldr: ['<b>Space</b> take the round, ram it, close the breech', '<b>Q / E</b> the round' + (FM.use('load') ? ' your hand goes to' : ''), '<b>T</b> drills'],
+    drv: ['<b>W / S</b> accelerator / brakes &middot; <b>A / D</b> laterals &middot; <b>B</b> parking brake', FM.use('gearbox') || FM.use('start') ? '<b>E / Q</b> gears &middot; <b>Shift</b> clutch &middot; <b>V</b> battery &middot; <b>R</b> starter' : '', '<b>4</b> next view &middot; <b>T</b> drills'],
+    bow: ['<b>F</b> the bow gun, held (at the periscope)', '<b>5</b> next view &middot; <b>T</b> drills'],
+  }[c];
+  const tail = '<b>' + kbText('camera') + '</b> ' + (camMode == 1 ? 'chase view' : 'to the station') + ' &middot; <b>' + kbText('pause') + '</b> menu';
+  $$('hkBody').innerHTML = '<b style="color:var(--acc)">CONTROLS</b> (' + kbText('help') + ' hides)<br>' + [...kb, tail].filter(Boolean).join('<br>');
+  const hp = $$('hpBody');
+  if (hp) hp.innerHTML = '<b style="color:var(--acc)">CONTROLS &ndash; CONTROLLER</b><br>' + [...tankPadHelp(c), '<b>Y</b> camera &middot; <b>Back</b> menu'].join('<br>');
+}
+if (SIMS.on('m4a3')) buildHelp();

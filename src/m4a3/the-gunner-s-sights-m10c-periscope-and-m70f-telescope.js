@@ -148,6 +148,6 @@ function gsightText() {
     ' &middot; CALL <b>' + G75.call + '</b> (Q/E) &middot; ready/floor ' + ['AP', 'HE', 'SMK'].map(L).join(' ') +
     ' &middot; .30 ' + G75.coax.n +
     ' &middot; STAB ' + (G75.stab ? 'ON' : 'OFF') + ' (Z)' +
-    (STATION.stn === 2 ? ' &middot; ' + (document.pointerLockElement === cv ? 'Space / click fire, F / right coax' : 'CLICK TO LAY THE FCMD') : '')
+    (STATION.stn === 2 ? ' &middot; ' + (document.pointerLockElement === cv ? 'Space / click fire, F / right coax' : 'CLICK TO LAY THE GUN') : '')
   );
 }

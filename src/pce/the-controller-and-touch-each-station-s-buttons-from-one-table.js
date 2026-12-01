@@ -133,36 +133,9 @@ function pceStickSteers() {
   const c = pceCtx();
   return c !== 'gun' && c !== 'radar' && c !== 'sonar' && c !== 'radio';
 }
-/* pressing keys: a tap (down and up), or held (down now, repeating as a held key does, up when let go). PX.held is keyed by who holds
-   it: 'p...' the controller, 't...' the touch buttons, 's...' the touch stick at Comms, 'tT' the telegraph lever, 'tF' FIRE */
-const PX = { held: {}, ctx: '', cur: null, curOn: false, A: false, tel: null, telT: 0, telLast: 0, tk: '', touch: [] };
-const pxKey = (code, down, rep) =>
-  window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: code, repeat: !!rep, bubbles: true }));
-const pxTap = (code) => (pxKey(code, true), pxKey(code, false));
-function pxHold(id, code, on) {
-  const h = PX.held[id];
-  if (on && !h) {
-    PX.held[id] = { code, t: performance.now(), r: 0 };
-    pxKey(code, true);
-  } else if (!on && h) {
-    delete PX.held[id];
-    if (h.code) pxKey(h.code, false);
-  }
-}
-function pxRelease(pre) {
-  for (const id in PX.held) if (!pre || id.startsWith(pre)) pxHold(id, null, false);
-}
-/* held keys repeat like the keyboard's: after 0.35 s, every 70 ms (the engine room's hose, the drills) */
-function pxRepeat() {
-  const n = performance.now();
-  for (const id in PX.held) {
-    const h = PX.held[id];
-    if (h.code && n - h.t > 350 && n - h.r > 70) {
-      h.r = n;
-      pxKey(h.code, true, true);
-    }
-  }
-}
+/* the PCE's own state for the controller and touch (PX and the key pressing, pxKey, pxTap, pxHold, pxRelease, pxRepeat: the shared
+   piece THE CONTROLLER AND TOUCH PRESS THE KEYS) */
+Object.assign(PX, { ctx: '', cur: null, curOn: false, A: false, tel: null, telT: 0, telLast: 0, tk: '', touch: [] });
 /* LB / RB: the station before / after; from the chase view, back to her station */
 const pxStn = (d) => pxTap('Digit' + (camMode != 1 ? SHIP.stn : ((SHIP.stn - 1 + d + 5) % 5) + 1));
 /* the controller, each frame after the shared buttons (the role's padStep) */
