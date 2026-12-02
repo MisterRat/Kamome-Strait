@@ -176,14 +176,20 @@ TSPEC.m8 = {
     M.jp = [infSquad('jp', 8900, 27450, [M.st], 6, hEast), infSquad('jp', 8850, 27800, [M.st], 6, hEast)];
     M.sq = [infSquad('us', 9780, 27590, [], 12, hWest)];
     M.blown = false;
+    /* the M32B3 (the M32 piece): from the east along the road north of the field, then south off it to her, clear of the mines east
+       of her; about five minutes to her (the paddy at a crawl), half a minute hooking up, then it tows her back out at a walk */
+    recSpawn([[10800, 27510], [M.st[0], 27510], [M.st[0], M.st[1] - 14]], M.wreck);
     iphSay('BAKER SIX', 'SIX-FOUR, HOLD THAT STALLED TANK. THE M32 IS FIVE MINUTES OUT. THE ROUTE TO IT IS MINED. OUT', true);
   },
-  tick(M) {
+  tick(M, dt) {
+    recStep(dt);
+    /* the engineers go for her where she is, towed or not */
+    M.st[0] = M.wreck.position.x;
+    M.st[1] = M.wreck.position.z;
     if (!M.blown && M.jp.some((s) => sqAt(s, M.st, 6))) (M.blown = true), explode(new THREE.Vector3(M.st[0], WORLD.hm(M.st[0], M.st[1]) + 1.5, M.st[1]), 9), iphSay('INFANTRY (PHONE)', 'THEY BLEW HER!');
-    if (TMIS.t > 300 && !M.m32) (M.m32 = true), iphSay('M32', 'SIX-FOUR, RECOVERY HERE. WE HAVE HER. OUT', true);
   },
-  goals: (M) => [['The stalled tank held', !M.blown], ['The M32 has her', !!M.m32 && !M.blown]],
-  win: (G) => G[1][1],
+  goals: (M) => [['The stalled tank held', !M.blown], ['The M32 hooked up', !!REC.e && ['tow', 'done'].includes(REC.e.st)], ['Towed 60 m clear', !!REC.e && REC.e.towed > 60 && !M.blown]],
+  win: (G) => G[2][1],
   fail: (M) => M.blown,
 };
 TSPEC.m9 = {

@@ -76,6 +76,7 @@ shared/models-us-submarine-roncador-ss-301.js
 shared/models-us-submarine-tender-fulton-class.js
 shared/models-us-army-camp-tent-revetment-range-targets-positions.js
 shared/models-us-army-m4a3-75w-sherman.js
+shared/models-us-army-m32b3-tank-recovery-vehicle.js
 shared/models-jp-submarine-i-58-type-b3.js
 shared/models-japanese-type-t14-motor-torpedo-boat-gyoraitei.js
 shared/the-ki-84-hayate-the-nakajima-ki-84-ia-frank-arm.js
@@ -234,6 +235,7 @@ m4a3/the-tank-s-missions-free-play-and-uezato.js
 m4a3/the-tank-s-missions-the-island-1-and-4-to-10.js
 m4a3/the-campaign-depot-mikawa-and-naval-gunfire.js
 m4a3/the-platoon-the-other-four-shermans.js
+m4a3/the-m32-recovery-vehicle-comes-and-tows.js
 m4a3/the-m4a3-s-voices-each-frame.js
 m4a3/the-controller-each-station-s-buttons-from-one-table.js
 m4a3/the-touch-controls-each-station-s-buttons-from-the-controller-s-table.js

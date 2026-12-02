@@ -216,6 +216,7 @@ SIMS.add({
     en5Clear();
     etkClear();
     pltClear();
+    recClear();
     tmisClear();
     infClear();
     ngfReset();
