@@ -31,7 +31,7 @@ function islHouse() {
   return [
     part(bx(8, 2.2, 7), 0xd8cfb8, 0, 1.1, 0),
     part(bx(8.6, 0.3, 7.6), 0x8a5a3a, 0, 2.3, 0) /* the eaves */,
-    part(cyl(0.6, 5.6, 1.9, 4), 0xb5543a, 0, 3.4, 0, 0, Math.PI / 4, 0, 1, 1, 0.88) /* the hipped roof */,
+    part(cyl(0.6, 5.6, 1.9, 4), 0xb5543a, 0, 3.4, 0, 0, Math.PI / 4, 0) /* the hipped roof: a square-based pyramid turned square to the walls (7.9 m over the eaves) */,
     part(bx(0.5, 1.6, 3), 0x9a927e, 6.2, 0.8, 0) /* the hinpun */,
   ];
 }
@@ -42,7 +42,7 @@ function islTomb() {
   return [
     part(bx(5, 2, 6), ST, -1.5, 1, 0),
     part(sph(10), ST, -1.5, 2, 0, 0, 0, 0, 2.6, 1.3, 3.0) /* the turtle's back */,
-    part(bx(0.4, 1.1, 6.5), ST, 3.2, 0.55, 0, 0, 0.35, 0),
+    ...[-1, 1].map((s) => part(bx(0.4, 1.1, 2.5), ST, 3.2, 0.55, s * 2.0)) /* the forecourt's front wall, open in the middle */,
     ...[-1, 1].map((s) => part(bx(4.5, 1.1, 0.4), ST, 1.0, 0.55, s * 3.2)),
     part(bx(0.15, 0.8, 0.7), 0x0b0b0a, 1.0, 0.7, 0) /* the door */,
   ];
