@@ -4436,20 +4436,24 @@ float wxN(vec3 x) {
 if (vWx.w > 10.5) {
   vec3 p = vWx.xyz;
   vec3 c = diffuseColor.rgb;
+  /* the face's slope in the model's frame (from the place's screen derivatives): streaks and rust run down the upright faces only;
+     dust lies on the flat ones */
+  vec3 wn = normalize(cross(dFdx(p), dFdy(p)));
+  float wv = 1.0 - abs(wn.y);
   if (vWx.w < 11.5) {
     c *= 0.88 + 0.22 * (wxN(p * 0.9) * 0.6 + wxN(p * 3.1) * 0.4);
-    c *= 1.0 - 0.1 * smoothstep(0.55, 0.85, wxN(vec3(p.x * 7.0, p.y * 0.35, p.z * 7.0)));
+    c *= 1.0 - 0.1 * wv * smoothstep(0.55, 0.85, wxN(vec3(p.x * 7.0, p.y * 0.35, p.z * 7.0)));
     float d = smoothstep(1.4, 0.15, p.y) * (0.45 + 0.55 * wxN(p * 1.7));
     c = mix(c, vec3(0.5, 0.43, 0.31), 0.55 * d);
-    c = mix(c, vec3(0.58, 0.52, 0.4), 0.18 * smoothstep(0.62, 0.9, wxN(p * 0.45 + 7.0)));
+    c = mix(c, vec3(0.58, 0.52, 0.4), (0.1 + 0.2 * (1.0 - wv)) * smoothstep(0.62, 0.9, wxN(p * 0.45 + 7.0)));
   } else if (vWx.w < 12.5) {
     vec3 q = p * 0.25;
     c *= 0.9 + 0.2 * (wxN(q * 0.9) * 0.6 + wxN(q * 3.1) * 0.4);
-    c = mix(c, vec3(0.42, 0.24, 0.12), 0.35 * smoothstep(0.6, 0.85, wxN(vec3(p.x * 1.6, p.y * 0.12, p.z * 1.6))));
+    c = mix(c, vec3(0.42, 0.24, 0.12), 0.35 * wv * smoothstep(0.6, 0.85, wxN(vec3(p.x * 1.6, p.y * 0.12, p.z * 1.6))));
     c = mix(c, vec3(0.2, 0.19, 0.15), 0.35 * smoothstep(2.0, 0.0, abs(p.y)) * (0.5 + 0.5 * wxN(p * 0.7)));
   } else {
     c *= 0.92 + 0.14 * (wxN(p * 0.9) * 0.6 + wxN(p * 3.1) * 0.4);
-    c *= 1.0 - 0.06 * smoothstep(0.55, 0.85, wxN(vec3(p.x * 7.0, p.y * 0.35, p.z * 7.0)));
+    c *= 1.0 - 0.06 * wv * smoothstep(0.55, 0.85, wxN(vec3(p.x * 7.0, p.y * 0.35, p.z * 7.0)));
   }
   diffuseColor.rgb = c;
 }
@@ -4457,6 +4461,7 @@ if (vWx.w > 10.5) {
     const patch = (m) => {
       if (!m || m.userData.wx || !m.vertexColors || m.isShaderMaterial) return;
       m.userData.wx = true;
+      m.extensions = Object.assign(m.extensions || {}, { derivatives: true }) /* the face's slope (dFdx, dFdy) */;
       const prev = m.onBeforeCompile,
         key = m.customProgramCacheKey;
       m.onBeforeCompile = (sh, r) => {
