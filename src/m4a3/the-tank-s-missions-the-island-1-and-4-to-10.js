@@ -176,9 +176,11 @@ TSPEC.m8 = {
     M.jp = [infSquad('jp', 8900, 27450, [M.st], 6, hEast), infSquad('jp', 8850, 27800, [M.st], 6, hEast)];
     M.sq = [infSquad('us', 9780, 27590, [], 12, hWest)];
     M.blown = false;
-    /* the M32B3 (the M32 piece): from the east along the road north of the field, then south off it to her, clear of the mines east
-       of her; about five minutes to her (the paddy at a crawl), half a minute hooking up, then it tows her back out at a walk */
-    recSpawn([[10800, 27510], [M.st[0], 27510], [M.st[0], M.st[1] - 14]], M.wreck);
+    /* the M32B3 (the M32 piece): from the east along the road that runs north of the paddies (z = 27,500 + (x - 9,300) / 20), then
+       south off it across the fallow plot to her, clear of the mines east of her: about four minutes to her, half a minute hooking up,
+       then it tows her back up to the road at a walk */
+    const rz = (x) => 27500 + (x - 9300) / 20;
+    recSpawn([[11000, rz(11000)], [10200, rz(10200)], [M.st[0], rz(M.st[0])], [M.st[0], M.st[1] - 14]], M.wreck);
     iphSay('BAKER SIX', 'SIX-FOUR, HOLD THAT STALLED TANK. THE M32 IS FIVE MINUTES OUT. THE ROUTE TO IT IS MINED. OUT', true);
   },
   tick(M, dt) {
