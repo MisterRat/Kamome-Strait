@@ -14,14 +14,14 @@
                             a demolition party is setting its charges: kill them before the charges are set (a minute's work at its middle) */
 const TSPEC = {};
 /* her start: on firm ground. A paddy holds her to a crawl in 1st (BA.K.paddy), so a start that falls in one moves to the nearest
-   firm spot within 80 m, the tank's length clear of the paddy and above the sea (the playthroughs found missions 7, 8 and 9 starting in
+   firm spot within 250 m (the plots there are big: mission 8's field is 400 m of paddy, its road 140 m north), the tank's length clear of the paddy and above the sea (the playthroughs found missions 7, 8 and 9 starting in
    paddies on the ridge and the hill) */
 const tFirm = (x, z) => [[0, 0], [4, 0], [-4, 0], [0, 3], [0, -3]].every(([a, b]) => BA.kind(x + a, z + b) !== BA.K.paddy) && WORLD.hm(x, z) > SEA.Y + 1;
 const tPlace = (x, z, h) => {
   pos.set(x, 0, z);
   BA.update(pos, true);
   if (!tFirm(x, z))
-    find: for (let r = 6; r <= 80; r += 6)
+    find: for (let r = 8; r <= 250; r += 8)
       for (let a = 0; a < 6.283; a += 5 / r)
         if (tFirm(x + Math.cos(a) * r, z + Math.sin(a) * r)) {
           pos.set(x + Math.cos(a) * r, 0, z + Math.sin(a) * r);
