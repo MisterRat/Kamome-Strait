@@ -136,12 +136,18 @@ TSPEC.m6 = {
 };
 TSPEC.m7 = {
   title: 'Mission 7: Counterattack at dusk',
+  hour: 17.95 /* dusk: the sun on the horizon behind them, the light going (the shared time of day) */,
   what: 'On Kagi Ridge\'s crest: Chi-Ha and Ha-Go tanks and a platoon come up from Tomari grove. Hold the ridge.',
   set(M) {
     islDitch(false);
     const [kx, kz] = LAND.P.kagi;
     tPlace(kx, kz, hWest);
-    const [tx, tz] = LAND.P.tomari;
+    /* they come out of Tomari grove toward the ridge: met 1,200 m out (from the grove itself, 2.4 km, the playthrough had them nine
+       minutes on the way) */
+    const [gx, gz] = LAND.P.tomari,
+      gd = Math.hypot(gx - kx, gz - kz),
+      tx = kx + ((gx - kx) * 1200) / gd,
+      tz = kz + ((gz - kz) * 1200) / gd;
     M.tanks = [
       ['chiha', tx + 200, tz - 300],
       ['chiha', tx + 260, tz - 150],
@@ -231,6 +237,7 @@ for (const id of ['m4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10']) TMIS_LIST.push([id
 function tspecSet(id) {
   islBuild();
   const M = (TMIS.M = { id });
+  if (TSPEC[id].hour != null) tmisHour(TSPEC[id].hour);
   TSPEC[id].set(M);
   TMIS.sq = M.sq || [];
 }

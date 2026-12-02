@@ -11,7 +11,16 @@
 /* var, not const: the game's reset runs once as the page loads, before this piece is read */
 var TMIS = { on: null, t: 0, chk: 0, done: false };
 function tmisClear() {
-  if (TMIS) Object.assign(TMIS, { on: null, t: 0, done: false, goals: null });
+  if (!TMIS) return;
+  Object.assign(TMIS, { on: null, t: 0, done: false, goals: null });
+  /* a mission at its own hour (TSPEC hour: mission 7 at dusk) gives the player's time of day back when it is left */
+  if (TMIS.wx0 != null && typeof WX !== 'undefined') (WX.hour = TMIS.wx0), (TMIS.wx0 = null), WX.apply();
+}
+/* the mission's hour: the shared time of day (WX) set for it, not saved to the settings; the player's own comes back on leaving it */
+function tmisHour(h) {
+  if (TMIS.wx0 == null) TMIS.wx0 = WX.hour;
+  WX.hour = h;
+  WX.apply();
 }
 const TMIS_LIST = [
   ['free', 'Free Play: Camp Buckner', 'The park, Buckner Range and Buckner Course; no enemy. The training drills at every station (T).', 4],
