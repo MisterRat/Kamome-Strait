@@ -33,7 +33,7 @@ function eatModel() {
   const P = [];
   /* the shield: two plates with the barrel through them, its top bent back */
   P.push(part(bx(0.05, 0.95, 1.5), OD, 0.35, 0.95, 0));
-  P.push(part(bx(0.05, 0.25, 1.5), OD, 0.31, 1.52, 0, 0, 0, -0.35));
+  P.push(part(bx(0.05, 0.25, 1.5), OD, 0.31, 1.5, 0, 0, 0, 0.35)) /* the top plate, bent back toward the crew, overlapping the shield's top edge */;
   /* the cradle and the barrel (2.25 m), its muzzle brake-less tip */
   P.push(part(bx(1.0, 0.22, 0.22), DK, 0.25, 1.0, 0));
   P.push(part(cyl(0.045, 0.06, 2.25, 8), DK, 1.4, 1.02, 0, 0, 0, -Math.PI / 2));
