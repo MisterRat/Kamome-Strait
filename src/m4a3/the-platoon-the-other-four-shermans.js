@@ -157,7 +157,7 @@ function pltStep(dt) {
     }
     const dist = Math.hypot(dx, dz);
     /* the speed it wants: up to its place, matched to hers once there; a short halt to fire */
-    let want = dist > 3 ? Math.min(pltVmax(e.x, e.z), dist * 0.25 + Math.abs(DRV.v)) : Math.abs(DRV.v) * 0.9;
+    let want = dist > 3 ? Math.min(pltVmax(e.x, e.z) * (dist > 30 ? 1.25 : 1) /* fallen behind: it catches up */, dist * 0.25 + Math.abs(DRV.v)) : Math.abs(DRV.v) * 0.9;
     if (e.tgt && e.layT > 0 && e.layT < 1.5 && dist < 40) want = 0 /* a short halt to fire, unless it has fallen behind */;
     e.v += Math.max(-2 * dt, Math.min(1 * dt, want - e.v));
     /* the heading: toward its place while it is off it, else hers (a turn needs her moving: the controlled differential) */
