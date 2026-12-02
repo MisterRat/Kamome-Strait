@@ -3551,29 +3551,23 @@ const GX = (() => {
   };
   /* WEATHERING (the user's: every vehicle not already weathered). A vehicle's parts are tagged with their kind (GX.wx: 'ground',
      'sea', 'air'; MODELS tags its vehicles itself, MODELS_WX); the Acc bakes each corner's place in the model's own frame and the kind
-     into the geometry ('wxa'), and the vertex-colour shaders (the patch below, every material with vertex colours) paint, from that
-     place, so it is the same on every copy, in every simulator and on the blueprints:
+     into the geometry ('wxa'), and its material's shader (the patch below) paints, from that place, so it is the same on every copy, in every simulator and on the blueprints:
        every kind   a slow mottle in the paint (faded and patched), fine vertical streaks (rain and oil running down);
        ground       the dust and dried mud of the island's roads thick on the running gear and the lower hull, fading by 1.4 m, in
                     patches; pale dust patches higher up;
        sea          rust bleeding down in streaks, grime along the waterline (y = 0), the mottle at a ship's scale;
        air          the mottle and streaks only, lighter.
-     Nothing changes for what is not tagged: its corners carry kind 0 (and a geometry with no weathered part has no 'wxa' at all; the
-     attribute's default is read as 0). The PCE-842, the PT boat and the P-51 have their own weathering and are not tagged. */
+     Nothing changes for what is not tagged: its corners carry kind 0, and a geometry with no weathered part has no 'wxa' and its
+     material is never touched. The PCE-842, the PT boat and the P-51 have their own weathering and are not tagged. */
   const wx = (P, kind, off) => {
     for (const q of P) if (q && !q.wx) (q.wx = kind), off && (q.wxO = off);
     return P;
   };
+  /* the shader: a vertex-colour material is given it the first time it draws a geometry that carries 'wxa' (its onBeforeCompile;
+     every mesh's onBeforeRender looks), so no other shader changes and a shared material on unweathered geometry reads kind 0 */
   {
-    const C = THREE.ShaderChunk,
-      add = (k, t) => (C[k] = C[k] + t);
-    add('color_pars_vertex', '\n#ifdef USE_COLOR\nattribute vec4 wxa;\nvarying vec4 vWx;\n#endif\n');
-    add('color_vertex', '\n#ifdef USE_COLOR\nvWx = wxa;\n#endif\n');
-    add(
-      'color_pars_fragment',
-      `
-#ifdef USE_COLOR
-varying vec4 vWx;
+    const PARS = `varying vec4 vWx;
+
 float wxH(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float wxN(vec3 x) {
   vec3 i = floor(x), f = fract(x);
@@ -3581,13 +3575,8 @@ float wxN(vec3 x) {
   return mix(mix(mix(wxH(i), wxH(i + vec3(1.0, 0.0, 0.0)), f.x), mix(wxH(i + vec3(0.0, 1.0, 0.0)), wxH(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
              mix(mix(wxH(i + vec3(0.0, 0.0, 1.0)), wxH(i + vec3(1.0, 0.0, 1.0)), f.x), mix(wxH(i + vec3(0.0, 1.0, 1.0)), wxH(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
 }
-#endif
 `,
-    );
-    add(
-      'color_fragment',
-      `
-#ifdef USE_COLOR
+      FRAG = `
 if (vWx.w > 10.5) {
   vec3 p = vWx.xyz;
   vec3 c = diffuseColor.rgb;
@@ -3608,9 +3597,25 @@ if (vWx.w > 10.5) {
   }
   diffuseColor.rgb = c;
 }
-#endif
-`,
-    );
+`;
+    const patch = (m) => {
+      if (!m || m.userData.wx || !m.vertexColors || m.isShaderMaterial) return;
+      m.userData.wx = true;
+      const prev = m.onBeforeCompile,
+        key = m.customProgramCacheKey;
+      m.onBeforeCompile = (sh, r) => {
+        if (prev) prev.call(m, sh, r);
+        sh.vertexShader = sh.vertexShader
+          .replace('#include <color_pars_vertex>', '#include <color_pars_vertex>\nattribute vec4 wxa;\nvarying vec4 vWx;')
+          .replace('#include <color_vertex>', '#include <color_vertex>\nvWx = wxa;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <color_pars_fragment>', '#include <color_pars_fragment>\n' + PARS).replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG);
+      };
+      m.customProgramCacheKey = () => (key ? key.call(m) : '') + '|wx';
+      m.needsUpdate = true;
+    };
+    THREE.Mesh.prototype.onBeforeRender = function (r, sc, cam, geo, mat) {
+      if (geo && geo.attributes.wxa && mat && !mat.userData.wx) Array.isArray(mat) ? mat.forEach(patch) : patch(mat);
+    };
   }
   return { M4, V3, Q, E, cyl, bx, sph, part, xf, Acc, body, fitM, fit, thin, far, wx };
 })();
