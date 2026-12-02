@@ -500,6 +500,6 @@ const KI84 = (() => {
   /* where the wheels touch the ground in the parked frame: [x, z] of the two main wheels and the tail wheel */
   const CONTACT = [MAIN, MAIN, TAILW].map(([x, y], i) => [x * Math.cos(ATT) - y * Math.sin(ATT), [1.75, -1.75, 0][i]]);
   const parked = (o) => parts(Object.assign({}, o, { gear: 'down' })).map((q) => ({ g: q.g, hex: q.hex, m: q.m ? PARK.clone().multiply(q.m) : PARK.clone() }));
-  const mesh = (o, mat) => new THREE.Mesh(new Acc().add(parts(o)).geometry(), mat || new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const mesh = (o, mat) => new THREE.Mesh(new Acc().add(GX.wx(parts(o), 'air') /* weathered (GX.wx) */).geometry(), mat || new THREE.MeshLambertMaterial({ vertexColors: true }));
   return { parts, blades, parked, mesh, CONTACT, HUB, ATT, S0, SPAN: 11.238, LEN: 9.92, WING, TAIL, FIN, X };
 })();

@@ -48,7 +48,7 @@ function eatModel() {
   /* the pit's parapet: low earth banks ahead and to the sides */
   P.push(part(bx(0.9, 0.55, 3.4), EA, 1.25, 0.27, 0));
   for (const s of [-1, 1]) P.push(part(bx(2.6, 0.45, 0.8), EA, -0.2, 0.22, s * 1.9));
-  return P;
+  return GX.wx(P, 'ground') /* weathered as the vehicles: dust on the wheels and the trail */;
 }
 /* a gun at (x, z) facing yaw (the shared heading: 0 north, + left), its crew dug in */
 function eatAdd(x, z, yaw) {

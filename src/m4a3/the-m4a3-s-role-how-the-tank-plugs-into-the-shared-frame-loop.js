@@ -63,10 +63,10 @@ function tankMesh(P) {
 function tankBuild() {
   if (TANK.mesh) return;
   const K = M4A3.K;
-  TANK.mesh = tankMesh([...M4A3.hull(), ...M4A3.gear(-1), ...M4A3.gear(1)]);
-  TANK.tur = tankMesh(M4A3.turret());
+  TANK.mesh = tankMesh(GX.wx([...M4A3.hull(), ...M4A3.gear(-1), ...M4A3.gear(1)], 'ground'));
+  TANK.tur = tankMesh(GX.wx(M4A3.turret(), 'ground', [K.TX, K.DECK, 0]) /* weathered as on the display copies: its place on the hull */);
   TANK.tur.position.set(K.TX, K.DECK, 0);
-  TANK.gun = tankMesh(M4A3.gun());
+  TANK.gun = tankMesh(GX.wx(M4A3.gun(), 'ground', [K.TX + M4A3.G.gunX, K.FIRE, 0]));
   TANK.gun.position.set(M4A3.G.gunX, M4A3.G.gunY, 0);
   TANK.tur.add(TANK.gun);
   TANK.mesh.add(TANK.tur);

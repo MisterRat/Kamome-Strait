@@ -41,7 +41,7 @@ function etkChiHaModel() {
     P.push(...GX.tyre(2.3, 0.62, z, 0.3, 0.34, 0x3a3b33, dk, 12), ...GX.tyre(-2.45, 0.55, z, 0.26, 0.34, 0x3a3b33, dk, 12));
     P.push(part(bx(5.0, 0.04, 0.38), c, -0.1, 1.08, z));
   }
-  return P;
+  return GX.wx(P, 'ground') /* weathered as every vehicle */;
 }
 /* an enemy tank at (x, z), facing yaw; dug: in a pit, only the turret showing (a pillbox) */
 function etkAdd(kind, x, z, yaw, dug) {

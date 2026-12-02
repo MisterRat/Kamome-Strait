@@ -3,6 +3,14 @@
    waterline at y = 0, port side at -z. Each family lives in its own piece and registers here (MODELS.add), so a new type is a new
    piece plus a manifest line; the game code asks MODELS.get(id). Budgets (PLAN section 9): vehicle ~1,500 triangles, small boat
    ~3,000, cargo ship ~6,000, building ~1,500, crew figure ~300. Paint is vertex colour only (no image textures). */
+/* the vehicles among the models, and how they are weathered (GX.wx): ground vehicles dusty below, ships rust-streaked and grimy at
+   the waterline. The PCE-842, the PT boat and the P-51 have their own weathering and are not here */
+const MODELS_WX = {
+  ...Object.fromEntries(
+    ['us-m4a3', 'us-m32b3', 'jp-ha-go', 'jp-ko-hi', 'jp-kurogane', 'jp-type94-cargo', 'jp-type94-fuel', 'jp-type94-supply', 'us-cckw-cargo', 'us-cckw-fuel', 'us-willys-mb', 'us-clarktor6', 'us-m5-trailer', 'us-c10-cart', 'jp-decauville', 'jp-rail-cart'].map((k) => [k, 'ground']),
+  ),
+  ...Object.fromEntries(['jp-daihatsu', 'jp-lighter', 'jp-tug', 'jp-t14', 'jp-type2a', 'jp-type2tl', 'us-liberty', 'us-t2', 'us-fulton', 'us-lcm3', 'us-roncador', 'jp-i58', 'pac-canoe'].map((k) => [k, 'sea'])),
+};
 const MODELS = (() => {
   const R = {};
   return {
@@ -13,6 +21,7 @@ const MODELS = (() => {
     get: (id, ...a) => {
       const p = R[id].fn(...a);
       if (R[id].info.D && Array.isArray(p)) p.D = R[id].info.D;
+      if (MODELS_WX[id] && Array.isArray(p)) GX.wx(p, MODELS_WX[id]) /* a vehicle: weathered (GX.wx) */;
       return p;
     },
     info: (id) => (R[id] ? R[id].info : null),

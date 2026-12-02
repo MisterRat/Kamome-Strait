@@ -7,7 +7,8 @@ const GX = (() => {
     V3 = THREE.Vector3,
     Q = THREE.Quaternion,
     E = THREE.Euler,
-    cl = new THREE.Color();
+    cl = new THREE.Color(),
+    WXK = { ground: 11, sea: 12, air: 13 } /* weathering's kinds, as the shader reads them (GX.wx) */;
   const cyl = (a, b, l, n) => new THREE.CylinderGeometry(a, b, l, n || 12),
     bx = (a, b, c) => new THREE.BoxGeometry(a, b, c),
     sph = (n) => new THREE.SphereGeometry(1, n || 12, 8);
@@ -69,6 +70,7 @@ const GX = (() => {
       this.p = [];
       this.n = [];
       this.c = [];
+      this.w = null /* the weathering attribute (GX.wx), made when the first weathered part comes */;
     }
     add(parts, T) {
       /* the connectivity checker (tools/connectivity.py) sets window.__REC before load: every part list built is recorded with its caller */
@@ -114,6 +116,22 @@ const GX = (() => {
           const c = g.attributes.color.array;
           for (let i = 0; i < p.length; i++) this.c.push(c[i]);
         } else for (let i = 0; i < p.length; i += 3) this.c.push(cl.r, cl.g, cl.b);
+        /* weathering (GX.wx): each corner's place in the model's own frame (plus the part's offset there) and the kind, for the
+           shader's dust, grime and streaks; corners of parts that are not weathered carry kind 0 */
+        const wk = q.wx ? WXK[q.wx] || 0 : 0;
+        if (wk && !this.w) this.w = new Array(((this.p.length - p.length) / 3) * 4).fill(0);
+        if (this.w) {
+          if (wk) {
+            const inv = T ? new M4().copy(T).invert() : null,
+              v = new V3(),
+              o = q.wxO || [0, 0, 0];
+            for (let i = 0; i < p.length; i += 3) {
+              v.set(p[i], p[i + 1], p[i + 2]);
+              if (inv) v.applyMatrix4(inv);
+              this.w.push(v.x + o[0], v.y + o[1], v.z + o[2], wk);
+            }
+          } else for (let i = 0; i < p.length; i += 3) this.w.push(0, 0, 0, 0);
+        }
         g.dispose();
       }
       return this;
@@ -132,6 +150,7 @@ const GX = (() => {
       g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+      if (this.w) g.setAttribute('wxa', new THREE.Float32BufferAttribute(this.w, 4));
       g.computeBoundingSphere();
       return g;
     }
@@ -232,5 +251,68 @@ const GX = (() => {
     };
     return m;
   };
-  return { M4, V3, Q, E, cyl, bx, sph, part, xf, Acc, body, fitM, fit, thin, far };
+  /* WEATHERING (the user's: every vehicle not already weathered). A vehicle's parts are tagged with their kind (GX.wx: 'ground',
+     'sea', 'air'; MODELS tags its vehicles itself, MODELS_WX); the Acc bakes each corner's place in the model's own frame and the kind
+     into the geometry ('wxa'), and the vertex-colour shaders (the patch below, every material with vertex colours) paint, from that
+     place, so it is the same on every copy, in every simulator and on the blueprints:
+       every kind   a slow mottle in the paint (faded and patched), fine vertical streaks (rain and oil running down);
+       ground       the dust and dried mud of the island's roads thick on the running gear and the lower hull, fading by 1.4 m, in
+                    patches; pale dust patches higher up;
+       sea          rust bleeding down in streaks, grime along the waterline (y = 0), the mottle at a ship's scale;
+       air          the mottle and streaks only, lighter.
+     Nothing changes for what is not tagged: its corners carry kind 0 (and a geometry with no weathered part has no 'wxa' at all; the
+     attribute's default is read as 0). The PCE-842, the PT boat and the P-51 have their own weathering and are not tagged. */
+  const wx = (P, kind, off) => {
+    for (const q of P) if (q && !q.wx) (q.wx = kind), off && (q.wxO = off);
+    return P;
+  };
+  {
+    const C = THREE.ShaderChunk,
+      add = (k, t) => (C[k] = C[k] + t);
+    add('color_pars_vertex', '\n#ifdef USE_COLOR\nattribute vec4 wxa;\nvarying vec4 vWx;\n#endif\n');
+    add('color_vertex', '\n#ifdef USE_COLOR\nvWx = wxa;\n#endif\n');
+    add(
+      'color_pars_fragment',
+      `
+#ifdef USE_COLOR
+varying vec4 vWx;
+float wxH(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float wxN(vec3 x) {
+  vec3 i = floor(x), f = fract(x);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(wxH(i), wxH(i + vec3(1.0, 0.0, 0.0)), f.x), mix(wxH(i + vec3(0.0, 1.0, 0.0)), wxH(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+             mix(mix(wxH(i + vec3(0.0, 0.0, 1.0)), wxH(i + vec3(1.0, 0.0, 1.0)), f.x), mix(wxH(i + vec3(0.0, 1.0, 1.0)), wxH(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+}
+#endif
+`,
+    );
+    add(
+      'color_fragment',
+      `
+#ifdef USE_COLOR
+if (vWx.w > 10.5) {
+  vec3 p = vWx.xyz;
+  vec3 c = diffuseColor.rgb;
+  if (vWx.w < 11.5) {
+    c *= 0.88 + 0.22 * (wxN(p * 0.9) * 0.6 + wxN(p * 3.1) * 0.4);
+    c *= 1.0 - 0.1 * smoothstep(0.55, 0.85, wxN(vec3(p.x * 7.0, p.y * 0.35, p.z * 7.0)));
+    float d = smoothstep(1.4, 0.15, p.y) * (0.45 + 0.55 * wxN(p * 1.7));
+    c = mix(c, vec3(0.5, 0.43, 0.31), 0.55 * d);
+    c = mix(c, vec3(0.58, 0.52, 0.4), 0.18 * smoothstep(0.62, 0.9, wxN(p * 0.45 + 7.0)));
+  } else if (vWx.w < 12.5) {
+    vec3 q = p * 0.25;
+    c *= 0.9 + 0.2 * (wxN(q * 0.9) * 0.6 + wxN(q * 3.1) * 0.4);
+    c = mix(c, vec3(0.42, 0.24, 0.12), 0.35 * smoothstep(0.6, 0.85, wxN(vec3(p.x * 1.6, p.y * 0.12, p.z * 1.6))));
+    c = mix(c, vec3(0.2, 0.19, 0.15), 0.35 * smoothstep(2.0, 0.0, abs(p.y)) * (0.5 + 0.5 * wxN(p * 0.7)));
+  } else {
+    c *= 0.92 + 0.14 * (wxN(p * 0.9) * 0.6 + wxN(p * 3.1) * 0.4);
+    c *= 1.0 - 0.06 * smoothstep(0.55, 0.85, wxN(vec3(p.x * 7.0, p.y * 0.35, p.z * 7.0)));
+  }
+  diffuseColor.rgb = c;
+}
+#endif
+`,
+    );
+  }
+  return { M4, V3, Q, E, cyl, bx, sph, part, xf, Acc, body, fitM, fit, thin, far, wx };
 })();

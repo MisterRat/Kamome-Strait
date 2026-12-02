@@ -5,8 +5,8 @@ function buildEnemy() {
     inner = new THREE.Group();
   g.add(inner);
   if (!KI84GEO.air) {
-    KI84GEO.air = new GX.Acc().add(KI84.parts({ gear: 'up', prop: false })).geometry();
-    KI84GEO.far = new GX.Acc().add(KI84.parts({ gear: 'up', prop: false, far: true })).geometry() /* its distant form (the builder at lower detail) */;
+    KI84GEO.air = new GX.Acc().add(GX.wx(KI84.parts({ gear: 'up', prop: false }), 'air')).geometry();
+    KI84GEO.far = new GX.Acc().add(GX.wx(KI84.parts({ gear: 'up', prop: false, far: true }), 'air')).geometry() /* its distant form (the builder at lower detail) */;
     KI84GEO.prop = new GX.Acc().add(KI84.blades(0)).geometry();
     KI84GEO.mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   }
