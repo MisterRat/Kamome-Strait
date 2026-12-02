@@ -116,6 +116,7 @@ SIMS.add({
     drillStep(dt || 0, camMode == 1 && started && !RPL.on);
     if (started && !paused) cmdStep();
     if (started && !paused) mgStep(dt || 0);
+    if (!paused) tankTouchStep(dt || 0) /* the touch lever, arrows and stick */;
     if (started && !paused) tdStep(dt || 0);
     if (started && !paused) eatStep(dt || 0) /* the enemy's anti-tank in-game guns */;
     if (started && !paused) en5Step(dt || 0) /* mines, tank-hunters, mortars, caves */;
@@ -184,7 +185,7 @@ SIMS.add({
   canBail: true,
   bail: () => (TDMG.bailT = IPH.t, tdBail()) /* the pause menu's Bail out: at once */,
   shake: () => (TDMG ? TDMG.shake : 0),
-  hudLate: (dt) => (gsightHud(), tankHudLate(), cmdHud(dt), tankHelpBox()),
+  hudLate: (dt) => (gsightHud(), tankHudLate(), cmdHud(dt), tankHelpBox(), MOB && updTouchUI() /* the touch controls (the shared glue, then the tank's labels) */),
   /* the camera's field of view: in first person the station's (the eye's hint: a sight's, the periscope's, the compartment's), else 65 */
   view: (dt, f) => {
     const want = !PHOTO.on && !ROAM.on && camMode == 1 && !orbitOn && f ? f : 65;
@@ -359,11 +360,11 @@ SIMS.add({
     { id: 'cross', label: '', sel: '#cross', g: 'Aids', sc: 'none' },
     { id: 'rkring', label: '', sel: '#rkip', g: 'Aids', sc: 'none' },
     { id: 'bmring', label: '', sel: '#ccip', g: 'Aids', sc: 'none' },
-    { id: 'tThr', label: '', sel: '#tThr', g: 'Touch controls', sc: 'none' },
-    { id: 'tCtx', label: '', sel: '#tCtx', g: 'Touch controls', sc: 'none' },
-    { id: 'tStn', label: '', sel: '#tStn', g: 'Touch controls', sc: 'none' },
-    { id: 'trud', label: '', sel: '#tRL,#tRR', g: 'Touch controls', sc: 'none' },
-    { id: 'tweap', label: '', sel: '#tFire', g: 'Touch controls', sc: 'none' },
+    { id: 'tThr', label: 'The lever (the accelerator)', sel: '#tThr', g: 'Touch controls', sc: 'mob' },
+    { id: 'tCtx', label: "The station's own buttons", sel: '#tCtx', g: 'Touch controls', sc: 'mob' },
+    { id: 'tStn', label: 'Station buttons 1-5', sel: '#tStn', g: 'Touch controls', sc: 'mob' },
+    { id: 'trud', label: 'The lateral arrows', sel: '#tRL,#tRR', g: 'Touch controls', sc: 'mob' },
+    { id: 'tweap', label: 'The FIRE button', sel: '#tFire', g: 'Touch controls', sc: 'mob' },
     { id: 'tbar', label: 'Top bar buttons (the pause button stays)', sel: '#tBar .tb:not(#tPause)', g: 'Touch controls', sc: 'mob' },
   ],
 });
@@ -379,7 +380,7 @@ function tankHudLate() {
     document.body.appendChild(m);
     r = document.createElement('div');
     r.id = 'tkDrv';
-    r.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;font:600 13px/1.35 monospace;color:#f4f0dc;background:rgba(0,0,0,.45);padding:5px 9px;border-radius:4px;pointer-events:none;z-index:41;display:none';
+    r.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);' + (MOB ? 'top:56px;' : 'bottom:14px;') /* on a phone, clear of the touch controls */ + 'font:600 13px/1.35 monospace;color:#f4f0dc;background:rgba(0,0,0,.45);padding:5px 9px;border-radius:4px;pointer-events:none;z-index:41;display:none';
     document.body.appendChild(r);
   }
   const fp = camMode == 1 && !PHOTO.on && !ROAM.on && !paused,

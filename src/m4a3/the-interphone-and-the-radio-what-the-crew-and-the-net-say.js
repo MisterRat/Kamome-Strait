@@ -16,7 +16,7 @@ function iphSay(who, txt, radio) {
 function iphEl() {
   if (IPH.el) return IPH.el;
   const e = document.createElement('div');
-  e.style.cssText = 'position:fixed;right:12px;bottom:56px;min-width:280px;max-width:44vw;font:13px/1.45 monospace;color:#e8eef0;background:rgba(18,26,30,.62);border-radius:6px;padding:5px 10px;pointer-events:none;z-index:6;display:none;text-align:left';
+  e.style.cssText = (MOB ? 'position:fixed;left:50%;transform:translateX(-50%);top:92px;' /* on a phone, clear of the touch controls */ : 'position:fixed;right:12px;bottom:56px;') + 'min-width:280px;max-width:44vw;font:13px/1.45 monospace;color:#e8eef0;background:rgba(18,26,30,.62);border-radius:6px;padding:5px 10px;pointer-events:none;z-index:6;display:none;text-align:left';
   document.body.appendChild(e);
   return (IPH.el = e);
 }

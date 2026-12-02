@@ -143,8 +143,8 @@ function tankSettle() {
 /* the driver's hands and feet, game mode: W accelerator, S brakes (stopped: reverse), A / D the laterals; a game controller's left stick */
 function dtControls(h) {
   /* DRV.ai { fw, tu }: an AI driver's hands instead of the player's (a drill drives her while the player is at the in-game gun) */
-  const fw = DRV.ai ? DRV.ai.fw : kb('thrUp') - kb('thrDn') + (TPAD ? TPAD.fw : 0) /* the controller's left stick (the controller piece) */,
-    tu = DRV.ai ? DRV.ai.tu || 0 : kb('rollR') - kb('rollL') + (TPAD ? TPAD.tu : 0),
+  const fw = DRV.ai ? DRV.ai.fw : kb('thrUp') - kb('thrDn') + (TPAD ? TPAD.fw : 0) /* the controller's left stick (the controller piece) */ + (TTCH ? TTCH.fw : 0) /* the touch lever */,
+    tu = DRV.ai ? DRV.ai.tu || 0 : kb('rollR') - kb('rollL') + (TPAD ? TPAD.tu : 0) + (TTCH ? TTCH.tu : 0),
     ease = (x, t) => x + Math.max(-h * 4, Math.min(h * 4, t - x)) /* a lateral takes a quarter second to pull or let go */;
   DRV.latL = ease(DRV.latL, Math.max(0, -tu));
   DRV.latR = ease(DRV.latR, Math.max(0, tu));
@@ -190,8 +190,8 @@ function dtAuto(h) {
    down a slope. Without 'start' a stalled engine starts again by itself in neutral or with the clutch down. */
 const dtHC = () => FM.use('gearbox');
 function dtControlsHC(h) {
-  const fw = kb('thrUp') - kb('thrDn') + (TPAD ? TPAD.fw : 0),
-    tu = kb('rollR') - kb('rollL') + (TPAD ? TPAD.tu : 0),
+  const fw = kb('thrUp') - kb('thrDn') + (TPAD ? TPAD.fw : 0) + (TTCH ? TTCH.fw : 0),
+    tu = kb('rollR') - kb('rollL') + (TPAD ? TPAD.tu : 0) + (TTCH ? TTCH.tu : 0),
     ease = (x, t) => x + Math.max(-h * 4, Math.min(h * 4, t - x));
   DRV.latL = ease(DRV.latL, Math.max(0, -tu));
   DRV.latR = ease(DRV.latR, Math.max(0, tu));

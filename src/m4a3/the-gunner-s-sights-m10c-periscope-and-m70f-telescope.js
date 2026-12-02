@@ -42,7 +42,7 @@ function gsightHud() {
     GSIGHT.g = c.getContext('2d');
     const r = document.createElement('div');
     r.id = 'tkGun';
-    r.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font:600 13px/1.4 monospace;color:#f4f0dc;background:rgba(0,0,0,.5);padding:5px 10px;border-radius:4px;pointer-events:none;z-index:41;display:none;white-space:nowrap';
+    r.style.cssText = 'position:fixed;left:50%;' + (MOB ? 'top:56px;' : 'bottom:14px;') /* on a phone, clear of the touch controls */ + 'transform:translateX(-50%);font:600 13px/1.4 monospace;color:#f4f0dc;background:rgba(0,0,0,.5);padding:5px 10px;border-radius:4px;pointer-events:none;z-index:41;display:none;white-space:nowrap';
     document.body.appendChild(r);
     GSIGHT.box = r;
   }
