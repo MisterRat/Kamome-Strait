@@ -40,6 +40,7 @@ const near2 = (a, b, r) => Math.hypot(a[0] - b[0], a[1] - b[1]) < r;
 const sqAt = (s, p, r) => infAlive(s).length && near2([s.x, s.z], p, r);
 TSPEC.m1 = {
   title: 'Mission 1: The landing',
+  plt: false /* her LCM lands her alone */,
   what: 'Off the LCM on Beach Orange and up the beach exit to Camp Buckner: the exit is mined, the engineers have taped a lane through.',
   set(M) {
     const F = FS.army.find((a) => a.id === 'beach'),
@@ -164,6 +165,7 @@ TSPEC.m7 = {
 };
 TSPEC.m8 = {
   title: 'Mission 8: The stalled tank',
+  plt: false /* the platoon's other tanks are the line she holds in front of */,
   what: 'A Sherman stopped by a mine in front of the line: hold it for five minutes until the M32 comes to tow it, against the engineers sent to blow it. The tow route is mined.',
   set(M) {
     islDitch(false);

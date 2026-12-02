@@ -121,6 +121,7 @@ SIMS.add({
     if (started && !paused) eatStep(dt || 0) /* the enemy's anti-tank in-game guns */;
     if (started && !paused) en5Step(dt || 0) /* mines, tank-hunters, mortars, caves */;
     if (started && !paused) etkStep(dt || 0) /* the enemy's tanks */;
+    if (started && !paused) pltStep(dt || 0) /* the platoon's other four Shermans */;
     if (started && !paused) infStep(dt || 0) /* the infantry, both sides */;
     if (started && LAND && !LAND.built) islBuild() /* the island's villages, tombs, ditch and bridge, once */;
     if (started && !paused) tmisStep(dt || 0) /* the mission's goals */;
@@ -214,6 +215,7 @@ SIMS.add({
     eatClear();
     en5Clear();
     etkClear();
+    pltClear();
     tmisClear();
     infClear();
     ngfReset();

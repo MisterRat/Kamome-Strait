@@ -121,6 +121,11 @@ function tmisTabaru() {
   TMIS.ca = null;
   iphSay('BAKER SIX', 'SIX-FOUR, TAKE TABARU WITH THE SQUADS, DOWN THE LANE. EXPECT A COUNTERATTACK ONCE YOU ARE IN. OUT', true);
 }
+/* the platoon with her in a mission, unless it says not (TSPEC plt: false: the landing, the stalled tank); none in free play */
+function pltWith(id) {
+  if (id === 'free' || (TSPEC[id] && TSPEC[id].plt === false)) return pltClear();
+  pltSpawn();
+}
 /* each second: the mission's goals */
 function tmisStep(dt) {
   if (TSPEC[TMIS.on] && !TMIS.done) return tspecStep(dt);
@@ -193,6 +198,7 @@ SIMS.add({
       paused = false;
       camMode = 1;
       tmisSetup(it[0]);
+      pltWith(it[0]);
       cp.copy(TANK.toW(new THREE.Vector3(-15, 7, 0)).add(pos));
       if (STATION.stn !== it[3]) STATION.take(it[3]);
       return note('CAMPAIGN: ' + it[1].toUpperCase());
@@ -201,6 +207,7 @@ SIMS.add({
     paused = false;
     camMode = 1;
     tmisSetup(it[0]);
+    pltWith(it[0]) /* the platoon's other four, formed up round her */;
     cp.copy(TANK.toW(new THREE.Vector3(-15, 7, 0)).add(pos)) /* the chase camera (the frame loop's cp) with her at once, not flying in from the park */;
     if (STATION.stn !== it[3]) STATION.take(it[3]) /* taking the station again would turn to its next view */;
     note(it[1].toUpperCase());
