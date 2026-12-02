@@ -30,8 +30,8 @@ const M32B3 = (() => {
     return part(cyl(r, r, L, 8), hex, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, 0, Math.atan2(-dz, dx), -Math.acos(dy / L));
   };
   /* the key places */
-  const T = { x0: -1.25, x1: 0.35, w: 1.85, y0: K.DECK, h: 0.76 } /* the fixed turret: rear and front faces, width, its base and height */,
-    BOOM = { L: 5.49 /* 18 ft */, foot: [2.3, 1.32, 1.12], tip: [-2.62, 3.3, 0] } /* the boom's feet at the front corners, its tip in travel */,
+  const T = { x0: -1.25, x1: 0.35, w: 1.5 /* narrow enough for the boom's legs to pass either side of it in travel */, y0: K.DECK, h: 0.76 } /* the fixed turret: rear and front faces, width, its base and height */,
+    BOOM = { L: 5.49 /* 18 ft */, foot: [2.3, 1.32, 1.25], tip: [-2.62, 3.3, 0] } /* the boom's feet at the front corners, its tip in travel */,
     roof = T.y0 + T.h;
   const turret = () => {
     const P = [],
@@ -79,17 +79,17 @@ const M32B3 = (() => {
     /* the A: two tubes from the hinges at the front corners to the sheave; a cross-tie a third of the way up */
     for (const s of [-1, 1]) {
       P.push(part(bx(0.3, 0.3, 0.2), STEEL, fx, fy - 0.08, s * fz) /* the hinge bracket */);
-      P.push(tube([fx, fy, s * fz], [tip[0] + 0.05, tip[1] - 0.06, s * 0.12], 0.07, OD));
+      P.push(tube([fx, fy, s * fz], [tip[0] + 0.05, tip[1] - 0.06, s * 0.5], 0.07, OD));
     }
     const f = 0.35,
-      q = (s) => [fx + (tip[0] - fx) * f, fy + (tip[1] - fy) * f, s * (fz + (0.12 - fz) * f)];
+      q = (s) => [fx + (tip[0] - fx) * f, fy + (tip[1] - fy) * f, s * (fz + (0.5 - fz) * f)];
     P.push(tube(q(-1), q(1), 0.05, OD));
     /* the sheave at the tip */
-    P.push(part(cyl(0.2, 0.2, 0.12, 14), STEEL, tip[0], tip[1], 0, Math.PI / 2, 0, 0));
+    P.push(part(cyl(0.2, 0.2, 0.12, 14), STEEL, tip[0], tip[1], 0, Math.PI / 2, 0, 0), tube([tip[0], tip[1], -0.55], [tip[0], tip[1], 0.55], 0.05, STEEL) /* its axle across the legs' heads */);
     /* the rear A-frame on the rear plate, holding the tip */
-    for (const s of [-1, 1]) P.push(tube([K.RP - 0.05, 1.25, s * 0.95], [tip[0] - 0.05, tip[1] - 0.2, s * 0.08], 0.055, OD2));
+    for (const s of [-1, 1]) P.push(tube([K.RP - 0.05, 1.25, s * 0.95], [tip[0] - 0.05, tip[1] - 0.2, s * 0.45], 0.055, OD2));
     /* the lifting arms: from the boom a third of the way up down to the lifting drums on the sprocket hubs, the cables beside them */
-    const dz = K.TRK / 2 + K.TW / 2 + 0.12;
+    const dz = K.TRK / 2 + K.TW / 2 + 0.03;
     for (const s of [-1, 1]) {
       P.push(part(cyl(0.26, 0.26, 0.16, 16), STEEL, K.SX, K.SY, s * dz, Math.PI / 2, 0, 0) /* the drum */);
       const top = q(s);
