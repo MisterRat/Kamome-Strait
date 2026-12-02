@@ -854,7 +854,7 @@
   "title": "US fuel bowser (home airfield)",
   "fwd": "+x",
   "make": "return __bake(AFLD.models.fuelTruck(0x6b7350));",
-  "type": "GMC CCKW 2\u00bd-ton 6x6 chassis, fuel truck",
+  "type": "GMC CCKW 2½-ton 6x6 chassis, fuel truck",
   "ref": [
    [
     "Length",
@@ -878,7 +878,7 @@
   "title": "US cargo truck (home airfield)",
   "fwd": "+x",
   "make": "return __bake(AFLD.models.cargoTruck());",
-  "type": "GMC CCKW 353 2\u00bd-ton 6x6 cargo truck",
+  "type": "GMC CCKW 353 2½-ton 6x6 cargo truck",
   "ref": [
    [
     "Length",
@@ -2242,6 +2242,103 @@
   "notes": [
    "The display form (every copy but the player's) is the same geometry with the turret at bearing 0 and the gun level; the player's tank is built from the same lists with the turret and gun as moving parts.",
    "Height is measured over the painted body, as the spec sheet's 'over the cupola' (the .50 on its mount stands about 9 cm higher, and the 2.2 m aerial is a thin part); the box on the sheet takes in both."
+  ]
+ },
+ {
+  "id": "us-m32b3",
+  "file": "M32B3_Tank_Recovery_Vehicle",
+  "title": "Tank Recovery Vehicle M32B3 (mission 8's recovery vehicle)",
+  "game": "m4a3",
+  "kind": "vehicle",
+  "fwd": "+x",
+  "make": "return __bake(MODELS.get('us-m32b3'));",
+  "type": "Tank Recovery Vehicle M32B3 (M4A3 hull, Ford GAA, VVSS; 60,000 lb winch, 18 ft A-frame boom)",
+  "labels": [
+   [
+    "boom sheave",
+    -2.62,
+    3.3,
+    0
+   ],
+   [
+    "A-frame boom (travel)",
+    0.0,
+    2.4,
+    0.7
+   ],
+   [
+    "rear A-frame",
+    -2.75,
+    2.3,
+    0.5
+   ],
+   [
+    "fixed turret",
+    -0.4,
+    2.6,
+    0.9
+   ],
+   [
+    ".50 on its M49 ring",
+    -0.2,
+    2.8,
+    -0.3
+   ],
+   [
+    "81 mm mortar",
+    1.5,
+    2.6,
+    0.75
+   ],
+   [
+    "dragline door",
+    2.35,
+    1.45,
+    0
+   ],
+   [
+    "cable roller",
+    2.95,
+    1.08,
+    0
+   ],
+   [
+    "front pintle",
+    2.98,
+    0.62,
+    0
+   ],
+   [
+    "lifting drum",
+    2.36,
+    0.66,
+    1.4
+   ]
+  ],
+  "ref": [
+   [
+    "Hull length",
+    5.89,
+    "232 in without sandshields: References/M32/M32B3 notes.md (AFVDB)"
+   ],
+   [
+    "Width",
+    2.62,
+    "103 in without sandshields: the same"
+   ],
+   [
+    "Turret roof height",
+    2.65,
+    "104.2 in: AFVDB (the boom and the antenna stand above it)"
+   ]
+  ],
+  "measure": {
+   "Turret roof height": "M32B3.T.y0 + M32B3.T.h + 0.04",
+   "Hull length": "M4A3.K.X1 - M4A3.K.X0"
+  },
+  "notes": [
+   "The hull and running gear are the M4A3's own (the one builder); this M32B3 keeps the M4A3's sandshields.",
+   "The overall height is the boom's sheave in travel and the radio antenna above the 2.65 m turret roof."
   ]
  },
  {
