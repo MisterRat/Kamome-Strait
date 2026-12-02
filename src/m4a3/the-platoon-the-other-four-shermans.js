@@ -2,10 +2,10 @@
    the other four (SIX-ONE, SIX-TWO, SIX-THREE, SIX-FIVE) go with her in the missions, in the formation the commander orders on the
    radio (G three times: WEDGE, LINE, COLUMN, HALT, and FIRE AT WILL / HOLD FIRE).
      Their model is hers (MODELS 'us-m4a3', the one builder). Each drives to its place in the formation, in her frame (wedge: two 30 m
-     back and 35 m out, two 60 m back and 70 m out), on the ground's own speed (a road fast, a paddy at a crawl, as she is), keeping
+     back and 35 m out, two 60 m back and 70 m out), up to 11.5 m/s on the ground's own speed (a road fast, a paddy at a crawl, as she is), keeping
      12 m from the others and from her; at a halt it holds where it is.
-     Firing: each picks the nearest enemy it can see within 1,200 m (an enemy tank with AP, anything else with HE), lays for 4 to 6 s
-     (a short halt for the last of it) and fires a real round: it flies and strikes through the 75's own rounds (G75.shells,
+     Firing: each picks the nearest enemy (side 'jp') it can see within 1,200 m (an enemy tank with AP, anything else with HE), lays for 4 to 6 s
+     (a short halt for the last of it, unless it has fallen 40 m behind its place) and fires a real round: it flies and strikes through the 75's own rounds (G75.shells,
      g75Impact), so what it kills counts for the mission's goals as hers do. About one round in eight seconds; the first wide,
      closer after.
      The enemy's in-game guns lay on her alone (the shared aimY): the platoon is not shot at, and the missions are scored on her. */
@@ -36,7 +36,7 @@ var PLT = {
     ],
   },
   NAMES: ['SIX-ONE', 'SIX-TWO', 'SIX-THREE', 'SIX-FIVE'],
-  S: { vmax: 9, turn: 0.35, sep: 12, reach: 1200, lay: [4, 6], rld: 8, err0: 0.006, errMin: 0.0015 },
+  S: { vmax: 11.5 /* the AI driver's fast (CMD_SPD) */, turn: 0.35, sep: 12, reach: 1200, lay: [4, 6], rld: 8, err0: 0.006, errMin: 0.0015 },
 };
 /* her frame: forward and right on the ground for heading h */
 const pltF = (h) => [-Math.sin(h), -Math.cos(h)];
@@ -117,7 +117,7 @@ function pltPick(e, mz) {
   let best = null,
     bd = PLT.S.reach;
   for (const t of T) {
-    if (t.dead || t.side === 'us' || t.type === 'ship' || !t.c) continue;
+    if (t.dead || t.side !== 'jp' || t.type === 'ship' || !t.c) continue /* the enemy's only: never the island's other people or vehicles */;
     const d = Math.hypot(t.c.x - e.x, t.c.z - e.z);
     if (d >= bd) continue;
     if (!pltSees(mz, V_().set(t.c.x, t.c.y + Math.min(1.2, (t.s1 || 2) * 0.5), t.c.z))) continue;
@@ -158,7 +158,7 @@ function pltStep(dt) {
     const dist = Math.hypot(dx, dz);
     /* the speed it wants: up to its place, matched to hers once there; a short halt to fire */
     let want = dist > 3 ? Math.min(pltVmax(e.x, e.z), dist * 0.25 + Math.abs(DRV.v)) : Math.abs(DRV.v) * 0.9;
-    if (e.tgt && e.layT > 0 && e.lay - e.layT < 1.5) want = 0;
+    if (e.tgt && e.layT > 0 && e.layT < 1.5 && dist < 40) want = 0 /* a short halt to fire, unless it has fallen behind */;
     e.v += Math.max(-2 * dt, Math.min(1 * dt, want - e.v));
     /* the heading: toward its place while it is off it, else hers (a turn needs her moving: the controlled differential) */
     const hw = dist > 6 ? Math.atan2(-dx, -dz) : TANK.hdg,
