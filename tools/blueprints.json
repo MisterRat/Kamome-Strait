@@ -2243,5 +2243,183 @@
    "The display form (every copy but the player's) is the same geometry with the turret at bearing 0 and the gun level; the player's tank is built from the same lists with the turret and gun as moving parts.",
    "Height is measured over the painted body, as the spec sheet's 'over the cupola' (the .50 on its mount stands about 9 cm higher, and the 2.2 m aerial is a thin part); the box on the sheet takes in both."
   ]
+ },
+ {
+  "id": "jp-chiha",
+  "file": "JP_Type_97_Shinhoto_Chi-Ha",
+  "title": "Type 97 Shinhoto Chi-Ha medium tank (the tank simulator's enemy)",
+  "game": "m4a3",
+  "kind": "vehicle",
+  "fwd": "+x",
+  "make": "return __bake(etkChiHaModel());",
+  "type": "Type 97 Shinhoto Chi-Ha (47 mm Type 1 tank gun, the new turret)",
+  "labels": [
+   [
+    "47 mm Type 1 (L48)",
+    3.1,
+    2.02,
+    0.25
+   ],
+   [
+    "the new turret",
+    0.1,
+    2.2,
+    0.25
+   ],
+   [
+    "commander's cupola",
+    -0.2,
+    2.45,
+    0.0
+   ],
+   [
+    "bell-crank road wheels",
+    -0.1,
+    0.32,
+    0.95
+   ],
+   [
+    "drive sprocket",
+    2.3,
+    0.62,
+    0.95
+   ]
+  ],
+  "ref": [
+   [
+    "Length",
+    5.5,
+    "18 ft: References/Type 97 Shinhoto/Type 97 Shin-Hoto.txt"
+   ],
+   [
+    "Width",
+    2.33,
+    "7 ft 8 in: the same"
+   ],
+   [
+    "Height",
+    2.24,
+    "7 ft 4 in to the turret top: the same"
+   ]
+  ],
+  "notes": [
+   "The 47 mm is drawn fore and aft; its overhang is in the measured length, not in the published 18 ft (hull)."
+  ]
+ },
+ {
+  "id": "jp-ha-go",
+  "file": "JP_Type_95_Ha-Go",
+  "title": "Type 95 Ha-Go light tank (shared; the tank simulator's enemy)",
+  "game": "m4a3",
+  "kind": "vehicle",
+  "fwd": "+x",
+  "make": "return __bake(MODELS.get('jp-ha-go'));",
+  "type": "Type 95 Ha-Go light tank (37 mm)",
+  "ref": [
+   [
+    "Length",
+    4.3,
+    "the model's own figures (MODELS 'jp-ha-go')"
+   ],
+   [
+    "Width",
+    2.07,
+    "the same"
+   ],
+   [
+    "Height",
+    2.28,
+    "the same"
+   ]
+  ]
+ },
+ {
+  "id": "jp-47mm-at",
+  "file": "JP_Type_1_47mm_AT_gun",
+  "title": "Type 1 47 mm anti-tank gun in its pit (the tank simulator's enemy)",
+  "game": "m4a3",
+  "kind": "vehicle",
+  "fwd": "+x",
+  "make": "return __bake(eatModel());",
+  "type": "Type 1 47 mm anti-tank gun",
+  "labels": [
+   [
+    "barrel 2.25 m (L48)",
+    1.4,
+    1.02,
+    0
+   ],
+   [
+    "shield",
+    0.35,
+    1.4,
+    0.6
+   ],
+   [
+    "split trail",
+    -1.5,
+    0.3,
+    0.42
+   ],
+   [
+    "the pit's parapet",
+    1.25,
+    0.55,
+    1.5
+   ]
+  ],
+  "ref": [
+   [
+    "Barrel",
+    2.25,
+    "2.250 m (L48): References/Type 1 47mm/Type 1 47mm notes.md"
+   ]
+  ],
+  "measure": {
+   "Barrel": "2.25"
+  },
+  "notes": [
+   "Drawn with its pit's low parapet, which takes the measured box past the gun's own size; the gun's overall length and track are not in the references yet."
+  ]
+ },
+ {
+  "id": "ok-house",
+  "file": "Okinawan_house",
+  "title": "Okinawan farmhouse (the island's villages, tank simulator)",
+  "game": "m4a3",
+  "kind": "building",
+  "fwd": "+x",
+  "make": "return __bake(islHouse());",
+  "type": "Okinawan rural house: low plastered walls, hipped red-tile roof, the hinpun stone screen",
+  "ref": [
+   [
+    "Length",
+    null,
+    "no reference drawing yet: 8 x 7 m is a typical one-storey farmhouse"
+   ]
+  ],
+  "notes": [
+   "A generic house; the hinpun (the stone screen before the door) stands in front."
+  ]
+ },
+ {
+  "id": "ok-tomb",
+  "file": "Okinawan_turtle-back_tomb",
+  "title": "Turtle-back tomb (kamekobaka) (the tank simulator's enemy posts)",
+  "game": "m4a3",
+  "kind": "building",
+  "fwd": "+x",
+  "make": "return __bake(islTomb());",
+  "type": "Okinawan turtle-back tomb",
+  "ref": [
+   [
+    "Length",
+    null,
+    "no reference drawing yet"
+   ]
+  ],
+  "notes": [
+   "Its small door is the fire port when the enemy holds it (mission 4)."
+  ]
  }
 ]
