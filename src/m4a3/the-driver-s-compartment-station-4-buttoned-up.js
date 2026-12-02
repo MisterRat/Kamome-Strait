@@ -126,7 +126,7 @@ function dcGauge(c, x, y, r, a0, a1, v0, v1, v, nums, label, txt) {
     c.fillText(txt ? txt(n) : String(n), x + Math.cos(a) * r * 0.66, y + Math.sin(a) * r * 0.66);
   }
   c.font = Math.round(r * 0.18) + 'px sans-serif';
-  c.fillText(label, x, y + r * 0.42);
+  c.fillText(label, x, y + r * 0.8, r * 0.95) /* in the gap at the foot of the dial, clear of the scale's end numbers */;
   const a = ang(Math.max(v0, Math.min(v1, v)));
   c.strokeStyle = '#f2f0e6';
   c.lineWidth = Math.max(2, r * 0.06);
