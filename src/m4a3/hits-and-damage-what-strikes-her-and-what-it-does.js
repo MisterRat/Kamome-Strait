@@ -67,7 +67,8 @@ function tdHit(p, dir, kind, range) {
   if (TDMG.out || crashed) return;
   const R = TDMG.R[kind] || TDMG.R.bullet,
     face = tdFace(p, dir);
-  TDMG.hits++;
+  if (kind !== 'bullet') TDMG.hits++ /* hits taken (the missions' and drills' scores): shells, charges and mortar bombs; machine-gun fire rattling
+     on her armour is not counted (the playthroughs found 70 in 40 s under two nests, the score's share gone before she moved) */;
   TDMG.shake = Math.max(TDMG.shake, kind === 'bullet' ? 0.05 : 0.6);
   if (kind !== 'bullet') SND.boom(p, kind === 'mortar' ? 0.7 : 1);
   tdRing(kind !== 'bullet') /* the hit ringing on her armour (the voices piece) */;
