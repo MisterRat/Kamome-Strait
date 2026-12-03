@@ -9,19 +9,21 @@
    A tank that runs ahead of its infantry is the tank-hunters' chance: they rush her from further off (INF.S.alone), and the mission
    counts the time she was alone. INF.S: the settings in one place (game settings). */
 var INF = {
-  S: {
+  /* the real figures (Hardcore), the game half as hard (figs): the enemy's fire on our squads halved; ours the same. The rates are
+     estimates (no source gives a rifleman's chance a second): set so a squad in the open under a fire port is pinned in seconds */
+  S: figs({
     men: 12,
     space: 4 /* m between men abreast */,
     pace: 2.8 /* m/s, moving */,
     bound: 18 /* m a half-squad moves at a time */,
     reach: 260 /* m: rifles in reach */,
     usHit: 0.04 /* chance a second that an American rifleman fells an enemy he can see */,
-    jpHit: 0.025 /* chance a second that a Japanese rifleman fells an American in reach */,
-    portHit: 0.06 /* chance a second, per man in its arc, that an active fire port fells one */,
+    jpHit: [0.025, '*'] /* chance a second that a Japanese rifleman fells an American in reach */,
+    portHit: [0.06, '*'] /* chance a second, per man in its arc, that an active fire port fells one */,
     pinR: 320 /* m: a fire port this near pins a squad */,
     alone: 60 /* m: the tank this far ahead of the nearest American and she is alone */,
     rushAlone: 130 /* m: tank-hunters rush a tank alone from this far */,
-  },
+  }),
   sq: [],
   call: null /* the infantry's target: { p, what } */,
   aloneT: 0,

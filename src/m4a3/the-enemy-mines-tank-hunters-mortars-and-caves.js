@@ -8,18 +8,19 @@
      caves         a mouth in a bank, its fire port a machine gun's: it fires on her (bullets: nothing gets through) while it can see her;
                    rounds and bursts striking near the port keep its gunners down; the 75's HE through the port knocks it out (a target) */
 var EN5 = {
-  S: {
+  /* the real figures (Hardcore), the game half as hard (figs). rush stays a plain value: the infantry piece sets it */
+  S: figs({
     mineR: 0.7 /* m: a track this near a mine sets it off */,
     rush: 70 /* m: tank-hunters rush her inside this */,
     run: 5 /* m/s */,
-    regT: 15 /* s she may stay near a registered point before the bombs come */,
+    regT: [8, '/'] /* s she may stay near a registered point before the bombs come (the observer's call, the battery ready) */,
     regR: 45 /* m: near a registered point */,
-    bombEvery: 4 /* s between bombs */,
-    bombSpread: 22 /* m */,
+    bombEvery: [3, '/'] /* s between bombs (a battery of four tubes) */,
+    bombSpread: [20, '/'] /* m: their scatter round a registered point */,
     portR: 3.5 /* m: a round this near the fire port counts on it */,
-    portSup: 6 /* s the port's gunners keep down after one */,
-    caveRange: 600 /* m: the port fires on her inside this */,
-  },
+    portSup: [5, '/'] /* s the port's gunners keep down after one */,
+    caveRange: [600, '='] /* m: the port fires on her inside this */,
+  }),
   mines: [],
   men: [],
   reg: [],

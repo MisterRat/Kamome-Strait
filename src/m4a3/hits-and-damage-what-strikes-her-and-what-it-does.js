@@ -1,30 +1,82 @@
 /* HITS AND DAMAGE (PLAN_M4A3_Sherman_Tank 8; T5): what strikes her and what it does. Every enemy weapon that reaches her calls
    tdHit(p, dir, kind): p the point struck (world), dir the way the round was going, kind the weapon ('at' an anti-tank in-game gun, 'gun37'
    a light tank's, 'charge' a satchel charge or a mine under a track, 'mortar' a bomb landing on or beside her, 'bullet' small arms).
-   The face struck is found in her own frame (front, side, rear, top; the hull or the turret). TDMG.R, the game settings in one place
-   (the user's, 2026-11-26: generic settings first, the real figures later): for each kind the chance that a hit on each face gets
-   through, and how that falls off with the range. A hit that does not get through rings on the armour (the crew shaken: a moment's
+   The face struck is found in her own frame (front, side, rear, top; the hull or the turret). TDMG.R: the real figures (Hardcore),
+   the game half as hard (figs, below): the enemy's guns by their penetration against her armour at the angle struck; the rest a chance
+   per face. A hit that does not get through rings on the armour (the crew shaken: a moment's
    shake). One that gets through damages one part behind it:
      crew      a man at a station is hit: his station is slower (the AI) or, the player's own, taken over by the AI
      gun       the main in-game gun is out of action
      ring      the turret ring jammed: the turret traverses only by hand, slowly
      radio     the radio is out (no radio orders)
      engine    the engine stops and will not restart
-     fire      a fire inside: X works the fixed extinguishers (two goes); not out in TDMG.FIRE_T seconds and the crew must bail out
+     fire      a fire inside (its own chance, TDMG.F.fire): X works the fixed extinguishers (two goes); not out in TDMG.F.FIRE_T s and
+               the crew must bail out
      track     (from the sides, a charge or a mine) a thrown track: she cannot move
    J twice (or the pause menu) bails the crew out. In the drills (TDMG.practice) a hit is only counted. */
+/* THE FIGHTING FIGURES (the user's rule, 2026-12-03): Hardcore is ALWAYS realistic, as near the real figures as the sources allow;
+   the game is half as hard, and is adjusted from there. figs() turns a table of [real, how, game] into one whose values are the real
+   ones with Hardcore on and the game's without it: how '*' the game's is the real times FIG.GAME (the enemy's chances: half),
+   '/' the real divided by it (the enemy's times and errors: twice as long, twice as wide), '=' the same in both (physics: a muzzle
+   speed, a range at which the enemy opens fire); a third entry, if given, is the game's own value (adjusted by hand). The player's
+   side (her own gun, armour, crew) is the real thing in both: only the enemy is made easier. */
+var FIG = { GAME: 0.5 };
+function figs(o) {
+  const r = {};
+  for (const [k, v] of Object.entries(o)) {
+    if (Array.isArray(v)) {
+      const [real, how, game] = v;
+      Object.defineProperty(r, k, {
+        enumerable: true,
+        get: () => (FM.on ? real : game !== undefined ? game : how === '*' ? real * FIG.GAME : how === '/' ? real / FIG.GAME : real),
+      });
+    } else r[k] = v && typeof v === 'object' ? figs(v) : v;
+  }
+  return r;
+}
 var TDMG = {
-  R: {
-    /* chance a hit gets through, per face: game settings */
-    at: { front: 0.05, side: 0.6, rear: 0.75, top: 0.5, turretFront: 0.05, turretSide: 0.45, falloff: 900 /* m: the chance halves by then */ },
-    gun37: { front: 0, side: 0.15, rear: 0.25, top: 0.1, turretFront: 0, turretSide: 0.1, falloff: 300 },
-    charge: { front: 0, side: 0, rear: 0.2, top: 0.3, turretFront: 0, turretSide: 0, falloff: 1e9, track: 0.85 },
-    mortar: { front: 0, side: 0, rear: 0, top: 0.08, turretFront: 0, turretSide: 0, falloff: 1e9 },
-    bullet: { front: 0, side: 0, rear: 0, top: 0, turretFront: 0, turretSide: 0, falloff: 1e9 },
+  /* the enemy's guns: what they get through, from the armour and the angle the round strikes it (tdPlate), not a set chance.
+     pen: mm of plate at the muzzle, struck square, falling by e^(-range/fall) (fitted to the published figures); a round gets through
+     when its penetration (scattered about it by PEN_SD) beats the plate's thickness along the round's path; past 70 deg from square it
+     glances off. The game halves each chance (FIG.GAME).
+       at       Type 1 47 mm anti-tank gun, APHE: 76 mm at 230 m and 70 mm at 460 m, struck square (US intelligence, TM-E 30-480)
+       chiha47  the Shinhoto Chi-Ha's Type 1 47 mm tank gun: the same round from a shorter barrel (810 m/s): a little less
+       hago37   the Ha-Go's Type 98 37 mm with the Type 1 AP: about 40 mm at 500 m
+     The rest have no armour-piercing round, so a chance per face (sources: the Okinawa action reports, the tank-hunter studies):
+       charge   a satchel charge or a lunge mine set against her, or an anti-tank mine (the many improvised from aerial bombs) under a
+                track: the track nearly always goes; the engine deck's 19.5 mm (top) seldom holds a charge laid on it
+       mortar   a bomb bursting on her deck (81, 90 mm and the big spigot mortars): the deck's 19.5 mm sometimes gives
+       bullet   small arms: never (they ring on her) */
+  R: figs({
+    at: { pen: 80, fall: 3500 },
+    chiha47: { pen: 75, fall: 3500 },
+    hago37: { pen: 46, fall: 3500 },
+    charge: { front: 0.1, side: 0.4, rear: 0.5, top: 0.8, turretFront: 0.05, turretSide: 0.3, track: 0.9 },
+    mortar: { top: 0.35 },
+    bullet: {},
+  }),
+  /* her armour (the M4A3(75)W: the spec sheet in References/M4A3, afvdatabase): mm, and the plate's outward normal in her frame
+     (nose +x, up +y). The glacis 63.5 mm at 47 deg; the cast nose (the differential housing) 63.5-108 mm rounded, its thinner part
+     63.5 mm about 25 deg below level; the hull sides 38.1 mm upright (the sponsons; the tracks and bogies below them); the rear 38.1 mm
+     at 10 deg; the hull roof and engine deck 19.5 mm; the turret's mantlet and gun shield 88.9 mm; its cast sides and rear 51 mm */
+  ARM: {
+    glacis: { t: 63.5, n: [0.682, 0.731, 0] },
+    nose: { t: 63.5, n: [0.906, -0.423, 0] },
+    side: { t: 38.1 },
+    rear: { t: 38.1, n: [-0.985, 0.174, 0] },
+    top: { t: 19.5, n: [0, 1, 0] },
+    mantlet: { t: 88.9 },
+    turret: { t: 51 },
   },
-  /* what a penetration damages: weights (game settings) */
-  PART: { crew: 3, gun: 1, ring: 1, radio: 1, engine: 2, fire: 2 },
-  FIRE_T: 25 /* s to put a fire out before she must be abandoned */,
+  PEN_SD: 0.07 /* a round's penetration scatters by this fraction (one standard deviation) */,
+  /* what a penetration damages: weights. A fire is its own chance: with the M4A3(75)W's wet stowage about 10-15% of penetrations set
+     her alight (60-80% in the dry-stowage Shermans: the US Ordnance studies) */
+  PART: { crew: 4, gun: 1, ring: 1, radio: 1, engine: 2 },
+  F: figs({
+    fire: [0.15, '*'] /* a fire from a penetration */,
+    FIRE_T: [20, '/'] /* s to put a fire out before she must be abandoned */,
+    extP: [0.4, '=', 0.7] /* the fixed CO2 bottles put an ammunition fire out (poorly: the Ordnance trials); the game's, 0.7 */,
+  }),
   EXT: 2 /* the fixed extinguishers: two goes */,
   practice: false,
   hits: 0,
@@ -61,22 +113,51 @@ function tdFace(p, dir) {
   if (-fx > fz) return tur ? 'turretSide' : 'rear';
   return tur ? 'turretSide' : 'side';
 }
+/* the chance a round of penetration pen (mm) gets through where it strikes: the plate there (TDMG.ARM), its thickness along the
+   round's path, the glance past 70 deg, the round's scatter */
+function tdPen(p, dir, pen) {
+  const qi = q.clone().invert(),
+    mi = TANK.MQ.clone().invert(),
+    L = p.clone().sub(pos).applyQuaternion(qi).applyQuaternion(mi),
+    d = dir.clone().applyQuaternion(qi).applyQuaternion(mi).normalize(),
+    A = TDMG.ARM,
+    tur = L.y > 1.9,
+    face = tdFace(p, dir);
+  let pl, n;
+  if (face === 'top') (pl = A.top), (n = A.top.n);
+  else if (tur) {
+    /* the turret's cast walls: their normal straight out from its ring; the mantlet and shield across its front */
+    const rx = L.x - M4A3.K.TX,
+      r = Math.hypot(rx, L.z) || 1;
+    n = [rx / r, 0, L.z / r];
+    pl = n[0] > 0.7 ? A.mantlet : A.turret;
+  } else if (face === 'front') (pl = L.y < 1.05 ? A.nose : A.glacis), (n = pl.n);
+  else if (face === 'rear') (pl = A.rear), (n = A.rear.n);
+  else (pl = A.side), (n = [0, 0, Math.sign(L.z) || 1]);
+  const c = -(d.x * n[0] + d.y * n[1] + d.z * n[2]);
+  if (c < 0.34) return 0 /* it glances off */;
+  const te = pl.t / c,
+    z = (pen - te) / (pen * TDMG.PEN_SD);
+  return 1 / (1 + Math.exp(-1.7 * z)) /* the normal curve's cumulative, near enough */;
+}
 const tdSay = (t) => (typeof iphSay === 'function' ? iphSay('CREW', t) : note(t));
 /* a hit: does it get through, and what does it do */
 function tdHit(p, dir, kind, range) {
   if (TDMG.out || crashed) return;
   const R = TDMG.R[kind] || TDMG.R.bullet,
-    face = tdFace(p, dir);
+    face = tdFace(p, dir),
+    G = FM.on ? 1 : FIG.GAME /* the game: every chance the enemy has, halved */;
   if (kind !== 'bullet') TDMG.hits++ /* hits taken (the missions' and drills' scores): shells, charges and mortar bombs; machine-gun fire rattling
      on her armour is not counted (the playthroughs found 70 in 40 s under two nests, the score's share gone before she moved) */;
   TDMG.shake = Math.max(TDMG.shake, kind === 'bullet' ? 0.05 : 0.6);
   if (kind !== 'bullet') SND.boom(p, kind === 'mortar' ? 0.7 : 1);
   tdRing(kind !== 'bullet') /* the hit ringing on her armour (the voices piece) */;
   if (TDMG.practice) return void (kind !== 'bullet' && tdSay('HIT - ' + face.replace('turret', 'TURRET ').toUpperCase()));
-  if (R.track && (face === 'side' || face === 'front' || face === 'rear') && Math.random() < R.track) return tdPart('track');
-  const ch = (R[face] || 0) * Math.pow(0.5, (range || 0) / R.falloff);
+  if (R.track && (face === 'side' || face === 'front' || face === 'rear') && Math.random() < R.track * G) return tdPart('track');
+  const ch = (R.pen ? tdPen(p, dir, R.pen * Math.exp(-(range || 0) / R.fall)) : R[face] || 0) * G;
   if (Math.random() >= ch) return void (kind !== 'bullet' && tdSay('HIT - IT DID NOT GET THROUGH'));
   TDMG.pens++;
+  if (Math.random() < TDMG.F.fire) tdPart('fire');
   let w = Math.random() * Object.values(TDMG.PART).reduce((a, b) => a + b, 0);
   for (const [k, v] of Object.entries(TDMG.PART)) if ((w -= v) <= 0) return tdPart(k);
 }
@@ -110,7 +191,7 @@ function tdStep(dt) {
   if (TDMG.fire > 0 && !TDMG.out) {
     TDMG.fire += dt;
     if (Math.random() < dt * 3) fxAdd(pos.clone().add(TANK.toW(new THREE.Vector3(-1.8, 2.2, 0))), 0x3a3530, 1.5, 7, 3, 0.8, false);
-    if (TDMG.fire > TDMG.FIRE_T) (tdSay('THE FIRE IS OUT OF HAND - ABANDON TANK!'), (TDMG.fire = TDMG.FIRE_T * 0.98));
+    if (TDMG.fire > TDMG.F.FIRE_T) (tdSay('THE FIRE IS OUT OF HAND - ABANDON TANK!'), (TDMG.fire = TDMG.F.FIRE_T * 0.98));
   }
 }
 /* X: the fixed fire extinguishers (two goes) */
@@ -118,7 +199,7 @@ function tdExtinguish() {
   if (!TDMG.fire) return note('NO FIRE');
   if (TDMG.ext <= 0) return note('THE EXTINGUISHERS ARE EMPTY - BAIL OUT (J TWICE)');
   TDMG.ext--;
-  if (Math.random() < 0.7) (TDMG.fire = 0), tdSay('THE FIRE IS OUT');
+  if (Math.random() < TDMG.F.extP) (TDMG.fire = 0), tdSay('THE FIRE IS OUT');
   else tdSay('IT IS STILL BURNING');
 }
 /* J twice: bail out */

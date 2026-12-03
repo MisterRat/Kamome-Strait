@@ -7,18 +7,21 @@
    with a low parapet. EAT.S: the in-game gun's settings, in one place (the user's, 2026-11-26: generic first, the real figures later):
    when it opens fire, how fast it lays and reloads, how its rounds fly and how near the first one comes. */
 var EAT = {
-  S: {
-    open: 700 /* m: it holds its fire until she is this near (game setting) */,
+  /* the real figures (Hardcore), the game half as hard (figs: the hits-and-damage piece). Sources: References/Type 1 47mm; the
+     Okinawa action reports (6th Marine Division, Tenth Army: two guns covering each approach, firing at close range, "accurate and
+     deadly"); 12-20 rounds a minute */
+  S: figs({
+    open: [400, '='] /* m: it holds its fire until she is this near (the reports: usually inside 400 yards) */,
     arc: 0.7 /* rad each way of its facing that it can lay on without moving the trail */,
-    lay: 5 /* s to lay the first round (game setting) */,
-    rld: 6 /* s a round after that (game setting) */,
-    mv: 800 /* m/s (game setting) */,
-    err0: 0.01 /* rad: the first round's error (game setting) */,
+    lay: [4, '/'] /* s to lay the first round (a trained crew, the range known) */,
+    rld: [4, '/'] /* s a round after that (15 a minute) */,
+    mv: [830, '='] /* m/s, APHE */,
+    err0: [0.004, '/'] /* rad: the first round's error (sited and ranged in: about 1.6 m at 400 m) */,
     errK: 0.5 /* each round after it halves the error ... */,
-    errMin: 0.0015 /* ... down to this (game setting) */,
-    hp: 2 /* hits it takes (the 75's HE or AP: 1 each, a bullet 0.25) */,
-    sup: 5 /* s its crew keep their heads down after a near miss */,
-  },
+    errMin: [0.0012, '/'] /* ... down to this */,
+    hp: 1 /* hits it takes (the 75's HE or AP: 1 each, a bullet 0.25): one 75 mm burst on it ends it */,
+    sup: [4, '/'] /* s its crew keep their heads down after a near miss */,
+  }),
   L: [],
   sh: [] /* its rounds in flight */,
   mesh: null,

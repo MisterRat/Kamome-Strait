@@ -6,13 +6,16 @@
    the new turret (faceted, offset to the right) with the long 47 mm (L48, 2.25 m), six road wheels a side on bell cranks. The Ha-Go is
    the shared model (MODELS 'jp-ha-go'). ETK.S: the settings in one place (game settings). */
 var ETK = {
-  S: {
-    chiha: { hp: 2, kind: 'at', mv: 800, open: 800, lay: 6, rld: 7, speed: 4, stand: 450, h: 2.24 },
-    hago: { hp: 1.5, kind: 'gun37', mv: 700, open: 600, lay: 5, rld: 5, speed: 5, stand: 350, h: 2.28 },
-    err0: 0.012,
+  /* the real figures (Hardcore), the game half as hard (figs). Both are thin-skinned (the Chi-Ha 25-50 mm, the Ha-Go 6-12 mm): one
+     hit from the 75 ends either. The Chi-Ha's 47 mm (kind 'chiha47', 810 m/s); the Ha-Go's 37 mm Type 98 (kind 'hago37', 700 m/s),
+     loaded and fired by its commander alone, slower */
+  S: figs({
+    chiha: { hp: 1, kind: 'chiha47', mv: [810, '='], open: [600, '='], lay: [5, '/'], rld: [6, '/'], speed: 4, stand: 450, h: 2.24 },
+    hago: { hp: 1, kind: 'hago37', mv: [700, '='], open: [500, '='], lay: [5, '/'], rld: [7, '/'], speed: 5, stand: 350, h: 2.28 },
+    err0: [0.005, '/'],
     errK: 0.55,
-    errMin: 0.002,
-  },
+    errMin: [0.0015, '/'],
+  }),
   L: [],
 };
 function etkChiHaModel() {
