@@ -51,6 +51,7 @@ bodyM.side = THREE.DoubleSide;
     iB = (222 - 27) / 3,
     P = [],
     I = [],
+    IR = [],
     TU = [],
     TI = [];
   ST.forEach((z) => {
@@ -71,13 +72,25 @@ bodyM.side = THREE.DoubleSide;
         b = i * nR + ((j + 1) % nR),
         c = a + nR,
         d = b + nR;
-      I.push(a, b, c, b, d, c);
+      /* the red tail (the Tuskegee Airmen): the dorsal fillet from station 300 and the whole tail cone behind station 360 are red */
+      const redTri = i >= (360 - 27) / 3 || (i >= (300 - 27) / 3 && j < nU && Math.abs(j + 0.5 - nU / 2) <= nU * 0.2);
+      (redTri ? IR : I).push(a, b, c, b, d, c);
     }
+  /* normals from the whole body, so the two paints meet without a seam; each paint is its own mesh (the display copies bake one material per mesh) */
+  const gAll = new THREE.BufferGeometry();
+  gAll.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  gAll.setIndex(I.concat(IR));
+  gAll.computeVertexNormals();
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('position', gAll.attributes.position);
+  g.setAttribute('normal', gAll.attributes.normal);
   g.setIndex(I);
-  g.computeVertexNormals();
   add(g, bodyM, 0, 0, 0);
+  const gR = new THREE.BufferGeometry();
+  gR.setAttribute('position', gAll.attributes.position);
+  gR.setAttribute('normal', gAll.attributes.normal);
+  gR.setIndex(IR);
+  add(gR, tailRed, 0, 0, 0);
   /* the nose face behind the spinner */
   {
     const q = [0, fusSec(ST[0]).yc, ST[0]],

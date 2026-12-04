@@ -34,7 +34,7 @@ for (let k = 0; k < 4; k++) {
         .map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)),
       24,
     ).rotateX(Math.PI / 2),
-    red,
+    tailRed,
     0,
     0,
     0,
