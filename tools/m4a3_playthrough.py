@@ -2,7 +2,7 @@
      python3 tools/m4a3_playthrough.py [m1 m7 ...]        (all of TMIS_LIST if none named; CHROME= the browser, OUT= the report)
 For each mission: its start (on land, firm ground, her pitch and roll), 40 s of the enemy and the infantry acting while she holds,
 12 s on the accelerator at the driver's station (how far she gets), then every enemy killed, the squads put on their objectives and
-the mission's own conditions met (the tank where it must be, the M32's five minutes): it must end won, with no page errors."""
+the mission's own conditions met (the tank where it must be, the M32's tow): it must end won, with no page errors."""
 import os, json, sys
 from playwright.sync_api import sync_playwright
 HTML = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dev', 'M4A3_Sherman.html')
@@ -21,7 +21,6 @@ CHEAT = r"""(id)=>{
  for(const s of INF.sq) if(s.side==='us'&&s.goals.length){const g=s.goals[s.goals.length-1]; s.x=g[0]; s.z=g[1]; s.gi=s.goals.length-1;}
  if(id==='m1') tPlace(LAND.P.camp[0],LAND.P.camp[1],0);
  if(id==='m5') M.work=61;
- if(id==='m8') TMIS.t=301;
  if(id==='m10') tPlace(M.south[0],M.south[1],TANK.hdg);
  if(id==='m12') tPlace(M.p[0],M.p[1],TANK.hdg);
  if(id==='m9') {const s=M.sq[0]; s.x=LAND.P.hill56[0]; s.z=LAND.P.hill56[1];}
@@ -35,6 +34,7 @@ with sync_playwright() as p:
     pg.goto('file://'+HTML, timeout=180000); pg.wait_for_timeout(3000)
     pg.evaluate("()=>document.getElementById('go').click()"); pg.wait_for_timeout(3000)
     pg.evaluate(INIT)
+    if os.environ.get('HC'): pg.evaluate('()=>{FM.on=true}')  # HC=1: with Hardcore on (the real fighting figures)
     ids = pg.evaluate("()=>TMIS_LIST.map(m=>m[0])")
     for id in ids:
         if only and id not in only: continue
@@ -54,6 +54,10 @@ with sync_playwright() as p:
             pg.evaluate(CHEAT, id); pg.evaluate("()=>__step(3)")
             if id in ('m3',): pg.evaluate(CHEAT, id); pg.evaluate("()=>__step(3)")
             if id=='m6': pg.evaluate("()=>__step(24)")
+            if id=='m8':  # the M32 comes, hooks up and tows her 60 m (about seven minutes)
+                for _ in range(16):
+                    pg.evaluate(CHEAT, id); pg.evaluate("()=>__step(30)")
+                    if pg.evaluate("()=>TMIS.done"): break
             if id=='m5': pg.evaluate("()=>{tPlace(LAND.P.ditch[0]-60,LAND.P.ditch[1],Math.PI/2)}"); pg.evaluate("()=>__step(3)")
             pg.evaluate("()=>__step(3)")
         r['end'] = pg.evaluate("()=>window.__end"); r['final'] = pg.evaluate("()=>__st()")
