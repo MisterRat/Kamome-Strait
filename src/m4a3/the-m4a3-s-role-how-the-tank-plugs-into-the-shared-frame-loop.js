@@ -359,7 +359,7 @@ SIMS.add({
     { id: 'cmp', label: 'Compass strip', sel: '#cmp', g: 'Instruments', sc: 'none' /* comes with the tank's own readout (T2) */ },
     { id: 'mm', label: 'Minimap (O)', sel: '#mm', g: 'Instruments' },
     { id: 'help', label: 'Controls help (H)', sel: '#help', g: 'Instruments' },
-    { id: 'hud', label: 'Tank readout', sel: '#hud', g: 'Instruments', sc: 'none' },
+    { id: 'hud', label: 'Tank readout', sel: '#hud', g: 'Instruments' },
     { id: 'hz', label: '', sel: '#hz', g: 'Instruments', sc: 'none' },
     { id: 'adf', label: '', sel: '#adf', g: 'Instruments', sc: 'none' },
     { id: 'coach', label: '', sel: '#coach', g: 'Instruments', sc: 'none' },
@@ -376,23 +376,20 @@ SIMS.add({
     { id: 'tbar', label: 'Top bar buttons (the pause button stays)', sel: '#tBar .tb:not(#tPause)', g: 'Touch controls', sc: 'mob' },
   ],
 });
-/* the driver's view through the M6 periscope: a narrow window (about 40 by 13 degrees) in black; and the driver's readout (gear, speed,
-   engine) while he drives, until the instrument panel comes with his compartment */
+/* the driver's view through the M6 periscope: a narrow window (about 40 by 13 degrees) in black; and the tank's readout (speed, gear,
+   engine, heading, the tracks slipping, her damage) in the top-left box at every station, as the other simulators keep theirs */
 function tankHudLate() {
   let m = document.getElementById('tkPeri'),
-    r = document.getElementById('tkDrv');
+    r;
   if (!m) {
     m = document.createElement('div');
     m.id = 'tkPeri';
     m.style.cssText = 'position:fixed;left:50%;top:44%;width:86vw;height:24vw;transform:translate(-50%,-50%);border-radius:1.2vw;box-shadow:0 0 0 200vmax #050505,inset 0 0 3vw rgba(0,0,0,.8);pointer-events:none;z-index:5;display:none';
     document.body.appendChild(m);
-    r = document.createElement('div');
-    r.id = 'tkDrv';
-    r.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);' + (MOB ? 'top:56px;' : 'bottom:14px;') /* on a phone, clear of the touch controls */ + 'font:600 13px/1.35 monospace;color:#f4f0dc;background:rgba(0,0,0,.45);padding:5px 9px;border-radius:4px;pointer-events:none;z-index:41;display:none';
-    document.body.appendChild(r);
   }
-  const fp = camMode == 1 && !PHOTO.on && !ROAM.on && !paused,
-    drv = fp && STATION.stn === 4;
+  r = document.getElementById('hud') /* the readout in the top-left box, where the other simulators keep theirs */;
+  if (r) r.style.zIndex = 6 /* over the periscope's and the vision blocks' black masks (z 5) */;
+  const fp = camMode == 1 && !PHOTO.on && !ROAM.on && !paused;
   m.style.display = fp && TANK.peri ? '' : 'none';
   let bk = document.getElementById('tkBlk');
   if (!bk) {
@@ -406,10 +403,18 @@ function tankHudLate() {
   bk.style.display = blk ? '' : 'none';
   /* in the cupola, his eyes are inside the turret's outside: it is not drawn while he looks out through the blocks */
   if (TANK.tur && blk) TANK.tur.material.visible = false /* after the sights' rule (gsightHud), which sets it each frame */;
-  r.style.display = (drv || camMode != 1) && started && !paused && !PHOTO.on ? '' : 'none';
-  if (r.style.display === '') {
-    const G = ['R', 'N', '1st', '2nd', '3rd', '4th', '5th'][DRV.gear];
-    r.innerHTML = (DRV.engine ? '' : DRV.crank > 0 ? 'STARTING &middot; ' : 'ENGINE OFF' + (DRV.battery ? '' : ', BATTERY OFF') + ' &middot; ') + G + (DRV.shift > 0 ? ' &middot; SHIFTING' : '') + (DRV.clutch > 0.5 ? ' &middot; CLUTCH' : '') + ' &middot; ' + Math.round(Math.abs(DRV.v) * 3.6) + ' km/h &middot; ' + Math.round(DRV.rpm / 10) * 10 + ' rpm' + (DRV.park && Math.abs(DRV.v) < 0.1 ? ' &middot; PARKED' : '') + tdText();
+  /* the readout, at every station and outside (the display options can hide it: 'Tank readout'), as the PCE's and the P-51's */
+  if (r && started && !paused && !PHOTO.on) {
+    const G = ['R', 'N', '1st', '2nd', '3rd', '4th', '5th'][DRV.gear],
+      kmh = Math.round(Math.abs(DRV.v) * 3.6),
+      hd = Math.round(((((-TANK.hdg * 180) / Math.PI) % 360) + 360) % 360),
+      eng = DRV.engine ? Math.round(DRV.rpm / 10) * 10 + ' rpm' : DRV.crank > 0 ? 'STARTING' : 'OFF' + (DRV.battery ? '' : ', BATTERY OFF'),
+      st = [DRV.shift > 0 ? 'SHIFTING' : '', DRV.slip ? '<span style="color:#ffd27a">SLIPPING</span>' : '', DRV.clutch > 0.5 ? 'CLUTCH' : '', DRV.park && Math.abs(DRV.v) < 0.1 ? 'PARKED' : ''].filter(Boolean).join(' &middot; ');
+    r.innerHTML = MOB
+      ? `<b>${kmh}</b> km/h &nbsp;<b>${G}</b> &nbsp;HDG <b>${String(hd).padStart(3, '0')}</b>&deg;${st ? '<br>' + st : ''}`
+      : `SPEED <b>${kmh}</b> km/h<br>GEAR <b>${G}</b>${st ? ' &middot; ' + st : ''}<br>ENGINE <b>${eng}</b><br>HEADING <b>${String(hd).padStart(3, '0')}</b>&deg;`;
+    const d = tdText();
+    if (d) r.innerHTML += '<br>' + d.replace(/^ &middot; /, '');
   }
 }
 /* the tank's Hardcore options (the shared FM piece switches and saves them; the Hardcore tab shows them) */

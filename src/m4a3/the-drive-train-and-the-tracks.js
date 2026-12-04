@@ -7,7 +7,8 @@
    Against it: rolling resistance (by kind: a road little, a paddy a lot), the grade, the laterals' braking. The governor holds 2,600 rpm.
    THE LATERALS: the controlled differential turns her on a fixed radius (31 ft, half the turning circle) when a lateral is pulled hard,
    wider when it is pulled a little; it cannot turn her on the spot, and the braked side costs speed. Both pulled: the brakes.
-   GAME MODE: automatic gears (she pulls away in 2nd, 1st up a steep slope or in a paddy; up at 2,450 rpm, down at 1,050 (800 off the
+   GAME MODE: automatic gears (she pulls away in 2nd, 1st up a steep slope, in a paddy or wherever 2nd could not pull her; no upshift while the tracks slip, nor
+   until the ground has been firm 3 s, nor into a gear that could not pull her there; up at 2,450 rpm, down at 1,050 (800 off the
    accelerator), each gear held 2 s at least; a shift takes 0.7 s with the power off), W the accelerator, S the brakes and, stopped, reverse; A / D the laterals; stopped with nothing held, the
    parking brake holds her. (Hardcore's own gearbox, clutch, stalling and start sequence come with the driver's station.)
    THE TRACKS ON THE GROUND: each track's run is a straight line under the hull resting on the ground (BA.GH) at the points along it: the
@@ -157,7 +158,9 @@ function dtControls(h) {
   if (fw > 0.05) {
     if (rev && DRV.v < -0.3) (DRV.thr = 0), (DRV.brake = fw);
     else {
-      if (rev || DRV.gear === 1) DRV.gear = DRV.grade > 0.25 || DRV.kind === BA.K.paddy ? 2 : 3 /* pull away in 2nd (1st up a slope, in mud) */;
+      /* pull away in 2nd; in 1st up a slope, in mud, or where 2nd could not pull her (the slipping clutch at about 1,700 rpm) */
+      const low = DRV.grade > 0.25 || DRV.kind === BA.K.paddy || !dtPullAt(3, 1700);
+      if (rev || DRV.gear === 1 || (DRV.gear === 3 && Math.abs(DRV.v) < 0.3 && low)) DRV.gear = low ? 2 : 3;
       DRV.thr = Math.min(1, fw);
       DRV.brake = 0;
     }
@@ -176,16 +179,33 @@ function dtControls(h) {
     if (Math.abs(DRV.v) < 0.3) (DRV.park = true), DRV.gear !== 0 && DRV.gear > 3 && (DRV.gear = 3);
   }
 }
-/* the automatic gearbox (game mode): up at 2,450 rpm, down at 1,050 (800 off the accelerator), a gear held 2 s at least */
+/* the automatic gearbox (game mode): up at 2,450 rpm, down at 1,050 (800 off the accelerator), a gear held 2 s at least. It knows when
+   the tracks slip (the pull asked for is more than the ground's grip: DRV.slip) and holds its gear until the ground has been firm for
+   3 s (DRV.firm); and it shifts up only if the next gear can still pull her against the ground's drag and the grade with a margin
+   (dtCanPull): in a paddy she stays in 1st instead of going up to 2nd, bogging down and coming back */
+function dtCanPull(n, w) {
+  /* the speed she keeps through the shift (0.7 s with the power off, the ground's drag and the grade against her): the next gear must
+     find her above its own down-shift point and not where the kick-down would take her straight back (mud or a steep slope under 1.2 m/s) */
+  const va = Math.abs(DRV.v) - 9.81 * ((DRV.crr ?? 0.05) + Math.max(0, DRV.grade || 0)) * 0.7,
+    wa = (Math.max(0, va) / DT.R) * DT.G[n] * DT.FD * (60 / (2 * Math.PI));
+  if ((n >= 4 && wa < 1150) /* 2nd slips its clutch at low speed; 3rd up do not */ || (n >= 3 && va < 1.4 && (DRV.grade > 0.15 || DRV.kind === BA.K.paddy))) return false;
+  return dtPullAt(n, (w * DT.G[n]) / DT.G[DRV.gear]) /* at the engine's speed after the shift */;
+}
+function dtPullAt(n, r) {
+  const g = 9.81,
+    m = DT.M,
+    F = Math.min((dtTorque(r) * DT.G[n] * DT.FD * DT.EFF) / DT.R, (DRV.mu ?? 0.6) * m * g);
+  return F > 1.5 * m * g * ((DRV.crr ?? 0.05) + Math.max(0, DRV.grade || 0));
+}
 function dtAuto(h) {
   if (DRV.shift > 0) return void (DRV.shift -= h);
   if (DRV.gear < 2) return;
   /* losing way up a slope (or in mud) in 2nd or higher: straight down to 1st, whatever the hold */
-  if (DRV.gear >= 3 && DRV.thr > 0.5 && DRV.v < 1.2 && (DRV.grade > 0.15 || DRV.kind === BA.K.paddy)) return void ((DRV.gear = 2), (DRV.shift = 0.4), (DRV.held = 0));
+  if (DRV.gear >= 3 && DRV.thr > 0.5 && DRV.v < 1.2 && (DRV.grade > 0.15 || DRV.kind === BA.K.paddy)) return void ((DRV.gear = 2), (DRV.shift = 0.4), (DRV.held = 0), (DRV.firm = 0) /* and 3 s of firm going before it shifts up again */);
   const w = (Math.abs(DRV.v) / DT.R) * DT.G[DRV.gear] * DT.FD * (60 / (2 * Math.PI)) /* the engine's speed from the tracks' */;
   DRV.held = (DRV.held || 0) + h;
   if (DRV.held < 2) return; /* a gear is held at least 2 s */
-  if (w > 2450 && DRV.gear < 6 && DRV.thr > 0.2 && !(DRV.gear === 2 && DRV.grade > 0.12)) (DRV.gear++, (DRV.shift = 0.7), (DRV.held = 0));
+  if (w > 2450 && DRV.gear < 6 && DRV.thr > 0.2 && !(DRV.gear === 2 && DRV.grade > 0.12) && (DRV.firm || 0) > 3 && dtCanPull(DRV.gear + 1, w)) (DRV.gear++, (DRV.shift = 0.7), (DRV.held = 0));
   else if (w < (DRV.thr > 0.2 ? 1050 : 800) && DRV.gear > 3) (DRV.gear--, (DRV.shift = 0.5), (DRV.held = 0));
 }
 /* HARDCORE (the Hardcore tab; FM.use): 'gearbox' the driver's own gears through the clutch (E up, Q down, the gate R N 1 2 3 4 5; left
@@ -274,8 +294,13 @@ function tankDrive(h) {
     const r = hc ? Math.max(DRV.rpm, DRV.rpmF * (1 - c)) : DRV.rpm,
       gov = r > DT.GOV ? Math.max(0, 1 - (r - DT.GOV) / 150) : 1;
     F = (dtTorque(r) * DRV.thr * gov * Math.abs(ratio) * DT.EFF * c) / DT.R;
+    DRV.slip = F > mu * m * g /* the tracks spinning on the ground */;
     F = Math.min(F, mu * m * g) * Math.sign(ratio);
-  }
+  } else DRV.slip = false;
+  /* the ground as the gearbox sees it: firm for how long, its grip and drag (dtAuto) */
+  DRV.firm = DRV.slip || (DRV.thr > 0.5 && Math.abs(DRV.v) < 0.3) ? 0 : (DRV.firm || 0) + h;
+  DRV.mu = mu;
+  DRV.crr = crr;
   /* engine braking when she is in gear with the accelerator up (a dead engine on the clutch drags harder) */
   if (inGear && DRV.thr === 0 && Math.abs(DRV.v) > 0.3 && c > 0.5 && (wrpm > DT.IDLE || !DRV.engine)) F -= Math.sign(DRV.v) * (DRV.engine ? 0.03 : 0.08) * m * g;
   /* against her: the grade, rolling resistance, the laterals' braking (the controlled differential brakes the inside track), the brakes */
