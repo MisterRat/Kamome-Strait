@@ -90,7 +90,7 @@ function ldrBuild() {
     part(bx(0.7, 0.04, 0.04), WH_, -1.3, 0.2, -0.24),
     part(bx(0.7, 0.04, 0.04), WH_, -1.3, 0.2, 0.24),
     part(bx(0.04, 0.04, 0.52), WH_, -1.64, 0.2, 0) /* the recoil guard */,
-    part(bx(0.75, 0.42, 0.02), WH_, -1.3, 0.0, -0.26) /* the guard's deflector plate on the loader's side */,
+    part(bx(0.75, 0.26, 0.02), WH_, -1.3, -0.17, -0.26) /* the guard's deflector plate on the loader's side (below the breech's line: he loads over it) */,
     part(bx(0.4, 0.22, 0.4), 0x6b6a52, -1.3, -0.25, 0) /* the shell catcher (canvas) under the guard */,
     part(cyl(0.05, 0.05, 0.85, 10), GR, -0.3, 0.16, 0, 0, 0, Math.PI / 2) /* the recoil cylinder over the gun */,
     part(cyl(0.05, 0.05, 0.85, 10), GR, -0.3, -0.16, 0, 0, 0, Math.PI / 2) /* and under it */,
