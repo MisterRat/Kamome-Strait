@@ -8,6 +8,7 @@
    Hardcore 'load': the loader's real times (game mode about half), and he takes the kind Q / E point at (his own choice, which may not
    be the round called): a wrong round stays in the in-game gun until it is fired. The model is the turret's inside, seen only from here: the
    tank's outside is not drawn while he is in it. */
+/* the turret's inside: see ldrBuild */
 const LDR = { g: null, br: null, rnd: null, ph: 'idle', t: 0, B: null, pick: 'HE', fum: 0 };
 function ldrBuild() {
   if (LDR.g || !TANK.tur) return;
@@ -18,18 +19,66 @@ function ldrBuild() {
     BR = 0xb89a4a /* brass */,
     mat = () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x34332d }),
     mesh = (P) => new THREE.Mesh(new GX.Acc().add(P, new GX.M4()).geometry(), mat());
-  /* the turret's inside (its frame: forward +x, left -z; the ring 0.88 m round, the roof 0.71 m over the hull's deck), the basket's floor
-     0.95 m below the deck, the ready rack on the basket floor at his left, the radio behind him in the bustle */
-  const P = [];
+  /* THE TURRET'S INSIDE (its frame: forward +x, right +z; the ring 69 in, 0.88 m round; the roof 0.71 m over the hull's deck; the
+     basket floor 0.95 m below it). From References/M4A3/Interior photos: the restored turret seen from the commander's place and the
+     gunner's controls (TM, RA PD 12412), and the crew-stations notes: the walls white enamel; the ring's traverse gear; the gunner right
+     of the gun, the elevating handwheel on the mount, the traverse handwheel and the hydraulic traverse control handle before him,
+     the stabilizer's control box and pump, the azimuth indicator on the ring, the periscope and the direct telescope; the commander's
+     raised seat behind him, the radio (SCR-528) in the bustle; the loader left of the gun on his round fold-up seat, the 2-inch smoke
+     mortar through the roof at his front, his periscope and oval hatch; the skeletonized basket, its floor doors over the wet
+     stowage (all the 75 rounds under the turret floor), the interphone boxes, the fire extinguisher, the .30's boxes */
+  const OD = 0x58603a,
+    BLK = 0x1e1e1c,
+    RED = 0xa02a20,
+    Y0 = -0.95 /* the basket floor */,
+    RY = 0.71 /* the roof */,
+    P = [];
+  /* the walls (16 panels, the bustle's deeper at the back), the roof, the ring and its traverse gear, the basket floor */
   for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    P.push(part(bx(0.36, 1.66, 0.04), WH_, Math.cos(a) * 0.86, -0.12, Math.sin(a) * 0.86, 0, -a + Math.PI / 2, 0));
+    const a = (i / 16) * Math.PI * 2,
+      r = Math.cos(a) < -0.5 ? 1.05 : 0.88;
+    P.push(part(bx(0.38, 0.76, 0.04), WH_, Math.cos(a) * r, 0.34, Math.sin(a) * r, 0, -a + Math.PI / 2, 0));
   }
-  P.push(part(cyl(0.9, 0.9, 0.04, 20), WH_, 0, 0.72, 0), part(cyl(0.86, 0.86, 0.04, 20), GR, 0, -0.95, 0));
-  P.push(part(bx(0.5, 0.32, 0.36), 0x5a5a50, -0.95, 0.15, 0) /* the radio in the bustle */);
+  P.push(part(cyl(0.92, 0.92, 0.04, 24), WH_, 0, RY, 0) /* the roof */);
+  for (let i = 0; i < 32; i++) {
+    const a = (i / 32) * Math.PI * 2;
+    P.push(part(bx(0.17, 0.05, 0.035), BLK, Math.cos(a) * 0.86, -0.02, Math.sin(a) * 0.86, 0, -a + Math.PI / 2, 0) /* the ring's gear */);
+  }
+  P.push(part(cyl(0.84, 0.84, 0.03, 24), 0xbdbab0, 0, Y0, 0) /* the basket floor (tread plate) */);
+  for (const [x, z] of [[0.3, -0.35], [-0.3, -0.35], [-0.3, 0.1], [0.3, 0.1]]) P.push(part(bx(0.5, 0.012, 0.36), 0x9d9a90, x, Y0 + 0.02, z) /* its doors over the wet bins */);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.2;
+    P.push(part(cyl(0.025, 0.025, 0.93, 6), 0xbdbab0, Math.cos(a) * 0.82, Y0 / 2, Math.sin(a) * 0.82) /* the basket's posts (skeletonized: no mesh) */);
+  }
+  /* the gunner (right of the gun): his seat and back, the elevating handwheel on the mount, the traverse handwheel and the hydraulic
+     traverse control handle, the azimuth indicator on the ring, the stabilizer's control box and pump, the foot switches, his periscope's
+     body coming down from the roof, the direct telescope beside the gun */
+  P.push(part(cyl(0.17, 0.17, 0.06, 12), BLK, 0.05, -0.45, 0.45), part(bx(0.05, 0.3, 0.32), BLK, -0.16, -0.27, 0.45), part(cyl(0.025, 0.025, 0.5, 6), WH_, 0.05, -0.72, 0.45));
+  P.push(part(cyl(0.14, 0.14, 0.025, 14), BLK, 0.42, -0.08, 0.24, Math.PI / 2, 0, 0), part(cyl(0.02, 0.02, 0.12, 6), BLK, 0.42, -0.08, 0.31, Math.PI / 2, 0, 0) /* the elevating handwheel */);
+  P.push(part(bx(0.3, 0.3, 0.26), OD, 0.48, -0.42, 0.56) /* the traverse gear box and motor */, part(cyl(0.15, 0.15, 0.025, 14), BLK, 0.34, -0.25, 0.56, 0, 0, Math.PI / 2 - 0.5) /* the traverse handwheel */);
+  P.push(part(cyl(0.03, 0.03, 0.22, 8), BLK, 0.36, -0.05, 0.44, 0.3, 0, 0), part(cyl(0.045, 0.045, 0.1, 8), BLK, 0.36, 0.06, 0.48) /* the traverse control handle */);
+  P.push(part(cyl(0.09, 0.09, 0.05, 14), 0x2a2a28, 0.55, 0.0, 0.66, Math.PI / 2, -0.8, 0), part(cyl(0.075, 0.075, 0.01, 14), 0xe8e4d4, 0.57, 0.0, 0.68, Math.PI / 2, -0.8, 0) /* the azimuth indicator */);
+  P.push(part(bx(0.22, 0.26, 0.12), OD, 0.12, 0.05, 0.8) /* the stabilizer's control box */, part(bx(0.25, 0.22, 0.2), OD, 0.3, -0.7, 0.4) /* its pump */);
+  P.push(part(bx(0.1, 0.03, 0.08), BLK, 0.35, -0.9, 0.38), part(bx(0.1, 0.03, 0.08), BLK, 0.35, -0.9, 0.5) /* the foot switches: the 75 and the coax */);
+  P.push(part(bx(0.12, 0.5, 0.1), WH_, 0.52, 0.42, 0.36) /* the periscope M4's body */, part(bx(0.16, 0.1, 0.16), BLK, 0.42, 0.18, 0.36) /* its eyepiece and brow pad */);
+  P.push(part(bx(0.2, 0.18, 0.1), OD, 0.5, 0.2, 0.76) /* the oil tank on the right wall */);
+  /* the commander: his raised seat right rear, his interphone box beside the gunner's; the radio in the bustle */
+  P.push(part(cyl(0.16, 0.16, 0.06, 12), BLK, -0.45, -0.05, 0.45), part(cyl(0.03, 0.03, 0.9, 6), WH_, -0.45, -0.5, 0.45));
+  for (const [x, z] of [[-0.05, 0.83], [0.15, -0.84], [-0.7, -0.72]]) P.push(part(bx(0.12, 0.16, 0.07), OD, x, 0.2, z) /* interphone control boxes */);
+  P.push(part(bx(0.36, 0.36, 0.6), OD, -1.0, 0.05, 0.05), part(bx(0.36, 0.22, 0.5), OD, -0.98, 0.36, 0.05) /* the radio: receiver and transmitter */);
+  for (let i = 0; i < 4; i++) P.push(part(cyl(0.025, 0.025, 0.02, 8), BLK, -0.81, 0.1 + i * 0.06, -0.12 + (i % 2) * 0.1, 0, 0, Math.PI / 2) /* its dials */);
+  /* the loader: his round fold-up seat, the smoke mortar through the roof, the ready rack at his feet, the fire extinguisher, the .30
+     boxes, the water can */
+  P.push(part(cyl(0.18, 0.18, 0.06, 14), BLK, -0.15, -0.5, -0.5), part(cyl(0.025, 0.025, 0.42, 6), WH_, -0.15, -0.73, -0.5));
+  P.push(part(cyl(0.035, 0.035, 0.5, 10), OD, 0.35, RY - 0.22, -0.6, 0.35, 0, 0.35) /* the 2-inch smoke mortar */, part(bx(0.1, 0.08, 0.1), OD, 0.33, RY - 0.48, -0.66));
   P.push(part(bx(0.5, 0.26, 0.42), 0x55524a, -0.25, -0.7, -0.5) /* the ready rack */);
   for (let i = 0; i < 4; i++) P.push(part(cyl(0.045, 0.045, 0.66, 10), BR, -0.25, -0.53, -0.66 + i * 0.1, 0, 0, Math.PI / 2));
-  P.push(part(cyl(0.03, 0.03, 1.1, 8), GR, -0.2, -0.4, 0.55, 0, 0, 0) /* the gunner's seat post */);
+  P.push(part(cyl(0.07, 0.07, 0.42, 10), RED, -0.42, 0.0, -0.8), part(cyl(0.02, 0.02, 0.08, 6), BLK, -0.42, 0.25, -0.8) /* the fire extinguisher */);
+  for (let i = 0; i < 3; i++) P.push(part(bx(0.28, 0.17, 0.1), OD, -0.55 + i * 0.3, -0.86, -0.72) /* .30 ammunition boxes */);
+  P.push(part(bx(0.3, 0.35, 0.16), OD, -0.7, -0.75, 0.62) /* the water can */);
+  P.push(part(bx(0.28, 0.2, 0.06), 0x50503c, -0.05, 0.35, -0.82) /* the loader's periscope spares box */);
+  /* the dome light and the ventilator fan in the roof */
+  P.push(part(cyl(0.06, 0.07, 0.04, 10), 0xe8e0b0, 0.1, RY - 0.03, 0.05), part(cyl(0.12, 0.12, 0.08, 12), OD, -0.4, RY - 0.05, -0.05));
   LDR.g = mesh(P);
   LDR.g.visible = false;
   TANK.tur.add(LDR.g);
@@ -41,6 +90,11 @@ function ldrBuild() {
     part(bx(0.7, 0.04, 0.04), WH_, -1.3, 0.2, -0.24),
     part(bx(0.7, 0.04, 0.04), WH_, -1.3, 0.2, 0.24),
     part(bx(0.04, 0.04, 0.52), WH_, -1.64, 0.2, 0) /* the recoil guard */,
+    part(bx(0.75, 0.42, 0.02), WH_, -1.3, 0.0, -0.26) /* the guard's deflector plate on the loader's side */,
+    part(bx(0.4, 0.22, 0.4), 0x6b6a52, -1.3, -0.25, 0) /* the shell catcher (canvas) under the guard */,
+    part(cyl(0.05, 0.05, 0.85, 10), GR, -0.3, 0.16, 0, 0, 0, Math.PI / 2) /* the recoil cylinder over the gun */,
+    part(cyl(0.05, 0.05, 0.85, 10), GR, -0.3, -0.16, 0, 0, 0, Math.PI / 2) /* and under it */,
+    part(bx(0.5, 0.06, 0.06), BR, -0.2, 0.0, 0.2) /* the direct telescope M70F */,
     part(bx(0.6, 0.11, 0.1), DK, -0.45, 0.02, 0.26) /* the coax's receiver */,
     part(bx(0.18, 0.16, 0.12), 0x4a4d3a, -0.5, -0.12, 0.26) /* its ammunition box */,
   ];
