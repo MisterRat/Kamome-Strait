@@ -13,7 +13,7 @@ add(
     ],
     0.07,
   ),
-  metal,
+  tailRed,
   0,
   STB_Y,
   0,

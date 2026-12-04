@@ -1,5 +1,7 @@
 /* rudder: hinged on its vertical hinge line, deflects with the pedals (s.y) */
 const pmatTab = new THREE.MeshStandardMaterial({ color: 0xb9bcc0, roughness: 0.6, metalness: 0.3 }); /* trim tabs */
+/* the Tuskegee Airmen's red tail (the 332nd Fighter Group): the fin, rudder, tailplane, elevators and their tabs are painted red; the rest stays bare metal */
+const tailTab = new THREE.MeshStandardMaterial({ color: 0xb3191a, roughness: 0.55, metalness: 0.2 });
 const rudG = new THREE.Group();
 rudG.position.set(0, FIN_H, RUD_Z);
 model.add(rudG);
@@ -18,7 +20,7 @@ add(
     ],
     0.1,
   ),
-  metal2,
+  tailRed,
   0,
   0,
   0,
@@ -46,7 +48,7 @@ const rudTab = new THREE.Group();
       ],
       0.11,
     ),
-    pmatTab,
+    tailTab,
     0,
     0,
     0,

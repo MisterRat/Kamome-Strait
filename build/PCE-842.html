@@ -614,7 +614,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '1.17';
+const VERSION = '1.18';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'pce', name: 'PCE-842', key: 'pce842' };
@@ -12531,6 +12531,7 @@ const metal = PH(0xc3c8cd, 85, 0xb0b0b0, true),
   metal2 = PH(0xa9afb5, 60, 0x888888, true),
   dark = new THREE.MeshLambertMaterial({ color: 0x1d1d1f }),
   red = PH(0xc8201c, 50, 0x666666, true),
+  tailRed = PH(0xb3191a, 55, 0x777777, true) /* the red tail: the Tuskegee Airmen (332nd Fighter Group) */,
   olive = new THREE.MeshLambertMaterial({ color: 0x4a5230, side: THREE.DoubleSide }),
   soot = new THREE.MeshLambertMaterial({ color: 0x3a3430 }),
   zchrom = new THREE.MeshLambertMaterial({ color: 0x56633a, side: THREE.DoubleSide }),
@@ -12955,13 +12956,15 @@ add(
     ],
     0.08,
   ),
-  metal,
+  tailRed,
   0,
   0,
   0,
 );
 /* rudder: hinged on its vertical hinge line, deflects with the pedals (s.y) */
 const pmatTab = new THREE.MeshStandardMaterial({ color: 0xb9bcc0, roughness: 0.6, metalness: 0.3 }); /* trim tabs */
+/* the Tuskegee Airmen's red tail (the 332nd Fighter Group): the fin, rudder, tailplane, elevators and their tabs are painted red; the rest stays bare metal */
+const tailTab = new THREE.MeshStandardMaterial({ color: 0xb3191a, roughness: 0.55, metalness: 0.2 });
 const rudG = new THREE.Group();
 rudG.position.set(0, FIN_H, RUD_Z);
 model.add(rudG);
@@ -12980,7 +12983,7 @@ add(
     ],
     0.1,
   ),
-  metal2,
+  tailRed,
   0,
   0,
   0,
@@ -13008,7 +13011,7 @@ const rudTab = new THREE.Group();
       ],
       0.11,
     ),
-    pmatTab,
+    tailTab,
     0,
     0,
     0,
@@ -13030,7 +13033,7 @@ add(
     ],
     0.07,
   ),
-  metal,
+  tailRed,
   0,
   STB_Y,
   0,
@@ -13052,7 +13055,7 @@ model.add(elevG);
       ],
       0.08,
     ),
-    metal2,
+    tailRed,
     0,
     0,
     0,
@@ -13083,7 +13086,7 @@ const elevTabs = [],
         ],
         0.09,
       ),
-      pmatTab,
+      tailTab,
       0,
       0,
       0,
