@@ -260,10 +260,19 @@ const M4A3 = (() => {
     P.push(part(sph(8), OD, 0.1, ry, 0.05, 0, 0, 0, 0.12, 0.07, 0.12));
     for (const s of [-1, 1]) P.push(part(cyl(0.045, 0.045, 0.025, 8), OD3, 0.5, ry - 0.02, s * 0.72, Z));
     P.push(part(cyl(0.05, 0.06, 0.1, 8), OD3, -1.05, ry + 0.02, 0.55), part(cyl(0.006, 0.01, 2.2, 4), DARK, -1.05, ry + 1.15, 0.55));
-    /* the .50 M2HB on its pintle behind the cupola, its barrel forward over the turret, the ammunition box on the mount */
-    P.push(part(cyl(0.035, 0.035, 0.3, 8), OD2, -0.82, ry + 0.15, 0.1));
-    P.push(part(bx(0.8, 0.14, 0.11), GUNM, -0.62, ry + 0.36, 0.1), part(cyl(0.022, 0.022, 1.14, 8), GUNM, 0.33, ry + 0.38, 0.1, 0, 0, -Z), part(cyl(0.035, 0.035, 0.42, 8), DARK, -0.02, ry + 0.38, 0.1, 0, 0, -Z));
-    P.push(part(bx(0.26, 0.16, 0.1), OD3, -0.62, ry + 0.25, 0.2));
+    /* the .50 M2HB on its pintle behind the cupola, its barrel forward over the turret, the ammunition box on the mount. To the maker's
+       sheet: 1.654 m over all, the barrel 1.143 m (45 in), 228 mm wide over the feed and the handle, 193 mm high; the receiver
+       about 0.48 m, the spade grips and backplate 0.1 m behind it, the perforated barrel support 0.12 m ahead */
+    const M = -0.82, MY = ry + 0.36, MZ = 0.1;
+    P.push(part(cyl(0.035, 0.035, 0.3, 8), OD2, M, ry + 0.15, MZ) /* the pintle */, part(bx(0.2, 0.05, 0.12), OD2, M, ry + 0.27, MZ) /* the cradle */);
+    P.push(part(bx(0.48, 0.15, 0.13), GUNM, -0.66, MY, MZ) /* the receiver */, part(bx(0.3, 0.035, 0.15), GUNM, -0.62, MY + 0.09, MZ) /* the feed cover */);
+    P.push(part(bx(0.04, 0.16, 0.14), GUNM, -0.92, MY, MZ) /* the backplate */);
+    for (const s of [-1, 1]) P.push(part(cyl(0.014, 0.014, 0.08, 6), DARK, -0.97, MY, MZ + s * 0.05, 0, 0, -Z) /* the spade grips */);
+    P.push(part(bx(0.08, 0.02, 0.05), GUNM, -0.62, MY, MZ - 0.09) /* the charging handle */);
+    P.push(part(cyl(0.03, 0.03, 0.12, 8), DARK, -0.36, MY - 0.02, MZ, 0, 0, -Z) /* the barrel support */);
+    P.push(part(cyl(0.013, 0.017, 1.143, 8), GUNM, -0.49 + 1.143 / 2, MY - 0.02, MZ, 0, 0, -Z) /* the heavy barrel */);
+    P.push(part(cyl(0.012, 0.012, 0.025, 6), 0x111111, 0.655, MY - 0.02, MZ, 0, 0, -Z) /* the muzzle */);
+    P.push(part(bx(0.3, 0.19, 0.1), OD3, -0.64, MY - 0.06, MZ + 0.14) /* the ammunition box (M2, 100 rounds), the belt into the left */);
     /* the star on each side of the turret */
     for (const s of [-1, 1]) P.push(star(0.19, WHITE, -0.45, 0.36, s * 0.955, s > 0 ? 0 : Math.PI));
     return P;

@@ -5,12 +5,38 @@
                 command, correct the gunner until it is down. Scored on the hits, the time to give each command, the rounds.
      orders     (station 1) Driving orders: bring her to the board 300 yd down range and stop beside it, by orders to the AI driver
                 (or a route laid on the map board). Scored on the time, the collisions, how near she stops.
-     fifty      (station 1, head out) The .50: four boards at 150 to 350 yd, a few seconds each; then the range calls her under fire:
-                down and buttoned up (1 again). Scored on the boards knocked down, the time to button up, the rounds.
+     fifty      (station 1 head out, or the loader head out: 3 twice) The .50: four boards at 150 to 350 yd, a few seconds each; then the
+                air pass: a P-51 tows a target sleeve low across the range (F50_AIR), engage the sleeve; then the range calls her under
+                fire: down and buttoned up. Scored on the boards knocked down, the hits on the sleeve, the time to button up, the rounds.
      wallfire   (station 5, at the periscope) Wall fire: she moves up on the range's wall line at a walking pace while the bow gunner
                 hoses the three panels of the far wall in bursts. Scored on the panels covered and the rounds.
    The boards are the range's own target model (RNG). */
 const D4_YD = [400, 800, 600, 1200, 1000];
+/* the .50 drill's air pass: a tow plane (the P-51's airframe) drags a cloth target sleeve across the range, low. Real figures: the sleeve
+   (the A-6 type) about 6 m long and 1 m across, towed 450 m behind on its cable at about 150 mph (67 m/s); here 45 m up, 250 m down range,
+   crossing 1,400 m in about 21 s. The game mode (half as hard): the sleeve's silhouette doubled in area (sides x 1.41) and the pass slower */
+const F50_AIR = { len: 6, dia: 1, cable: 450, v: 67, alt: 45, d: -250, u0: -700, u1: 700, full: 10 /* hits for full marks */ };
+/* the air pass's pieces (made on the first pass, kept): the tow plane, the sleeve, the cable */
+var F50 = null;
+function f50Make() {
+  if (F50) return F50;
+  const pl = model.clone(true) /* the P-51's airframe (its own page draws it hidden: this copy is the tow plane) */;
+  pl.traverse((o) => (o.visible = true));
+  const g = new THREE.Group();
+  g.add(pl);
+  const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.42, 1, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0xe8e2d0, side: 2 }));
+  sl.rotation.z = Math.PI / 2;
+  const sg = new THREE.Group();
+  sg.add(sl);
+  const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0x222222 }));
+  ln.frustumCulled = false;
+  F50 = { g, sg, sl, ln };
+  return F50;
+}
+function f50Show(on) {
+  const A = f50Make();
+  for (const o of [A.g, A.sg, A.ln]) on ? scene.add(o) : scene.remove(o);
+}
 DRILLS.push(
   {
     id: 'firecmd',
@@ -71,14 +97,25 @@ DRILLS.push(
     id: 'fifty',
     stn: 1,
     title: 'The .50',
-    what: 'Head out: knock down four boards at 150 to 350 yd with the .50 (F held, where you look); then, fired on, get down and button up (1 again).',
+    what: 'Head out (or the loader, 3 twice): knock down four boards at 150 to 350 yd with the .50 (F held, where you look); engage the sleeve a P-51 tows low across the range; then, fired on, get down and button up.',
     start(D) {
       RNG.start(D, -20, 6);
       mgReset();
       Object.assign(D, { i: -1, down: 0, n: 0, wait: 1.5, fired: null });
       D.next = () => {
         if (D.B) (RNG.drop(D.B), (D.B = null), (G75.boards = []));
-        if (++D.i >= 4) return ((D.fired = D.t), drillSay('RANGE', 'YOU ARE UNDER FIRE - BUTTON UP'));
+        if (D.i === 4) {
+          /* the air pass: the sleeve as a board that moves (its silhouette, side on to the tank), the tow plane 450 m ahead of it */
+          const A = F50_AIR,
+            gm = FM.on ? 1 : 1.41;
+          D.S = RNG.board(A.u0, A.d, 'sleeve');
+          Object.assign(D.S, { w: A.len * gm, h: A.dia * gm });
+          G75.boards = [D.S];
+          f50Show(true);
+          Object.assign(D, { air: 0, sh: 0, t0: D.t });
+          return drillSay('RANGE', 'AIRCRAFT LEFT, TOWING THE SLEEVE - ENGAGE THE SLEEVE ONLY');
+        }
+        if (D.i >= 5) return ((D.fired = D.t), drillSay('RANGE', 'YOU ARE UNDER FIRE - BUTTON UP'));
         const yd = [150, 250, 200, 350][D.i];
         D.B = RNG.mesh(RNG.board([-25, 15, -5, 30][D.i], -yd * 0.9144, 'f50' + D.i));
         G75.boards = [D.B];
@@ -86,25 +123,57 @@ DRILLS.push(
         drillSay('RANGE', 'TARGET UP, ' + yWords(yd));
       };
       D.imp = (s, hit) => {
+        if (D.S && hit.board === D.S && s.id === 'm2') return void D.sh++;
         if (hit.board !== D.B || s.id !== 'm2' || D.wait > 0) return;
         if (++D.n >= 4) (D.down++, drillSay('RANGE', 'TARGET DOWN'), (D.wait = 1.5));
       };
     },
     step(D, dt) {
+      const out = (STATION.stn === 1 && STATION.sub === 0) || (STATION.stn === 3 && STATION.sub === 1) /* head out at the .50 */;
       if (D.fired != null) {
-        if (STATION.sub === 1) {
+        if (!out) {
           const bt = D.t - D.fired,
             used = MG.N.m2 - MG.n.m2;
-          drillEnd(D, (D.down / 4) * 60 + drillMark(bt, 2, 8, 25) + drillMark(used, 60, 250, 15), ['Boards down ' + D.down + ' of 4', 'Buttoned up in ' + bt.toFixed(1) + ' s', '.50 rounds ' + used]);
-        } else if (D.t - D.fired > 20) drillEnd(D, (D.down / 4) * 60, ['Boards down ' + D.down + ' of 4', 'Never buttoned up']);
+          drillEnd(D, (D.down / 4) * 45 + drillMark(-D.sh, -F50_AIR.full, 0, 20) + drillMark(bt, 2, 8, 25) + drillMark(used, 100, 350, 10), ['Boards down ' + D.down + ' of 4', 'Hits on the sleeve ' + D.sh, 'Buttoned up in ' + bt.toFixed(1) + ' s', '.50 rounds ' + used]);
+        } else if (D.t - D.fired > 20) drillEnd(D, (D.down / 4) * 45 + drillMark(-D.sh, -F50_AIR.full, 0, 20), ['Boards down ' + D.down + ' of 4', 'Hits on the sleeve ' + D.sh, 'Never buttoned up']);
+        return;
+      }
+      if (D.S) {
+        /* the air pass: the sleeve along its line, the plane its cable's length ahead, the cable between */
+        const A = F50_AIR,
+          F = RNG.F(),
+          v = A.v * (FM.on ? 1 : 0.75);
+        D.air += dt;
+        const u = A.u0 + v * D.air,
+          [x, z] = F.w(u, A.d),
+          [px, pz] = F.w(u + A.cable, A.d),
+          y = WORLD.hm(x, z) + A.alt,
+          P = f50Make();
+        D.S.c.set(x, y, z);
+        P.sg.position.set(x, y, z);
+        P.sg.rotation.y = F.ryS + Math.PI / 2;
+        P.sl.scale.set(1, A.len, 1);
+        P.g.position.set(px, y + 1.5, pz);
+        P.g.rotation.set(0, Math.atan2(-(px - x), -(pz - z)), 0);
+        const pa = P.ln.geometry.attributes.position;
+        pa.setXYZ(0, x, y, z), pa.setXYZ(1, px, y + 1.5, pz), (pa.needsUpdate = true);
+        if (u > A.u1) {
+          f50Show(false);
+          drillSay('RANGE', 'CEASE FIRE - ' + D.sh + (D.sh === 1 ? ' HIT' : ' HITS') + ' ON THE SLEEVE');
+          D.S = null;
+          G75.boards = [];
+          D.wait = 2;
+        }
         return;
       }
       if (D.wait > 0) return void ((D.wait -= dt) <= 0 && D.next());
-      if (STATION.sub !== 0) return void drillAbort('DRILL BROKEN OFF - THE .50 IS FIRED HEAD OUT');
+      if (!out) return void drillAbort('DRILL BROKEN OFF - THE .50 IS FIRED HEAD OUT');
       if (D.t - D.t0 > 15) (drillSay('RANGE', 'TIME - TARGET DOWN'), (D.wait = 1));
     },
-    stop: (D) => RNG.stop(D),
-    box: (D) => (D.fired != null ? '<b style="color:#ffd27a">UNDER FIRE - BUTTON UP (1)</b>' : '<b>Board ' + Math.min(4, D.i + 1) + ' of 4</b> &middot; down ' + D.down + ' &middot; hits on it ' + D.n) + '<br><span style="color:#9aa">F held: the .50, where you look</span>',
+    stop: (D) => (F50 && f50Show(false), RNG.stop(D)),
+    box: (D) =>
+      (D.fired != null ? '<b style="color:#ffd27a">UNDER FIRE - BUTTON UP (' + (STATION.stn === 3 ? '3' : '1') + ')</b>' : D.S ? '<b>The sleeve</b> &middot; hits ' + D.sh : '<b>Board ' + Math.min(4, D.i + 1) + ' of 4</b> &middot; down ' + D.down + ' &middot; hits on it ' + D.n) +
+      '<br><span style="color:#9aa">F held: the .50, where you look</span>',
   },
   {
     id: 'wallfire',

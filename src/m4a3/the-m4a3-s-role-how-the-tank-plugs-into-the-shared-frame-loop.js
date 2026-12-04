@@ -34,7 +34,11 @@ const TANK = {
       { name: 'GUNNER - TELESCOPE M70F, 3X', sight: 't3', fov: 12.3 },
     ],
     /* the loader, standing on the basket left of the breech (the turret's frame: tur) */
-    3: [{ name: 'LOADER - AT THE BREECH', e: [-0.55, 0.5, -0.5], yaw: -0.75, pitch: -0.3, tur: true }],
+    3: [
+      { name: 'LOADER - AT THE BREECH', e: [-0.55, 0.5, -0.5], yaw: -0.75, pitch: -0.3, tur: true },
+      /* up in his hatch (turret left), at the .50 on its pintle behind the cupola: in the field the loader often manned it */
+      { name: 'LOADER - HEAD OUT: THE .50', e: [-0.3, 1.34, -0.3], tur: true },
+    ],
     4: [
       { name: 'DRIVER - HEAD OUT', e: [1.2, 2.58, -0.52] /* his seat up, his head out of the hatch */ },
       { name: 'DRIVER - BUTTONED UP: M6 PERISCOPE', e: [1.1, 2.12, -0.4], peri: true /* the seat down, the hatch shut, his eyes at the periscope's window */ },
@@ -141,7 +145,7 @@ SIMS.add({
   },
   mouseUp: () => (G75.rmb = false),
   mouseMove: (e) => gsightMouse(e),
-  drillKeyLast: (code) => (camMode == 1 && STATION.stn === 3 && code === 'Space' ? (ldrSpace(), true) : false),
+  drillKeyLast: (code) => (ldrHere() && code === 'Space' ? (ldrSpace(), true) : false),
   /* the driver's training drills (the shared framework): T at station 4 opens the list; their keys before the bindings */
   keyStation: (e) => cmdMapKey(e) || (started && !paused && camMode == 1 && drillStns().includes(STATION.stn) && drillKey(e.code, e.repeat) ? (e.preventDefault(), true) : false),
   drillKeyFirst: (code, rep) => cmdKey(code, rep),

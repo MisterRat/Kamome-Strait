@@ -10,7 +10,7 @@ SIMS.add({
     ['Commander (1)', 'G the orders (again: the gunner\'s fire commands, the radio, closed) &middot; Q / E choose &middot; Space gives it &middot; F the .50, held (head out) &middot; 1 again: buttoned up, the map board', '', 0],
     ['Map board (1, third view)', 'mouse: place, pick or drag a waypoint, drag the chart, wheel zooms &middot; Enter engages the route &middot; Backspace removes a waypoint &middot; 1 back to head out', '', 0],
     ['Gunner (2)', 'click to capture the mouse, then the mouse lays the 75 &middot; Space or left button fires &middot; F or right button: the coax, held &middot; Z the stabilizer &middot; Q / E the round to call &middot; 2 again: the next sight', '', 0],
-    ['Loader (3)', 'Space takes the round, rams it, closes the breech &middot; Q / E the round (Hardcore: where your hand goes)', '', 0],
+    ['Loader (3)', 'Space takes the round, rams it, closes the breech &middot; Q / E the round (Hardcore: where your hand goes) &middot; 3 again: head out, F the .50, held', '', 0],
     ['Driver (4)', ['parkBrake'], 'parking brake; 4 again: buttoned up, the controls', 0],
     ['Driver, Hardcore', ['gearUp', 'gearDn', 'clutch', 'starter', 'battery'], 'E / Q gears, Shift clutch, R starter, V battery', 0],
     ['Bow gunner (5)', 'F fires the bow gun, held (at the periscope: 5 twice)', '', 0],

@@ -1,4 +1,5 @@
-/* THE MACHINE GUNS (T4): the .50 M2HB on the turret roof, fired by the commander head out (station 1's first view), and the .30
+/* THE MACHINE GUNS (T4): the .50 M2HB on the turret roof, fired by the commander head out (station 1's first view) or the loader
+   head out (station 3's second), and the .30
    M1919A4 in the bow ball mount, fired by the assistant driver (station 5). F, held, fires the one at the player's station (at the
    gunner's, F is the coax: the main in-game gun's piece). Each fires along the player's line of sight (the commander swings the .50 on
    its mount with his head; the bow gun is laid through the bow gunner's periscope, its ball mount about 25 degrees each way), its bullets
@@ -19,8 +20,9 @@ var MG = {
   k: { m2: 0, bow: 0 },
   on: null /* the one firing now */,
 };
-/* where each sits on her (the model's frame: nose +x, up +y, right +z): the .50 on its mount ahead of the cupola; the bow gun's ball */
-const MG_AT = { m2: [0.15, 3.15, 0.42], bow: [2.35, 1.45, 0.45] };
+/* where each fires from: the .50's muzzle in the turret's frame (it turns with the turret; the model: 0.655 m ahead of the ring, 0.34 m
+   over the roof, 0.1 m right), the bow gun's ball in the hull's (nose +x, up +y, right +z) */
+const MG_AT = { m2: [0.655, 1.05, 0.1], bow: [2.35, 1.45, 0.45] };
 /* var, not const: the game's reset runs once as the page loads, before this piece is read (MG is then still undefined) */
 function mgReset() {
   if (!MG) return;
@@ -56,7 +58,7 @@ function mgFire(id, dt, p, d) {
 function mgStep(dt) {
   const st = STATION.stn,
     fp = camMode == 1 && started && !paused && !PHOTO.on && !ROAM.on,
-    id = fp && kb('coax') > 0 ? (st === 1 && STATION.sub === 0 ? 'm2' : st === 5 && STATION.sub === 1 ? 'bow' : null) : null;
+    id = fp && kb('coax') > 0 ? ((st === 1 && STATION.sub === 0) || (st === 3 && STATION.sub === 1) ? 'm2' : st === 5 && STATION.sub === 1 ? 'bow' : null) : null;
   MG.on = id;
   if (!id) return void (MG.t.m2 = MG.t.bow = 0);
   const P = new THREE.Vector3(),
@@ -65,6 +67,8 @@ function mgStep(dt) {
   /* the ball mount turns about 25 degrees each way of her nose: beyond it the bow gun does not bear */
   if (id === 'bow' && D.dot(TANK.toW(new THREE.Vector3(1, 0, 0))) < Math.cos((25 * Math.PI) / 180)) return void (MG.on = null);
   const a = MG_AT[id],
-    p = TANK.toW(new THREE.Vector3(a[0], a[1], a[2])).add(pos);
+    p = new THREE.Vector3(a[0], a[1], a[2]);
+  if (id === 'm2') TANK.mesh.updateMatrixWorld(true), TANK.tur.localToWorld(p);
+  else TANK.toW(p).add(pos);
   mgFire(id, dt, p, D);
 }

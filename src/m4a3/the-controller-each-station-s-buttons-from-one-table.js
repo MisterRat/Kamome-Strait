@@ -52,7 +52,7 @@ const TPX = {
     [11, 'KeyR', 'starter, held (Hardcore)', 1],
   ],
   bow: [
-    [0, 'Digit5', 'next view: the periscope over the bow gun'],
+    [0, 'Digit3', 'next view: head out at the .50 / back to the breech'],
     [2, 'KeyT', 'training drills'],
   ],
 };
@@ -62,7 +62,7 @@ const TPX_TRIG = {
   cmd: ['KeyF', 'the .50, held (head out)', 'Space', 'give the order chosen / begin the drill'],
   map: null,
   gun: ['KeyF', 'the coax, held', 'Space', 'fire the 75'],
-  ldr: [null, '', 'Space', 'the loader: take the round, ram it, close the breech'],
+  ldr: ['KeyF', 'the .50, held (head out)', 'Space', 'the loader: take the round, ram it, close the breech'],
   drv: ['ShiftLeft', 'clutch, held (Hardcore)', null, ''],
   bow: ['KeyF', 'the bow gun, held', 'KeyF', 'the bow gun, held'],
 };

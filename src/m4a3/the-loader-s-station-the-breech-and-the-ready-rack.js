@@ -119,7 +119,7 @@ function ldrBuild() {
   LDR.rnd.visible = false;
   TANK.tur.add(LDR.rnd);
 }
-const ldrHere = () => camMode == 1 && STATION.stn === 3 && !PHOTO.on && !ROAM.on;
+const ldrHere = () => camMode == 1 && STATION.stn === 3 && STATION.sub === 0 && !PHOTO.on && !ROAM.on /* at the breech (his second view is head out, at the .50) */;
 /* Space at the loader's station: take a round, or ram it */
 function ldrSpace() {
   if (LDR.ph === 'idle') {
