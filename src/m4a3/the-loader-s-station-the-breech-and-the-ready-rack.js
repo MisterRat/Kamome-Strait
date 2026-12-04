@@ -33,18 +33,31 @@ function ldrBuild() {
     Y0 = -0.95 /* the basket floor */,
     RY = 0.71 /* the roof */,
     P = [];
-  /* the walls (16 panels, the bustle's deeper at the back), the roof, the ring and its traverse gear, the basket floor */
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2,
-      r = Math.cos(a) < -0.5 ? 1.05 : 0.88;
-    P.push(part(bx(0.38, 0.76, 0.04), WH_, Math.cos(a) * r, 0.34, Math.sin(a) * r, 0, -a + Math.PI / 2, 0));
+  /* the walls: panels round the turret's own plan (as the outside's, 6 cm in: the rounded front, the sides, the high bustle), no gaps;
+     the roof and the basket floor solid plates (GX.plan); under the ring the hull's inside, dark, so the ground never shows */
+  const PL = [];
+  for (let i = 0; i <= 16; i++) {
+    const a = -Math.PI / 2 + (i / 16) * Math.PI;
+    PL.push([Math.cos(a) * 0.9, Math.sin(a) * 0.88]);
   }
-  P.push(part(cyl(0.92, 0.92, 0.04, 24), WH_, 0, RY, 0) /* the roof */);
+  PL.push([-0.55, 0.88], [-1.02, 0.76], [-1.2, 0.5], [-1.22, 0], [-1.2, -0.5], [-1.02, -0.76], [-0.55, -0.88]);
+  for (let i = 0; i < PL.length; i++) {
+    const [x0, z0] = PL[i],
+      [x1, z1] = PL[(i + 1) % PL.length],
+      L = Math.hypot(x1 - x0, z1 - z0);
+    P.push(part(bx(L + 0.04, 0.76, 0.04), WH_, (x0 + x1) / 2, 0.34, (z0 + z1) / 2, 0, -Math.atan2(z1 - z0, x1 - x0), 0));
+  }
+  P.push(GX.plan(PL, 0.03, WH_, RY) /* the roof */);
+  const FL = [];
+  for (let i = 0; i < 24; i++) FL.push([Math.cos((i / 24) * Math.PI * 2) * 0.84, Math.sin((i / 24) * Math.PI * 2) * 0.84]);
+  P.push(GX.plan(FL, 0.03, 0xbdbab0, Y0 - 0.03) /* the basket floor (tread plate) */);
+  P.push(part(bx(3.6, 0.03, 2.3), 0x2a2924, -0.4, -1.4, 0) /* the hull's floor below */);
+  for (const z of [-1.15, 1.15]) P.push(part(bx(3.6, 0.9, 0.04), 0x3a3932, -0.4, -0.98, z) /* the sponsons' insides */);
+  for (const x of [1.45, -2.2]) P.push(part(bx(0.04, 0.9, 2.3), 0x3a3932, x, -0.98, 0) /* the bulkheads fore and aft */);
   for (let i = 0; i < 32; i++) {
     const a = (i / 32) * Math.PI * 2;
     P.push(part(bx(0.17, 0.05, 0.035), BLK, Math.cos(a) * 0.86, -0.02, Math.sin(a) * 0.86, 0, -a + Math.PI / 2, 0) /* the ring's gear */);
   }
-  P.push(part(cyl(0.84, 0.84, 0.03, 24), 0xbdbab0, 0, Y0, 0) /* the basket floor (tread plate) */);
   for (const [x, z] of [[0.3, -0.35], [-0.3, -0.35], [-0.3, 0.1], [0.3, 0.1]]) P.push(part(bx(0.5, 0.012, 0.36), 0x9d9a90, x, Y0 + 0.02, z) /* its doors over the wet bins */);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.2;
