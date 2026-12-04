@@ -8,7 +8,8 @@
      (a short halt for the last of it, unless it has fallen 40 m behind its place) and fires a real round: it flies and strikes through the 75's own rounds (G75.shells,
      g75Impact), so what it kills counts for the mission's goals as hers do. About one round in eight seconds; the first wide,
      closer after.
-     The enemy's in-game guns lay on her alone (the shared aimY): the platoon is not shot at, and the missions are scored on her. */
+     The enemy's guns and tanks lay on the nearest of ours they can see (usTargets: the hits-and-damage piece): one of these can be
+     knocked out; it stands, smoking or burning. The coral walls and the buildings stop them as they stop her (aiWay). */
 /* var, not const: the game's reset runs once as the page loads, before this piece is read */
 var PLT = {
   L: [],
@@ -36,8 +37,23 @@ var PLT = {
     ],
   },
   NAMES: ['SIX-ONE', 'SIX-TWO', 'SIX-THREE', 'SIX-FIVE'],
-  S: { vmax: 11.5 /* the AI driver's fast (CMD_SPD) */, turn: 0.35, sep: 12, reach: 1200, lay: [4, 6], rld: 8, err0: 0.006, errMin: 0.0015 },
+  /* their gunnery (the user's, 2026-12-03: too strong, they won mission 2 alone): they open at 800 m, lay 6-10 s, a round in about 12 s,
+     the first wide (8 mrad) */
+  S: { vmax: 11.5 /* the AI driver's fast (CMD_SPD) */, turn: 0.35, sep: 12, reach: 800, lay: [6, 10], rld: 12, err0: 0.008, errMin: 0.002 },
 };
+/* WALLS: the coral walls, buildings and other fixed solids stop them as they stop her (PHYS.blocked: the tank's box, 2 m ahead,
+   turned to its heading). aiFree: is the way ahead clear; aiWay: the heading to take toward hw, hw itself if it is clear, else the
+   nearest clear one either side of it (up to 90 deg), else null (it stands). One already inside a wall is let out */
+function aiFree(x, z, h, a) {
+  const cx = x - Math.sin(h) * (a == null ? 2 : a),
+    cz = z - Math.cos(h) * (a == null ? 2 : a);
+  return !PHYS.blocked(cx, BA.GH(cx, cz) + 1.25, cz, h + Math.PI / 2, 3.0, 0.85, 1.3);
+}
+function aiWay(x, z, h, hw) {
+  if (!aiFree(x, z, h, 0)) return hw;
+  for (const o of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6]) if (aiFree(x, z, hw + o)) return hw + o;
+  return null;
+}
 /* her frame: forward and right on the ground for heading h */
 const pltF = (h) => [-Math.sin(h), -Math.cos(h)];
 const pltR = (h) => [Math.cos(h), -Math.sin(h)];
@@ -134,6 +150,11 @@ function pltStep(dt) {
     [rx, rz] = pltR(TANK.hdg),
     F = PLT.F[PLT.form];
   for (const e of PLT.L) {
+    /* knocked out (usHit): it stands where it was hit, smoking */
+    if (e.dead) {
+      usSmoke(e, dt);
+      continue;
+    }
     /* where it should be */
     let tx, tz;
     if (PLT.form === 'halt') {
@@ -159,10 +180,16 @@ function pltStep(dt) {
     /* the speed it wants: up to its place, matched to hers once there; a short halt to fire */
     let want = dist > 3 ? Math.min(pltVmax(e.x, e.z) * (dist > 30 ? 1.25 : 1) /* fallen behind: it catches up */, dist * 0.25 + Math.abs(DRV.v)) : Math.abs(DRV.v) * 0.9;
     if (e.tgt && e.layT > 0 && e.layT < 1.5 && dist < 40) want = 0 /* a short halt to fire, unless it has fallen behind */;
+    /* the heading: toward its place while it is off it, else hers (a turn needs her moving: the controlled differential); a wall or
+       a building ahead (aiWay): the nearest way round it either side, slowly, or it stands */
+    let hw = dist > 6 ? Math.atan2(-dx, -dz) : TANK.hdg;
+    if (want > 0.3) {
+      const w = aiWay(e.x, e.z, e.h, hw);
+      if (w === null) want = 0;
+      else if (w !== hw) (hw = w), (want = Math.min(want, 2));
+    }
     e.v += Math.max(-2 * dt, Math.min(1 * dt, want - e.v));
-    /* the heading: toward its place while it is off it, else hers (a turn needs her moving: the controlled differential) */
-    const hw = dist > 6 ? Math.atan2(-dx, -dz) : TANK.hdg,
-      dh = wrapA(hw - e.h);
+    const dh = wrapA(hw - e.h);
     e.h += Math.max(-S.turn * dt, Math.min(S.turn * dt, dh)) * Math.min(1, 0.3 + e.v / 3);
     /* backing is not wanted: one well behind its place turns to it rather than reversing */
     const go = Math.abs(dh) > 1.6 ? e.v * 0.3 : e.v;
@@ -232,7 +259,7 @@ const pltOrder = (form, words, reply) => () => {
   if (!PLT.L.length) return note('NO PLATOON WITH HER HERE');
   if (form) PLT.form = form;
   iphSay('COMMANDER', words, true);
-  iphSay(PLT.L[0].name, reply, true);
+  iphSay((PLT.L.find((e) => !e.dead) || PLT.L[0]).name, reply, true);
   CMD.last = 'RADIO - PLATOON';
 };
 CMD_ORD.push(
@@ -247,7 +274,7 @@ CMD_ORD.push(
       if (!PLT.L.length) return note('NO PLATOON WITH HER HERE');
       PLT.fire = !PLT.fire;
       iphSay('COMMANDER', PLT.fire ? 'SIX, THIS IS SIX-FOUR: FIRE AT WILL, OVER' : 'SIX, THIS IS SIX-FOUR: HOLD YOUR FIRE, OVER', true);
-      iphSay(PLT.L[0].name, PLT.fire ? 'FIRING AT WILL, OUT' : 'HOLDING FIRE, OUT', true);
+      iphSay((PLT.L.find((e) => !e.dead) || PLT.L[0]).name, PLT.fire ? 'FIRING AT WILL, OUT' : 'HOLDING FIRE, OUT', true);
       CMD.last = 'RADIO - PLATOON';
     },
   ],

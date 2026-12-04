@@ -37,6 +37,7 @@ const PHYS = (() => {
     byH = new Map() /* collider handle -> solid */,
     CACHE = new WeakMap() /* geometry -> Map(scale key -> parts) */,
     ACT = new Set() /* the actives */,
+    PROBE = new Map() /* blocked(): one probe box for each size asked for (not in byH, so nothing else sees it) */,
     MOVS = new Set() /* the solids that move (posed each frame near an active; tested in code, not through Rapier's index) */,
     LATER = [] /* boxes whose deck height is read from SURF on the first frame (the world is built by then) */,
     SRC = [] /* the flyer sources */,
@@ -893,6 +894,30 @@ const PHYS = (() => {
       const out = new Set();
       W.collidersWithAabbIntersectingAabb({ x, y, z }, { x: hx, y: hy, z: hz }, (k) => (byH.has(k.handle) && out.add(byH.get(k.handle)), true));
       return [...out].map((s) => ({ name: s.name, kind: s.kind, x: Math.round(s.p0.x), y: Math.round(s.p0.y), z: Math.round(s.p0.z) }));
+    },
+    /* is a box (centre x, y, z; turned yaw about the vertical; half sizes hx, hy, hz) inside something solid that stays where it is
+       (a wall, a building, a pier, scenery)? The first such solid's { name, kind }, else null. For AI vehicles that are not solids
+       themselves (the tank's platoon, the M32): they look before they move. Trees (fields) are left out: a tank pushes them over */
+    blocked(x, y, z, yaw, hx, hy, hz) {
+      if (!ready) return null;
+      const key = hx.toFixed(2) + ',' + hy.toFixed(2) + ',' + hz.toFixed(2);
+      let c = PROBE.get(key);
+      if (!c) PROBE.set(key, (c = W.createCollider(R.ColliderDesc.cuboid(hx, hy, hz))));
+      const qq = _q.setFromAxisAngle(_v.set(0, 1, 0), yaw);
+      c.setTranslation({ x, y, z });
+      c.setRotation({ x: qq.x, y: qq.y, z: qq.z, w: qq.w });
+      const r = Math.hypot(hx, hz),
+        cand = [];
+      W.collidersWithAabbIntersectingAabb({ x, y, z }, { x: r, y: hy, z: r }, (k) => {
+        const o = byH.get(k.handle);
+        if (o && !o.mov && o.kind !== 'tree' && o.kind !== 'field' && o.kind !== 'player') cand.push([o, k]);
+        return true;
+      });
+      for (const [o, k] of cand) {
+        const ct = c.contactCollider(k, 0);
+        if (ct && ct.distance <= 0) return { name: o.name, kind: o.kind };
+      }
+      return null;
     },
     /* what the player's body touches now (names): for checks */
     touching: () => (me && me.hit0 ? [...me.hit0.keys()].map((o) => o.name) : []),

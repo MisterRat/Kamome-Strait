@@ -3,7 +3,8 @@
    speed, a paddy at a crawl, as she is), stops short and turns its back to the tank, hooks up the tow bar (a V of two tubes from its
    rear pintle to the towed tank's towing ears: half a minute's work on the ground) and tows her back the way it came at a walk.
    The towed tank trails on the bar, nose to the M32. As the notes say (References/M32/M32B3 notes.md): it works near the front,
-   often alone; its .50 and bow .30 cover it; it has no main gun (here it does not fire). The enemy lays on her alone.
+   often alone; its .50 and bow .30 cover it; it has no main gun (here it does not fire). The enemy's guns and tanks lay on it as on
+   her (usTargets); knocked out, it stands. The walls stop it (aiWay).
      recSpawn(route, tow)  route: [[x, z], ...] from where it starts to beside the tank; tow: the tank's group (its yaw + 90 deg in
                            rotation.y, the models' nose +x), moved by the tow
      recStep(dt)           each frame while the mission runs; REC.e.st: 'drive', 'turn', 'hook', 'tow', 'done'; REC.e.towed metres */
@@ -41,7 +42,12 @@ function recDrive(e, tx, tz, v, r, dt) {
     dz = tz - e.z,
     d = Math.hypot(dx, dz);
   if (d < r) return true;
-  const dh = wrapA(Math.atan2(-dx, -dz) - e.h);
+  /* a wall or a building ahead: round it, slowly, or stand (aiWay: the platoon piece) */
+  let hw = Math.atan2(-dx, -dz);
+  const w = aiWay(e.x, e.z, e.h, hw);
+  if (w === null) v = 0;
+  else if (w !== hw) (hw = w), (v = Math.min(v, 2));
+  const dh = wrapA(hw - e.h);
   e.h += Math.max(-REC.S.turn * dt, Math.min(REC.S.turn * dt, dh));
   e.v += Math.max(-2 * dt, Math.min(dt, Math.min(v, d * 0.5) - e.v));
   const go = Math.abs(dh) > 1.2 ? e.v * 0.3 : e.v;
@@ -52,6 +58,8 @@ function recDrive(e, tx, tz, v, r, dt) {
 function recStep(dt) {
   const e = REC && REC.e;
   if (!e) return;
+  /* knocked out (usHit): it stands, smoking */
+  if (e.dead) return usSmoke(e, dt);
   const S = REC.S,
     w = e.tow;
   e.t += dt;

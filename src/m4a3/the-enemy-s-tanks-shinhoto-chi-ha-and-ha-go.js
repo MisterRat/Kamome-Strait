@@ -79,12 +79,19 @@ function etkClear() {
   ETK.L.length = 0;
 }
 function etkStep(dt) {
+  const US = usTargets();
   for (const e of ETK.L) {
-    if (e.t.dead || TDMG.out) continue;
+    if (e.t.dead || !US.length) continue;
     e.sup = Math.max(0, e.sup - dt);
-    const p = e.g.position,
-      d = Math.hypot(pos.x - p.x, pos.z - p.z),
-      brg = Math.atan2(-(pos.x - p.x), -(pos.z - p.z));
+    /* the nearest of ours: her, one of the platoon, the M32 (usTargets) */
+    const p = e.g.position;
+    let u = US[0],
+      d = 1e9;
+    for (const c of US) {
+      const k = Math.hypot(c.p.x - p.x, c.p.z - p.z);
+      if (k < d) (d = k), (u = c);
+    }
+    const brg = Math.atan2(-(u.p.x - p.x), -(u.p.z - p.z));
     /* moving: toward her until it is near enough, then halt */
     if (!e.dug && d > e.S.stand) {
       const dy = wrapA(brg - e.yaw);
@@ -98,7 +105,7 @@ function etkStep(dt) {
     }
     const mz = p.clone().setY(p.y + (e.dug ? e.S.h - 0.2 : e.S.h - 0.25)),
       eye = { p: mz };
-    if (d > e.S.open || e.sup > 0 || !eatSees(eye)) {
+    if (d > e.S.open || e.sup > 0 || !eatSees(eye, u.p)) {
       e.tt = Math.max(0, e.tt - dt * 0.5);
       continue;
     }
@@ -106,7 +113,8 @@ function etkStep(dt) {
     e.g.rotation.y = brg + Math.PI / 2 /* the turret and the hull together (a simplification) */;
     if ((e.tt += dt) < (e.n ? e.S.rld : e.S.lay)) continue;
     e.tt = 0;
-    eatShoot(mz.clone().add(new THREE.Vector3(-Math.sin(brg), 0, -Math.cos(brg)).multiplyScalar(2.4)), d, Math.max(ETK.S.errMin, ETK.S.err0 * Math.pow(ETK.S.errK, e.n)), e.S.kind, e.S.mv);
+    if (e.u !== u.name) (e.u = u.name), (e.n = 0) /* a new target: its first round wide again */;
+    eatShoot(mz.clone().add(new THREE.Vector3(-Math.sin(brg), 0, -Math.cos(brg)).multiplyScalar(2.4)), d, Math.max(ETK.S.errMin, ETK.S.err0 * Math.pow(ETK.S.errK, e.n)), e.S.kind, e.S.mv, u);
     e.n++;
   }
 }

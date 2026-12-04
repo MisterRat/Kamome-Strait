@@ -192,7 +192,7 @@ TSPEC.m8 = {
   },
   goals: (M) => [['The stalled tank held', !M.blown], ['The M32 hooked up', !!REC.e && ['tow', 'done'].includes(REC.e.st)], ['Towed 60 m clear', !!REC.e && REC.e.towed > 60 && !M.blown]],
   win: (G) => G[2][1],
-  fail: (M) => M.blown,
+  fail: (M) => M.blown || !!(REC.e && REC.e.dead) /* or the M32 knocked out */,
 };
 TSPEC.m9 = {
   title: 'Mission 9: Hill 56',

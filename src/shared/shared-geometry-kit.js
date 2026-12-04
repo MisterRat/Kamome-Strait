@@ -255,7 +255,7 @@ const GX = (() => {
      'sea', 'air'; MODELS tags its vehicles itself, MODELS_WX); the Acc bakes each corner's place in the model's own frame and the kind
      into the geometry ('wxa'), and its material's shader (the patch below) paints, from that place, so it is the same on every copy, in every simulator and on the blueprints:
        every kind   a slow mottle in the paint (faded and patched), fine vertical streaks (rain and oil running down);
-       ground       the dust and dried mud of the island's roads thick on the running gear and the lower hull, fading by 1.4 m, in
+       ground       the dust and dried mud of the island's roads thick on the running gear and the lower hull, fading by 1.8 m, in
                     patches; pale dust patches higher up;
        sea          rust bleeding down in streaks, grime along the waterline (y = 0), the mottle at a ship's scale;
        air          the mottle and streaks only, lighter.
@@ -287,19 +287,19 @@ if (vWx.w > 10.5) {
   vec3 wn = normalize(cross(dFdx(p), dFdy(p)));
   float wv = 1.0 - abs(wn.y);
   if (vWx.w < 11.5) {
-    c *= 0.88 + 0.22 * (wxN(p * 0.9) * 0.6 + wxN(p * 3.1) * 0.4);
-    c *= 1.0 - 0.1 * wv * smoothstep(0.55, 0.85, wxN(vec3(p.x * 7.0, p.y * 0.35, p.z * 7.0)));
-    float d = smoothstep(1.4, 0.15, p.y) * (0.45 + 0.55 * wxN(p * 1.7));
-    c = mix(c, vec3(0.5, 0.43, 0.31), 0.55 * d);
-    c = mix(c, vec3(0.58, 0.52, 0.4), (0.1 + 0.2 * (1.0 - wv)) * smoothstep(0.62, 0.9, wxN(p * 0.45 + 7.0)));
+    c *= 0.8 + 0.34 * (wxN(p * 0.9) * 0.6 + wxN(p * 3.1) * 0.4);
+    c *= 1.0 - 0.2 * wv * smoothstep(0.55, 0.85, wxN(vec3(p.x * 7.0, p.y * 0.35, p.z * 7.0)));
+    float d = smoothstep(1.8, 0.15, p.y) * (0.45 + 0.55 * wxN(p * 1.7));
+    c = mix(c, vec3(0.5, 0.43, 0.31), 0.75 * d);
+    c = mix(c, vec3(0.58, 0.52, 0.4), (0.15 + 0.3 * (1.0 - wv)) * smoothstep(0.62, 0.9, wxN(p * 0.45 + 7.0)));
   } else if (vWx.w < 12.5) {
     vec3 q = p * 0.25;
-    c *= 0.9 + 0.2 * (wxN(q * 0.9) * 0.6 + wxN(q * 3.1) * 0.4);
-    c = mix(c, vec3(0.42, 0.24, 0.12), 0.35 * wv * smoothstep(0.6, 0.85, wxN(vec3(p.x * 1.6, p.y * 0.12, p.z * 1.6))));
-    c = mix(c, vec3(0.2, 0.19, 0.15), 0.35 * smoothstep(2.0, 0.0, abs(p.y)) * (0.5 + 0.5 * wxN(p * 0.7)));
+    c *= 0.84 + 0.3 * (wxN(q * 0.9) * 0.6 + wxN(q * 3.1) * 0.4);
+    c = mix(c, vec3(0.42, 0.24, 0.12), 0.5 * wv * smoothstep(0.6, 0.85, wxN(vec3(p.x * 1.6, p.y * 0.12, p.z * 1.6))));
+    c = mix(c, vec3(0.2, 0.19, 0.15), 0.5 * smoothstep(2.0, 0.0, abs(p.y)) * (0.5 + 0.5 * wxN(p * 0.7)));
   } else {
-    c *= 0.92 + 0.14 * (wxN(p * 0.9) * 0.6 + wxN(p * 3.1) * 0.4);
-    c *= 1.0 - 0.06 * wv * smoothstep(0.55, 0.85, wxN(vec3(p.x * 7.0, p.y * 0.35, p.z * 7.0)));
+    c *= 0.88 + 0.22 * (wxN(p * 0.9) * 0.6 + wxN(p * 3.1) * 0.4);
+    c *= 1.0 - 0.1 * wv * smoothstep(0.55, 0.85, wxN(vec3(p.x * 7.0, p.y * 0.35, p.z * 7.0)));
   }
   diffuseColor.rgb = c;
 }

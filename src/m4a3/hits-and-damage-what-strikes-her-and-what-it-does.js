@@ -100,12 +100,14 @@ function tdReset() {
   TDMG.log.length = 0;
 }
 /* the face struck: the point in her own frame (nose +x, up +y, right +z), and the way the round came */
-function tdFace(p, dir) {
+function tdLocal(p, dir) {
   const qi = q.clone().invert(),
-    mi = TANK.MQ.clone().invert(),
-    L = p.clone().sub(pos).applyQuaternion(qi).applyQuaternion(mi),
-    d = dir.clone().applyQuaternion(qi).applyQuaternion(mi).normalize(),
-    tur = L.y > 1.9;
+    mi = TANK.MQ.clone().invert();
+  return [p.clone().sub(pos).applyQuaternion(qi).applyQuaternion(mi), dir.clone().applyQuaternion(qi).applyQuaternion(mi).normalize()];
+}
+/* the face struck, from the point L and the way d in a tank's own frame */
+function tdFaceL(L, d) {
+  const tur = L.y > 1.9;
   if (d.y < -0.6) return 'top';
   const fx = -d.x,
     fz = Math.abs(d.z);
@@ -113,16 +115,16 @@ function tdFace(p, dir) {
   if (-fx > fz) return tur ? 'turretSide' : 'rear';
   return tur ? 'turretSide' : 'side';
 }
+function tdFace(p, dir) {
+  const [L, d] = tdLocal(p, dir);
+  return tdFaceL(L, d);
+}
 /* the chance a round of penetration pen (mm) gets through where it strikes: the plate there (TDMG.ARM), its thickness along the
-   round's path, the glance past 70 deg, the round's scatter */
-function tdPen(p, dir, pen) {
-  const qi = q.clone().invert(),
-    mi = TANK.MQ.clone().invert(),
-    L = p.clone().sub(pos).applyQuaternion(qi).applyQuaternion(mi),
-    d = dir.clone().applyQuaternion(qi).applyQuaternion(mi).normalize(),
-    A = TDMG.ARM,
+   round's path, the glance past 70 deg, the round's scatter. L, d in the tank's own frame (tdPenL: any M4A3 hull, hers or another's) */
+function tdPenL(L, d, pen) {
+  const A = TDMG.ARM,
     tur = L.y > 1.9,
-    face = tdFace(p, dir);
+    face = tdFaceL(L, d);
   let pl, n;
   if (face === 'top') (pl = A.top), (n = A.top.n);
   else if (tur) {
@@ -139,6 +141,50 @@ function tdPen(p, dir, pen) {
   const te = pl.t / c,
     z = (pen - te) / (pen * TDMG.PEN_SD);
   return 1 / (1 + Math.exp(-1.7 * z)) /* the normal curve's cumulative, near enough */;
+}
+function tdPen(p, dir, pen) {
+  const [L, d] = tdLocal(p, dir);
+  return tdPenL(L, d, pen);
+}
+/* WHAT THE ENEMY LAYS ON (the user's, 2026-12-03: not her alone): her and the other American vehicles with her, the platoon's four
+   (PLT) and the M32 (REC), each with its place, heading and speed; the enemy's guns and tanks take the nearest they can see. A round
+   that strikes one of the others is judged in its own (level) frame on the same armour (the M32B3 is an M4A3 hull, tdPenL), the game
+   halving the chance as for her; one that gets through knocks it out: its crew bail out, and it burns (TDMG.F.fire) or smokes */
+const US_Y = new THREE.Vector3(0, 1, 0);
+function usTargets() {
+  const L = [];
+  if (!TDMG.out && !crashed) L.push({ me: true, p: pos, h: TANK.hdg, v: DRV.v, name: 'SIX-FOUR' });
+  if (typeof PLT !== 'undefined' && PLT) for (const e of PLT.L) if (!e.dead) L.push({ e, p: e.g.position, h: e.h, v: e.v, name: e.name });
+  if (typeof REC !== 'undefined' && REC && REC.e && !REC.e.dead) L.push({ e: REC.e, p: REC.e.g.position, h: REC.e.h, v: REC.e.v, name: 'M32' });
+  return L;
+}
+function usLocal(u, P, dir) {
+  const a = -(u.h + Math.PI / 2);
+  return [P.clone().sub(u.p).applyAxisAngle(US_Y, a), dir.clone().applyAxisAngle(US_Y, a).normalize()];
+}
+/* is P inside one of them (its hull's box) */
+function usOn(u, P) {
+  const L = u.me ? tdLocal(P, US_Y)[0] : usLocal(u, P, US_Y)[0];
+  return Math.abs(L.x) < 2.95 && Math.abs(L.z) < 1.32 && L.y > 0.2 && L.y < 2.75;
+}
+/* a round strikes one of them */
+function usHit(u, P, dir, kind, range) {
+  if (u.me) return tdHit(P, dir, kind, range);
+  const R = TDMG.R[kind] || TDMG.R.bullet,
+    [L, d] = usLocal(u, P, dir),
+    ch = (R.pen ? tdPenL(L, d, R.pen * Math.exp(-(range || 0) / R.fall)) : R[tdFaceL(L, d)] || 0) * (FM.on ? 1 : FIG.GAME);
+  if (kind !== 'bullet') SND.boom(P, 0.9);
+  if (Math.random() >= ch || u.e.dead) return;
+  u.e.dead = true;
+  u.e.v = 0;
+  u.e.burn = Math.random() < TDMG.F.fire ? 90 : 10 /* s of smoke: on fire, or only the smoke of the hit */;
+  if (typeof iphSay === 'function') iphSay(u.name, u.name === 'M32' ? 'SIX-FOUR, RECOVERY IS HIT - WE ARE OUT. OUT' : 'SIX-FOUR, ' + u.name + ' IS HIT - WE ARE BAILING OUT. OUT', true);
+}
+/* a knocked-out one smokes (burns, if it caught fire) */
+function usSmoke(e, dt) {
+  if (!e.dead || !(e.burn > 0)) return;
+  e.burn -= dt;
+  if (Math.random() < dt * (e.burn > 10 ? 4 : 1.5)) fxAdd(e.g.position.clone().setY(e.g.position.y + 2.4), e.burn > 10 ? 0x2c2824 : 0x6a655c, 1.5, 8, 4, 0.7, false);
 }
 const tdSay = (t) => (typeof iphSay === 'function' ? iphSay('CREW', t) : note(t));
 /* a hit: does it get through, and what does it do */

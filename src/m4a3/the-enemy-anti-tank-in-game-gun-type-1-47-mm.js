@@ -79,10 +79,10 @@ function eatClear() {
   for (const s of EAT.sh) if (s.spr) scene.remove(s.spr);
   EAT.sh.length = 0;
 }
-/* can it see her: the ground along the line between them */
-function eatSees(e) {
+/* can it see her (or tp, another of ours: usTargets): the ground along the line between them */
+function eatSees(e, tp) {
   const a = e.p,
-    b = pos.clone().setY(pos.y + 1.6),
+    b = (tp || pos).clone().setY((tp || pos).y + 1.6),
     n = Math.ceil(a.distanceTo(b) / 8);
   for (let i = 1; i < n; i++) {
     const f = i / n,
@@ -95,27 +95,32 @@ function eatSees(e) {
 const wrapA = (a) => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 /* each frame: each gun waits, lays, fires; the rounds fly */
 function eatStep(dt) {
-  const S = EAT.S;
+  const S = EAT.S,
+    US = usTargets();
   for (const e of EAT.L) {
     if (e.t.dead) {
       e.st = 'dead';
       continue;
     }
     e.sup = Math.max(0, e.sup - dt);
-    const d = pos.distanceTo(e.p),
-      brg = Math.atan2(-(pos.x - e.p.x), -(pos.z - e.p.z)),
-      off = wrapA(brg - e.yaw);
-    const can = !TDMG.out && d < S.open && Math.abs(off) < S.arc && eatSees(e);
-    if (!can || e.sup > 0) {
+    /* the nearest of ours it can see in its arc and inside its opening range: her, one of the platoon, the M32 */
+    let best = null;
+    for (const u of US) {
+      const d = u.p.distanceTo(e.p),
+        brg = Math.atan2(-(u.p.x - e.p.x), -(u.p.z - e.p.z));
+      if (d < S.open && Math.abs(wrapA(brg - e.yaw)) < S.arc && (!best || d < best.d) && eatSees(e, u.p)) best = { u, d, brg };
+    }
+    if (!best || e.sup > 0) {
       e.tt = Math.max(0, e.tt - dt * 0.5);
       continue;
     }
-    e.aim = brg;
+    if (e.u !== best.u.name) (e.u = best.u.name), (e.n = 0), (e.tt = 0) /* a new target: laid afresh */;
+    e.aim = best.brg;
     e.g.rotation.y = e.aim + Math.PI / 2;
     e.tt += dt;
     if (e.tt < (e.n ? S.rld : S.lay)) continue;
     e.tt = 0;
-    eatFire(e, d);
+    eatFire(e, best.d, best.u);
   }
   /* the rounds */
   for (const s of EAT.sh) {
@@ -124,44 +129,41 @@ function eatStep(dt) {
     s.p.addScaledVector(s.v, dt);
     s.t += dt;
     if (s.spr) s.spr.position.copy(s.p);
-    /* her box, in her own frame */
-    const qi = q.clone().invert(),
-      mi = TANK.MQ.clone().invert(),
-      hitOn = (P) => {
-        const L = P.clone().sub(pos).applyQuaternion(qi).applyQuaternion(mi);
-        return Math.abs(L.x) < 2.95 && Math.abs(L.z) < 1.32 && L.y > 0.2 && L.y < 2.75;
-      };
-    let hit = null;
+    /* her box, or one of the others' (usOn), each in its own frame */
+    let hit = null,
+      who = null;
     for (let k = 1; k <= 6 && !hit; k++) {
       const P = a.clone().lerp(s.p, k / 6);
-      if (hitOn(P)) hit = P;
+      for (const u of US) if (u.p.distanceTo(P) < 4 && usOn(u, P)) (hit = P), (who = u);
+      if (hit) break;
       else if (P.y < BA.GH(P.x, P.z)) (s.gone = true), fxAdd(P.clone(), 0x8a7a60, 1.2, 6, 1.5, 1.2, false);
       if (s.gone) break;
     }
     if (hit) {
       s.gone = true;
       spark(hit.clone());
-      tdHit(hit, s.v.clone(), s.kind || 'at', s.r);
+      usHit(who, hit, s.v.clone(), s.kind || 'at', s.r);
     }
     if (s.t > 6) s.gone = true;
     if (s.gone && s.spr) scene.remove(s.spr);
   }
   EAT.sh = EAT.sh.filter((s) => !s.gone);
 }
-function eatFire(e, d) {
+function eatFire(e, d, u) {
   const S = EAT.S,
     mz = e.p.clone().add(new THREE.Vector3(-Math.sin(e.aim), 0.05, -Math.cos(e.aim)).multiplyScalar(2.3));
-  eatShoot(mz, d, Math.max(S.errMin, S.err0 * Math.pow(S.errK, e.n)), 'at', S.mv);
+  eatShoot(mz, d, Math.max(S.errMin, S.err0 * Math.pow(S.errK, e.n)), 'at', S.mv, u);
   e.n++;
 }
 /* a round from mz at her (d away), with its error (rad), its kind (for tdHit) and muzzle speed: the anti-tank in-game guns' and the
    enemy tanks' (ETK) */
-function eatShoot(mz, d, err, kind, mv) {
-  const tgt = pos.clone().setY(pos.y + 1.4),
+function eatShoot(mz, d, err, kind, mv, u) {
+  u = u || { p: pos, h: TANK.hdg, v: DRV.v };
+  const tgt = u.p.clone().setY(u.p.y + 1.4),
     tf = d / mv;
-  /* lead her by her speed over the flight */
-  tgt.x += -Math.sin(TANK.hdg) * DRV.v * tf;
-  tgt.z += -Math.cos(TANK.hdg) * DRV.v * tf;
+  /* lead the target by its speed over the flight */
+  tgt.x += -Math.sin(u.h) * u.v * tf;
+  tgt.z += -Math.cos(u.h) * u.v * tf;
   const dir = tgt.clone().sub(mz).normalize();
   dir.y += (9.81 * tf) / 2 / mv /* the drop over the flight */;
   dir.x += (Math.random() - 0.5) * 2 * err;
