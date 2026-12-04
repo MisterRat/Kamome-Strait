@@ -104,7 +104,7 @@ DRILLS.push(
       Object.assign(D, { i: -1, down: 0, n: 0, wait: 1.5, fired: null });
       D.next = () => {
         if (D.B) (RNG.drop(D.B), (D.B = null), (G75.boards = []));
-        if (D.i === 4) {
+        if (++D.i === 4) {
           /* the air pass: the sleeve as a board that moves (its silhouette, side on to the tank), the tow plane 450 m ahead of it */
           const A = F50_AIR,
             gm = FM.on ? 1 : 1.41;

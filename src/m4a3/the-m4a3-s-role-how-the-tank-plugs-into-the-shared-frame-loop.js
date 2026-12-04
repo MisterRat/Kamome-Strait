@@ -129,7 +129,7 @@ SIMS.add({
     if (started && !paused) infStep(dt || 0) /* the infantry, both sides */;
     if (started && LAND && !LAND.built) islBuild() /* the island's villages, tombs, ditch and bridge, once */;
     if (started && !paused) tmisStep(dt || 0) /* the mission's goals */;
-    if (started && !paused) ngfStep(dt || 0) /* naval gunfire */;
+    if (started && !paused) ngfStep(dt || 0) /* naval gunfire */, fspStep(dt || 0) /* the artillery and the mortars */;
     if (!paused) iphStep(dt || 0);
   },
   /* at the gunner's sights the mouse lays the in-game gun (the sights piece): a click captures the pointer, then the left button fires the 75
@@ -224,6 +224,7 @@ SIMS.add({
     tmisClear();
     infClear();
     ngfReset();
+    fspReset();
     tankSettle();
     BA.update(pos, true) /* the ground round her, all at once */;
     TANK.trav = 0;
