@@ -3976,7 +3976,7 @@ const CORAL = (() => {
   }
   const mat = new THREE.MeshLambertMaterial({ map: lt, color: 0xffffff });
   const mesh = (items, H, sphere) => {
-    const hm = new THREE.InstancedMesh(geo, mat, Math.max(1, items.length)),
+    const hm = new THREE.InstancedMesh(geo, mat, Math.max(1, items.length) + SPARE) /* room for the pieces of breached walls */,
       M = new THREE.Matrix4(),
       Q = new THREE.Quaternion(),
       cc = new THREE.Color(),
@@ -3988,7 +3988,7 @@ const CORAL = (() => {
         sz = Math.cos(a[2]) * a[3] * 0.48,
         gy = Math.min(H(a[0], a[1]), H(a[0] + sx, a[1] + sz), H(a[0] - sx, a[1] - sz));
       M.compose(new THREE.Vector3(a[0], gy - 0.1, a[1]), Q, new THREE.Vector3(a[5], a[4], a[3]));
-      boxes.push({ x: a[0], y: gy - 0.1 + a[4] / 2, z: a[1], yaw: a[2], hx: a[5] / 2, hy: a[4] / 2, hz: a[3] / 2 });
+      boxes.push({ x: a[0], y: gy - 0.1 + a[4] / 2, z: a[1], yaw: a[2], hx: a[5] / 2, hy: a[4] / 2, hz: a[3] / 2, i, gy, sh: a[6] });
       hm.setMatrixAt(i, M);
       cc.setRGB(a[6], a[6] * 0.98, a[6] * 0.92);
       hm.setColorAt(i, cc);
@@ -4002,9 +4002,76 @@ const CORAL = (() => {
     hm.frustumCulled = true;
     hm.userData.boxes = boxes; /* each block solid (PHYS) while the mesh is in the scene: a tank stops at it, an aircraft flown into it crashes */
     hm.userData.boxName = 'WALL';
+    L.push(hm);
     return hm;
   };
-  return { mesh, LEN: 15.6 };
+  /* BREACH (the user's, 2026-12-03: a tank pushes a wall down): the block struck at p is broken open over w metres where it was
+     struck: the two ends stand (the one piece in its own slot, the other in a spare one), the gap a low spill of rubble (not solid),
+     and the colliders follow (PHYS.rebox). A block shorter than the gap goes altogether. True if a block was found */
+  const SPARE = 48,
+    L = [],
+    _M = new THREE.Matrix4(),
+    _Q = new THREE.Quaternion(),
+    _UP = new THREE.Vector3(0, 1, 0);
+  const put = (hm, k, x, z, gy, yaw, len, h, th, shade) => {
+    _Q.setFromAxisAngle(_UP, yaw);
+    _M.compose(new THREE.Vector3(x, gy - 0.1, z), _Q, new THREE.Vector3(th, h, Math.max(0.01, len)));
+    hm.setMatrixAt(k, _M);
+    hm.setColorAt(k, new THREE.Color().setRGB(shade, shade * 0.98, shade * 0.92));
+  };
+  const breach = (p, w) => {
+    let best = null;
+    for (const hm of L) {
+      if (!hm.parent) continue;
+      for (const b of hm.userData.boxes) {
+        const ax = Math.sin(b.yaw),
+          az = Math.cos(b.yaw),
+          dx = p.x - b.x,
+          dz = p.z - b.z,
+          u = dx * ax + dz * az /* along the wall */,
+          v = Math.abs(dx * az - dz * ax) /* across it */;
+        if (Math.abs(u) > b.hz + 0.5 || v > b.hx + 2) continue;
+        if (!best || v < best.v) best = { hm, b, u, v, ax, az };
+      }
+    }
+    if (!best) return false;
+    const { hm, b, u, ax, az } = best,
+      a0 = -b.hz,
+      a1 = b.hz,
+      g0 = Math.max(a0, u - w / 2),
+      g1 = Math.min(a1, u + w / 2),
+      pieces = [
+        [a0, g0],
+        [g1, a1],
+      ].filter(([s, e]) => e - s > 1.2),
+      nb = [];
+    const free = () => (hm.count < hm.instanceMatrix.count ? hm.count++ : -1);
+    let slot = b.i;
+    for (const [s, e] of pieces) {
+      const k = slot >= 0 ? slot : free();
+      slot = -1;
+      if (k < 0) break;
+      const m = (s + e) / 2,
+        x = b.x + ax * m,
+        z = b.z + az * m;
+      put(hm, k, x, z, b.gy, b.yaw, e - s, b.hy * 2, b.hx * 2, b.sh);
+      nb.push({ x, y: b.y, z, yaw: b.yaw, hx: b.hx, hy: b.hy, hz: (e - s) / 2, i: k, gy: b.gy, sh: b.sh });
+    }
+    if (slot >= 0) put(hm, slot, b.x, b.z, b.gy, b.yaw, 0, 0.01, 0.01, b.sh) /* nothing of it stands */;
+    /* the rubble in the gap: low, wide, not solid */
+    const r = free();
+    if (r >= 0) {
+      const m = (g0 + g1) / 2;
+      put(hm, r, b.x + ax * m, b.z + az * m, b.gy + 0.05, b.yaw + 0.15, g1 - g0, 0.35, b.hx * 2 * 3.2, b.sh * 0.92);
+    }
+    hm.instanceMatrix.needsUpdate = true;
+    if (hm.instanceColor) hm.instanceColor.needsUpdate = true;
+    const B = hm.userData.boxes;
+    B.splice(B.indexOf(b), 1, ...nb);
+    if (typeof PHYS !== 'undefined' && PHYS.rebox) PHYS.rebox(hm, b, nb);
+    return true;
+  };
+  return { mesh, LEN: 15.6, breach, L };
 })();
 /* the home map's walls: round the dry fields that lie near the road */
 {
@@ -5376,6 +5443,33 @@ const PHYS = (() => {
       const out = new Set();
       W.collidersWithAabbIntersectingAabb({ x, y, z }, { x: hx, y: hy, z: hz }, (k) => (byH.has(k.handle) && out.add(byH.get(k.handle)), true));
       return [...out].map((s) => ({ name: s.name, kind: s.kind, x: Math.round(s.p0.x), y: Math.round(s.p0.y), z: Math.round(s.p0.z) }));
+    },
+    /* a box of a set of boxes (the coral walls) replaced by others (nb, maybe none): its collider taken out, theirs made (a wall
+       breached: CORAL.breach) */
+    rebox(o, b, nb) {
+      if (!ready) return;
+      for (const s of SOL) {
+        if (s.o !== o || !s.boxes) continue;
+        const i = s.boxes.indexOf(b);
+        if (i < 0) continue;
+        const c = s.cols[i],
+          cs = nb.map((n) => {
+            _q.setFromAxisAngle(_up, n.yaw || 0);
+            const k = W.createCollider(R.ColliderDesc.cuboid(n.hx, n.hy, n.hz).setTranslation(n.x, n.y, n.z).setRotation({ x: _q.x, y: _q.y, z: _q.z, w: _q.w }));
+            byH.set(k.handle, s);
+            return k;
+          });
+        if (c) {
+          byH.delete(c.handle);
+          try {
+            W.removeCollider(c, false);
+          } catch (e) {}
+        }
+        s.boxes.splice(i, 1, ...nb);
+        s.cols.splice(i, 1, ...cs);
+        dirty = true;
+        return;
+      }
     },
     /* is a box (centre x, y, z; turned yaw about the vertical; half sizes hx, hy, hz) inside something solid that stays where it is
        (a wall, a building, a pier, scenery)? The first such solid's { name, kind }, else null. For AI vehicles that are not solids

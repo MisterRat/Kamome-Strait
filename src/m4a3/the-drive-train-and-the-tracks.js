@@ -29,6 +29,11 @@ const DT = {
   /* the ground's grip (traction coefficient) and rolling resistance, by BA.K */
   MU: { 0: 0.75, 1: 0.65, 2: 0.7, 3: 0.7, 4: 0.35, 5: 0.8, 6: 0.5, 8: 0.75, 9: 0.75 } /* dry ground about 0.75: the sheet's 60% grade */,
   CRR: { 0: 0.05, 1: 0.1, 2: 0.07, 3: 0.07, 4: 0.18, 5: 0.025, 6: 0.12, 8: 0.035, 9: 0.05 },
+  /* soaked by rain (the shared weather's WX.wet, 0-1: it wets in about 20 s of rain and dries over minutes): Okinawa's clay soils
+     turned to mud in the May rains: grip down to about 0.45-0.5 on the fields, rolling resistance near doubled; the coral roads and
+     the sand change least (wet sand is firmer). Hardcore the real wetness, the game half of it (the user's rule) */
+  MU_WET: { 0: 0.5, 1: 0.45, 2: 0.48, 3: 0.45, 4: 0.3, 5: 0.7, 6: 0.55, 8: 0.65, 9: 0.6 },
+  CRR_WET: { 0: 0.09, 1: 0.14, 2: 0.11, 3: 0.12, 4: 0.22, 5: 0.03, 6: 0.1, 8: 0.045, 9: 0.07 },
   /* the points along each track, its own frame (lz forward is -): the run on the ground from the rear bogie to the front one, then the
      front run climbing to the sprocket and the rear run to the idler: [lz, how high the track is there above the run's line] */
   TP: [
@@ -240,8 +245,11 @@ function tankDrive(h) {
     m = DT.M,
     hd = TANK.hdg;
   DRV.kind = BA.kind(pos.x, pos.z);
-  const mu = DT.MU[DRV.kind] ?? 0.6,
-    crr = (DT.CRR[DRV.kind] ?? 0.05) + (TDMG && TDMG.track ? 3 : 0) /* a thrown track: she cannot move */;
+  const wet = typeof WX !== 'undefined' ? (WX.wet || 0) * (FM.on ? 1 : 0.5) : 0 /* rain: the ground soaked (DT.MU_WET) */,
+    k = DRV.kind,
+    mu = (DT.MU[k] ?? 0.6) + ((DT.MU_WET[k] ?? 0.5) - (DT.MU[k] ?? 0.6)) * wet,
+    crr = (DT.CRR[k] ?? 0.05) + ((DT.CRR_WET[k] ?? 0.08) - (DT.CRR[k] ?? 0.05)) * wet + (TDMG && TDMG.track ? 3 : 0) /* a thrown track: she cannot move */;
+  DRV.wet = wet;
   /* the engine: on the clutch with the tracks turning it, else slipping the clutch to pull away */
   const ratio = DT.G[DRV.gear] * DT.FD,
     wrpm = ratio ? (Math.abs(DRV.v) / DT.R) * Math.abs(ratio) * (60 / (2 * Math.PI)) : 0,

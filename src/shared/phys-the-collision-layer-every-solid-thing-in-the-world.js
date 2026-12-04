@@ -895,6 +895,33 @@ const PHYS = (() => {
       W.collidersWithAabbIntersectingAabb({ x, y, z }, { x: hx, y: hy, z: hz }, (k) => (byH.has(k.handle) && out.add(byH.get(k.handle)), true));
       return [...out].map((s) => ({ name: s.name, kind: s.kind, x: Math.round(s.p0.x), y: Math.round(s.p0.y), z: Math.round(s.p0.z) }));
     },
+    /* a box of a set of boxes (the coral walls) replaced by others (nb, maybe none): its collider taken out, theirs made (a wall
+       breached: CORAL.breach) */
+    rebox(o, b, nb) {
+      if (!ready) return;
+      for (const s of SOL) {
+        if (s.o !== o || !s.boxes) continue;
+        const i = s.boxes.indexOf(b);
+        if (i < 0) continue;
+        const c = s.cols[i],
+          cs = nb.map((n) => {
+            _q.setFromAxisAngle(_up, n.yaw || 0);
+            const k = W.createCollider(R.ColliderDesc.cuboid(n.hx, n.hy, n.hz).setTranslation(n.x, n.y, n.z).setRotation({ x: _q.x, y: _q.y, z: _q.z, w: _q.w }));
+            byH.set(k.handle, s);
+            return k;
+          });
+        if (c) {
+          byH.delete(c.handle);
+          try {
+            W.removeCollider(c, false);
+          } catch (e) {}
+        }
+        s.boxes.splice(i, 1, ...nb);
+        s.cols.splice(i, 1, ...cs);
+        dirty = true;
+        return;
+      }
+    },
     /* is a box (centre x, y, z; turned yaw about the vertical; half sizes hx, hy, hz) inside something solid that stays where it is
        (a wall, a building, a pier, scenery)? The first such solid's { name, kind }, else null. For AI vehicles that are not solids
        themselves (the tank's platoon, the M32): they look before they move. Trees (fields) are left out: a tank pushes them over */

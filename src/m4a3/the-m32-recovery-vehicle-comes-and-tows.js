@@ -34,7 +34,7 @@ function recSpawn(route, tow) {
 function recVmax(x, z) {
   const k = BA.inArea(x, z) ? BA.kind(x, z) : -1,
     S = REC.S;
-  return k === BA.K.paddy ? S.paddy : k === BA.K.road ? S.road : S.field;
+  return k === BA.K.paddy ? S.paddy : k === BA.K.road ? S.road : S.field * (1 - 0.35 * (DRV.wet || 0)) /* slower in the wet */;
 }
 /* steer toward (tx, tz) at up to v; true when within r */
 function recDrive(e, tx, tz, v, r, dt) {

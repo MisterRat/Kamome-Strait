@@ -86,7 +86,7 @@ function pltClear() {
 /* the ground's own speed for a tank there: a paddy holds her to a crawl (the drive train's 1st gear), a road lets her run */
 function pltVmax(x, z) {
   const k = BA.inArea(x, z) ? BA.kind(x, z) : -1;
-  return k === BA.K.paddy ? 1.2 : k === BA.K.road ? 11 : PLT.S.vmax;
+  return k === BA.K.paddy ? 1.2 : k === BA.K.road ? 11 : PLT.S.vmax * (1 - 0.35 * (DRV.wet || 0)) /* off the road, slower in the wet */;
 }
 /* can a gun at a (its muzzle) see b: the ground never above the line between them */
 function pltSees(a, b) {
