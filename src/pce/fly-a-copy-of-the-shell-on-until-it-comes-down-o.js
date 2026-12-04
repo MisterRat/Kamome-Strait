@@ -8,12 +8,7 @@ function scamPredict(b, out, air) {
   let r = b.r,
     best = null;
   for (let t = 0; t < 60; t += 0.05) {
-    const sp = v.length(),
-      k = s.k * Math.exp(-Math.max(0, p.y) / 9145) * sp;
-    v.multiplyScalar(1 - k * 0.05);
-    v.y -= 9.81 * 0.05;
-    p.addScaledVector(v, 0.05);
-    r += sp * 0.05;
+    r += BAL.step(p, v, s.k, 0.05) * 0.05 /* the one drag law (BAL) */;
     for (const a of air) {
       q.copy(a.p).addScaledVector(a.v, t);
       const d = q.distanceTo(p);

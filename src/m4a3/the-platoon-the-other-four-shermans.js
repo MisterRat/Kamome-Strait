@@ -103,22 +103,7 @@ function pltSees(a, b) {
 function pltElev(R, p, q) {
   const d = Math.hypot(q.x - p.x, q.z - p.z),
     dy = q.y - p.y;
-  const drop = (el) => {
-    let x = 0,
-      y = 0,
-      vx = R.mv * Math.cos(el),
-      vy = R.mv * Math.sin(el);
-    const h = 0.02;
-    for (let t = 0; t < 12 && x < d; t += h) {
-      const v = Math.hypot(vx, vy),
-        k = 1 - R.k * v * h;
-      vx *= k;
-      vy = vy * k - 9.81 * h;
-      x += vx * h;
-      y += vy * h;
-    }
-    return y - dy;
-  };
+  const drop = (el) => BAL.at(R.mv, R.k, el, d, 0.02) - dy /* the one drag law (BAL) */;
   let lo = -0.2,
     hi = 0.35;
   for (let i = 0; i < 24; i++) {

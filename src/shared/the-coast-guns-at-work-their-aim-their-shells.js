@@ -127,11 +127,7 @@ function coastUpdate(dt) {
   for (let i = COAST.S.length - 1; i >= 0; i--) {
     const s = COAST.S[i];
     a.copy(s.p);
-    const v = s.v.length(),
-      k = COAST.K * Math.exp(-Math.max(0, s.p.y) / 9145) * v;
-    s.v.multiplyScalar(1 - k * dt);
-    s.v.y -= 9.81 * dt;
-    s.p.addScaledVector(s.v, dt);
+    BAL.step(s.p, s.v, COAST.K, dt) /* the one drag law (BAL) */;
     s.t += dt;
     /* the whistle as it comes down near her */
     if (!s.wh && s.v.y < 0 && s.p.distanceTo(cam.position) < 900) {

@@ -38,11 +38,7 @@ function gunAim(G, tp, tv, out, at) {
          at about 10.2 km and called everything beyond it out of range) */
       h = t < 2 ? 0.01 : 0.02;
       sp0.copy(sp);
-      const v = sv.length(),
-        k = s.k * Math.exp(-Math.max(0, sp.y) / 9145) * v;
-      sv.multiplyScalar(1 - k * h);
-      sv.y -= 9.81 * h;
-      sp.addScaledVector(sv, h);
+      BAL.step(sp, sv, s.k, h) /* the one drag law (BAL) */;
       fut(t, tq);
       const f = sp.distanceTo(o) - tq.distanceTo(o);
       if (f >= 0) {

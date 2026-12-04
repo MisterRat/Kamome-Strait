@@ -57,23 +57,8 @@ function g75Muzzle(out) {
 /* the flight of a round at elevation el from level ground: [range, time] where it comes back down to its own height; the reticle's
    range lines and the drills' firing tables come from this */
 function gunFlight(R, el) {
-  let x = 0,
-    y = 0,
-    vx = R.mv * Math.cos(el),
-    vy = R.mv * Math.sin(el),
-    t = 0;
-  const h = 0.004;
-  while (t < 60) {
-    const v = Math.hypot(vx, vy),
-      kk = R.k * Math.exp(-Math.max(0, y) / 9145) * v;
-    vx -= kk * vx * h;
-    vy -= (kk * vy + 9.81) * h;
-    x += vx * h;
-    y += vy * h;
-    t += h;
-    if (y < 0 && vy < 0) break;
-  }
-  return [x, t];
+  const f = BAL.fly(R.mv, R.k, el, 0, 0, 0.004, 60) /* the one drag law (BAL) */;
+  return [f.x, f.t];
 }
 /* the elevation a round needs for a range on level ground (radians), from a table worked out once per round */
 function g75Range(id, range) {
@@ -216,11 +201,7 @@ function g75Shells(dt) {
       const st = Math.min(h, left);
       left -= st;
       A.copy(s.p);
-      const v = s.v.length(),
-        kk = s.R.k * Math.exp(-Math.max(0, s.p.y) / 9145) * v;
-      s.v.multiplyScalar(1 - kk * st);
-      s.v.y -= 9.81 * st;
-      s.p.addScaledVector(s.v, st);
+      BAL.step(s.p, s.v, s.R.k, st) /* the one drag law (BAL) */;
       s.t += st;
       for (const B of G75.boards) {
         const p = g75Board(B, A, s.p);

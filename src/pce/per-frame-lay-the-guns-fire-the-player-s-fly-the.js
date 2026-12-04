@@ -135,11 +135,7 @@ function gunUpdate(dt) {
     const b = B[i],
       s = b.s;
     b.a.copy(b.p);
-    const sp = b.v.length(),
-      r = s.k * Math.exp(-Math.max(0, b.p.y) / 9145) * sp;
-    b.v.multiplyScalar(1 - r * dt);
-    b.v.y -= 9.81 * dt;
-    b.p.addScaledVector(b.v, dt);
+    const sp = BAL.step(b.p, b.v, s.k, dt) /* the one drag law (BAL) */;
     b.t += dt;
     b.r += sp * dt;
     let dead = b.t > s.life;
