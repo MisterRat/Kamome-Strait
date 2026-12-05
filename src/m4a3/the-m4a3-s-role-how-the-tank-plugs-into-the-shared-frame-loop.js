@@ -397,7 +397,7 @@ function tankHudLate() {
   if (!bk) {
     bk = document.createElement('div');
     bk.id = 'tkBlk';
-    bk.style.cssText = 'position:fixed;left:0;top:38%;width:100vw;height:20vh;transform:translateY(-50%);box-shadow:0 0 0 200vmax #070707;pointer-events:none;z-index:5;display:none;background:repeating-linear-gradient(90deg,transparent 0 15.5vw,#070707 15.5vw 16.67vw)';
+    bk.style.cssText = 'position:fixed;left:0;top:50%;width:100vw;height:20vh;transform:translateY(-50%);box-shadow:0 0 0 200vmax #070707;pointer-events:none;z-index:5;display:none;background:repeating-linear-gradient(90deg,transparent 0 15.5vw,#070707 15.5vw 16.67vw)';
     document.body.appendChild(bk);
   }
   const sv = STATION.view();
