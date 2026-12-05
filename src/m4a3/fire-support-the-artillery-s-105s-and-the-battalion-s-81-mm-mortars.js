@@ -81,3 +81,6 @@ for (const k of ['art', 'mort'])
       CMD.last = 'RADIO - ' + FSP.S[k].what;
     },
   ]);
+/* the training drills on the Missions menu, after the missions (this is the last piece: every drill and mission is in by now); each starts
+   free play at Camp Buckner and puts her at the drill's station (the T key that opened a station's list is now the turret to the front) */
+for (const d of DRILLS) TMIS_LIST.push(['drill:' + d.id, 'Drill (' + ['', 'commander', 'gunner', 'loader', 'driver', 'bow gunner'][d.stn] + '): ' + d.title, d.what, d.stn]);

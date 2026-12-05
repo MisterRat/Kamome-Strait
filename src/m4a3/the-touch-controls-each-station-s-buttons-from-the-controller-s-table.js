@@ -20,7 +20,7 @@ const TTX_LABEL = {
   Digit2: 'SIGHT',
   Digit4: 'VIEW',
   Digit5: 'VIEW',
-  KeyT: 'DRILLS',
+  KeyT: 'TURRET FRONT',
   KeyQ: '&#9664;',
   KeyE: '&#9654;',
   Enter: 'ENGAGE',

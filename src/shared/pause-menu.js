@@ -67,6 +67,7 @@ function pmShow(v, tab) {
   if (v) {
     if (docsOpen) return;
     if (!pmOpen) {
+      if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock() /* the menu needs the pointer */;
       pmPrev = paused;
       paused = true;
       pmOpen = true;

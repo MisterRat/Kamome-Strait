@@ -77,6 +77,14 @@ function g75Range(id, range) {
     }
   return T[T.length - 1][1];
 }
+/* T (the controller's X), at every station and from the chase view: the turret to the front, the gun level (any fire mission ceased) */
+function g75Front() {
+  if (!started || paused) return;
+  if (FCMD.on) gunCease();
+  G75.trD = 0;
+  G75.elW = 0;
+  iphSay('COMMANDER', 'GUNNER, TRAVERSE FRONT');
+}
 /* lay the in-game gun toward its demand at the mount's rates; the stabilizer holds the elevation in the world */
 function g75Lay(dt) {
   const tr = (TDMG && TDMG.ring ? 2 : 24) * D2R_ /* a jammed turret ring: by hand (the damage piece) */,

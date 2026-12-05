@@ -17,6 +17,13 @@ function gsightEye(st, P) {
   TANK.mesh.updateMatrixWorld(true);
   return st.sight === 't3' ? TANK.gun.localToWorld(P.set(0.4, 0.14, 0.34)) : TANK.tur.localToWorld(P.set(0.62, 0.84, 0.42));
 }
+/* Esc at the sights: the browser takes it to free the captured pointer and never passes the key on, so the pointer's release opens the
+   pause menu; leaving the sights frees the pointer itself (TANK.unlock: not a menu) */
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement) return;
+  if (TANK.unlock) return void (TANK.unlock = false);
+  if (started && !paused && !pmOpen) pauseMenu(true);
+});
 const gsightOn = () => {
   const v = camMode == 1 && STATION.stn === 2 && STATION.view();
   return v && v.sight && !PHOTO.on && !ROAM.on ? v : null;
@@ -32,6 +39,7 @@ function gsightMouse(e) {
 }
 /* the reticle and the field's edge, drawn over the view each frame */
 function gsightHud() {
+  if (document.pointerLockElement === cv && !gsightOn()) (TANK.unlock = true), document.exitPointerLock();
   const v = gsightOn();
   if (!GSIGHT.cv) {
     const c = document.createElement('canvas');

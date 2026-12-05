@@ -620,7 +620,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '5.138';
+const VERSION = '5.139';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'p51', name: 'P-51', key: 'p51' };
@@ -33479,6 +33479,7 @@ function pmShow(v, tab) {
   if (v) {
     if (docsOpen) return;
     if (!pmOpen) {
+      if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock() /* the menu needs the pointer */;
       pmPrev = paused;
       paused = true;
       pmOpen = true;

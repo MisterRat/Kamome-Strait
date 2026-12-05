@@ -146,8 +146,8 @@ SIMS.add({
   mouseUp: () => (G75.rmb = false),
   mouseMove: (e) => gsightMouse(e),
   drillKeyLast: (code) => (ldrHere() && code === 'Space' ? (ldrSpace(), true) : false),
-  /* the driver's training drills (the shared framework): T at station 4 opens the list; their keys before the bindings */
-  keyStation: (e) => cmdMapKey(e) || (started && !paused && camMode == 1 && drillStns().includes(STATION.stn) && drillKey(e.code, e.repeat) ? (e.preventDefault(), true) : false),
+  /* the training drills (the shared framework): picked from the Missions menu; their keys before the bindings (not T: the turret) */
+  keyStation: (e) => cmdMapKey(e) || (e.code !== 'KeyT' /* T is the turret to the front: the drills are picked from the Missions menu */ && started && !paused && camMode == 1 && drillStns().includes(STATION.stn) && drillKey(e.code, e.repeat) ? (e.preventDefault(), true) : false),
   drillKeyFirst: (code, rep) => cmdKey(code, rep),
   drillSplit: (stn) => stn === 1 /* the commander: his orders on the left, a drill on the right */,
   drillSay: (who, txt) => iphSay(who, txt) /* the instructor on the interphone strip */,
@@ -283,7 +283,7 @@ SIMS.add({
     ['trimAR', '', [], null],
     ['trimC', '', [], null],
     ['photo', 'photo mode', ['F9'], null],
-    ['targets', 'training drills', ['KeyT'], null],
+    ['targets', 'the turret to the front', ['KeyT'], null],
     ['st1', 'commander', ['Digit1', 'Numpad1'], null],
     ['st2', 'gunner', ['Digit2', 'Numpad2'], null],
     ['st3', 'loader', ['Digit3', 'Numpad3'], null],
@@ -316,7 +316,7 @@ SIMS.add({
     stab: () => ((G75.stab = !G75.stab), (G75.elW = G75.stab ? TANK.elev + DRV.pitch : TANK.elev), note(G75.stab ? 'STABILIZER ON' : 'STABILIZER OFF')),
     parkBrake: () => ((DRV.park = !DRV.park), note(DRV.park ? 'PARKING BRAKE SET' : 'PARKING BRAKE OFF')),
     battery: () => ((DRV.battery = !DRV.battery), note(DRV.battery ? 'BATTERY ON' : 'BATTERY OFF')),
-    targets: () => note('TRAINING DRILLS: AT THE DRIVER (4), THEN T'),
+    targets: () => g75Front(),
     st1: () => STATION.take(1),
     st2: () => STATION.take(2),
     st3: () => STATION.take(3),

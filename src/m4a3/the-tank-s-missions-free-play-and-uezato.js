@@ -1,5 +1,5 @@
 /* THE TANK'S MISSIONS (PLAN_M4A3_Sherman_Tank 12; the shared mission menu, M): [id, title, what it is, station, the drill (optional)].
-     free   Free play at Camp Buckner: the park, the range and the course, no enemy (the training drills at each station, T).
+     free   Free play at Camp Buckner: the park, the range and the course, no enemy (the training drills: the Missions menu).
      m2     Uezato, the outpost line (mission 2): with two squads of the infantry company, from the start line west across
             the fields into Uezato: an MG nest behind each flank, a 47 mm on the road gap, a Ha-Go dug in as a pillbox, tank-hunters in
             the cane, mines on the road, the mortars registered on the gap. The squads lead; pinned, they phone her. Done when the 47 mm,
@@ -23,7 +23,7 @@ function tmisHour(h) {
   WX.apply();
 }
 const TMIS_LIST = [
-  ['free', 'Free Play: Camp Buckner', 'The park, Buckner Range and Buckner Course; no enemy. The training drills at every station (T).', 4],
+  ['free', 'Free Play: Camp Buckner', 'The park, Buckner Range and Buckner Course; no enemy. The training drills are at the foot of this list.', 4],
   ['m2', 'Mission 2: Uezato', 'With two infantry squads from Phase line Able across the walled fields into Uezato: MG nests, a 47 mm on the road gap, a dug-in Ha-Go, tank-hunters in the cane, mines on the road. The squads lead and phone you their targets.', 1],
   ['m3', 'Mission 3: Tabaru and the cane', 'From Uezato down the lane into Tabaru with the squads: MG nests either side, a 47 mm in the lane, tank-hunters in the cane; then hold Tabaru against a counterattack from the west.', 1],
 ];
@@ -188,6 +188,16 @@ SIMS.add({
   id: 'm4a3',
   missions: TMIS_LIST,
   missionPick: (it, first) => {
+    if (it[0].startsWith('drill:')) {
+      /* a training drill (listed after the missions): free play at Camp Buckner, then the drill at its station */
+      reset();
+      paused = false;
+      camMode = 1;
+      tmisSetup('free');
+      pltWith('free');
+      cp.copy(TANK.toW(new THREE.Vector3(-15, 7, 0)).add(pos));
+      return drillStart(it[0].slice(6));
+    }
     if (it[0] === 'camp') {
       /* the campaign: its next mission (the campaign piece) */
       const id = CAMP_ORDER[Math.min(CAMP.i, CAMP_ORDER.length - 1)];

@@ -1,5 +1,5 @@
 /* TRAINING DRILLS: THE COMMANDER AND THE BOW GUNNER (PLAN_M4A3_Sherman_Tank 11; T4), on Buckner Range, in the shared drill framework
-   (T at the station: the list). The commander's drills are run from his orders box (G: the driver's orders, the gunner's fire
+   (picked from the Missions menu). The commander's drills are run from his orders box (G: the driver's orders, the gunner's fire
    commands), the AI crew doing the rest.
      firecmd    (station 1) Fire commands: five boards come up one at a time, 400 to 1,200 yd; look at each (the cross), give the fire
                 command, correct the gunner until it is down. Scored on the hits, the time to give each command, the rounds.

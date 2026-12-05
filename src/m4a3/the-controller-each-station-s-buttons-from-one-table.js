@@ -11,7 +11,6 @@
 const TPX = {
   chase: [
     [0, 'KeyO', 'minimap on / off'],
-    [2, 'KeyM', 'missions'],
     [1, 'KeyB', 'parking brake'],
     [14, 'Minus', 'minimap zoom out'],
     [15, 'Equal', 'minimap zoom in'],
@@ -19,41 +18,37 @@ const TPX = {
   cmd: [
     [0, 'KeyG', "the orders: the driver's, again the gunner's, again the radio, again closed"],
     [1, 'Digit1', 'next view: buttoned up, the map board'],
-    [2, 'KeyT', 'training drills'],
-    [14, 'KeyQ', 'choose (orders, drills)', 1],
+    [14, 'KeyQ', 'choose (orders)', 1],
     [15, 'KeyE', 'choose', 1],
   ],
   map: [
     [0, 'click', 'place, pick or drag a waypoint (the left stick moves the cursor)'],
     [1, 'Digit1', 'next view: head out'],
-    [2, 'Enter', 'engage / disengage the route'],
+    [14, 'Enter', 'engage / disengage the route'],
     [12, 'Equal', 'zoom in'],
     [13, 'Minus', 'zoom out'],
   ],
   gun: [
     [0, 'Digit2', 'next sight: M10C 1x, 6x, M70F telescope'],
     [1, 'KeyZ', 'the stabilizer on / off'],
-    [2, 'KeyT', 'training drills'],
     [14, 'KeyQ', 'the round to call (AP, HE, smoke)'],
     [15, 'KeyE', 'the round to call'],
   ],
   ldr: [
-    [2, 'KeyT', 'training drills'],
+    [0, 'Digit3', 'next view: head out at the .50 / back to the breech'],
     [14, 'KeyQ', 'the round your hand goes to (Hardcore) / to call'],
     [15, 'KeyE', 'the round your hand goes to (Hardcore) / to call'],
   ],
   drv: [
     [0, 'Digit4', 'next view: buttoned up (periscope), the controls'],
     [1, 'KeyB', 'parking brake'],
-    [2, 'KeyT', 'training drills'],
     [14, 'KeyQ', 'gear down (Hardcore)'],
     [15, 'KeyE', 'gear up (Hardcore)'],
     [12, 'KeyV', 'battery switch (Hardcore)'],
     [11, 'KeyR', 'starter, held (Hardcore)', 1],
   ],
   bow: [
-    [0, 'Digit3', 'next view: head out at the .50 / back to the breech'],
-    [2, 'KeyT', 'training drills'],
+    [0, 'Digit5', 'next view: the periscope over the bow gun'],
   ],
 };
 /* the triggers at each station: [LT key, what, RT key, what] */
@@ -67,7 +62,10 @@ const TPX_TRIG = {
   bow: ['KeyF', 'the bow gun, held', 'KeyF', 'the bow gun, held'],
 };
 /* rows every station has, where its own table leaves the slot free */
-const TPX_ALL = [[13, 'KeyX', 'the fire extinguishers']];
+const TPX_ALL = [
+  [2, 'KeyT', 'the turret to the front (every station, and the chase view)'],
+  [13, 'KeyX', 'the fire extinguishers'],
+];
 const TPX_SLOT = { 0: 'A', 1: 'B', 2: 'X', 11: 'R3', 12: 'D-pad &uarr;', 13: 'D-pad &darr;', 14: 'D-pad &larr;', 15: 'D-pad &rarr;' };
 /* the analog driving: the left stick (the drive train reads it) */
 var TPAD = { fw: 0, tu: 0, cur: null, A: false, ctx: '' };
