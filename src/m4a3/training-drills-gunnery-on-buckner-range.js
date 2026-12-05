@@ -105,7 +105,7 @@ function senseBurst(B, hit) {
 }
 const shotsOf = (D) => (G75.shots || 0) - D.shots0;
 /* the drills' common box: the order, the sensing, the count */
-const gBox = (D, extra) => '<b>' + (D.cmd || '') + '</b>' + (D.sense ? '<br>COMMANDER: <b style="color:#ffd27a">' + D.sense + '</b>' : '') + '<br>' + (extra || '') + '<br><span style="color:#9aa">2 again: the next sight &middot; click to lay, Space fires &middot; T ends it</span>';
+const gBox = (D, extra) => '<b>' + (D.cmd || '') + '</b>' + (D.sense ? '<br>COMMANDER: <b style="color:#ffd27a">' + D.sense + '</b>' : '') + '<br>' + (extra || '') + '<br><span style="color:#9aa">2 again: the next sight &middot; click to lay, Space fires &middot; going to another station ends it</span>';
 DRILLS.push(
   {
     id: 'stationary',
@@ -343,7 +343,7 @@ DRILLS.push(
       }
     },
     stop: (D) => RNG.stop(D),
-    box: (D) => '<b>' + D.cmd + '</b><br>Round ' + D.n + ' of 8 &middot; ' + (G75.loaded ? 'UP' : 'loading') + ' &middot; ' + (D.t - D.t0).toFixed(1) + ' s<br><span style="color:#9aa">Space takes the round, Space again in the green rams it &middot; T ends it</span>',
+    box: (D) => '<b>' + D.cmd + '</b><br>Round ' + D.n + ' of 8 &middot; ' + (G75.loaded ? 'UP' : 'loading') + ' &middot; ' + (D.t - D.t0).toFixed(1) + ' s<br><span style="color:#9aa">Space takes the round, Space again in the green rams it &middot; going to another station ends it</span>',
   },
 );
 /* how far the in-game gun's line is off the board's centre at its range, in mils (the elevation the range needs allowed for) */

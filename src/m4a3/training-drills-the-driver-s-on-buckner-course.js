@@ -67,7 +67,7 @@ function crsBox(D) {
     ' &middot; par ' + fmtT(D.par) +
     '<br>Collisions ' + ((DRV.hits || 0) - D.hits0) + ' &middot; stalls ' + ((DRV.stalls || 0) - D.stalls0) + ' &middot; off the track ' + Math.round(D.off) + ' s' +
     (D.btn ? ' &middot; head out ' + Math.round(D.out) + ' s' : '') +
-    '<br><span style="color:#9aa">W / S / A / D drive' + (dtHC() ? ' &middot; E / Q gears, Shift the clutch' : '') + ' &middot; T ends it</span>'
+    '<br><span style="color:#9aa">W / S / A / D drive' + (dtHC() ? ' &middot; E / Q gears, Shift the clutch' : '') + ' &middot; going to another station ends it</span>'
   );
 }
 DRILLS.push(
@@ -134,7 +134,7 @@ DRILLS.push(
       return (
         'Target: the board 290 m beyond the berm &middot; stop with only the turret over it' +
         (D.hc ? '' : '<br>Hull <b>' + (s[0] ? 'SHOWS (' + s[0] + '/3)' : 'HIDDEN') + '</b> &middot; gun <b>' + (s[1] ? 'SEES IT' : 'BLIND') + '</b>') +
-        '<br><span style="color:#9aa">W / S drive &middot; stop and hold 2 s to be judged &middot; T ends it</span>'
+        '<br><span style="color:#9aa">W / S drive &middot; stop and hold 2 s to be judged &middot; going to another station ends it</span>'
       );
     },
   },

@@ -429,6 +429,13 @@ function tankHudLate() {
     if (d) r.innerHTML += '<br>' + d.replace(/^ &middot; /, '');
     const w = sarmText();
     if (w) r.innerHTML += '<br>' + w /* the weapon in hand, head out */;
+    /* the screen's big notes (#kill) never over the readout, however tall it is */
+    const k = document.getElementById('kill');
+    if (k && !MOB && getComputedStyle(k).display !== 'none') {
+      const a = r.getBoundingClientRect(),
+        b = k.getBoundingClientRect();
+      if (b.top < a.bottom + 12 && b.left < a.right + 12 && a.left < b.right) k.style.top = Math.round(a.bottom + 12) + 'px';
+    }
   }
 }
 /* the tank's Hardcore options (the shared FM piece switches and saves them; the Hardcore tab shows them) */

@@ -614,7 +614,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '1.28';
+const VERSION = '1.29';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'pce', name: 'PCE-842', key: 'pce842' };
@@ -33399,9 +33399,13 @@ function dbEl(id) {
   return el;
 }
 /* one box: shown or not, where (left, right or centred), what it says and draws, and what a click does */
+var DB_HELP = null /* the left box that sent the controls box aside */;
 function dbShow(id, c, place) {
   const el = dbEl(id);
   el.style.display = c ? 'block' : 'none';
+  /* gone, or moved off the left: the controls box comes back; gone or off the middle: the big notes go back to their own place */
+  if ((!c || place !== 'left') && DB_HELP === el) (DB_HELP = null), document.getElementById('help') && (document.getElementById('help').style.visibility = '');
+  if ((!c || place !== 'mid') && id === 'drillBox' && document.getElementById('kill')) document.getElementById('kill').style.top = '';
   if (!c) return;
   if (el.dataset.place !== place + MOB) {
     el.dataset.place = place + MOB;
@@ -33425,6 +33429,25 @@ function dbShow(id, c, place) {
             ? { left: '50%', right: 'auto', top: 'auto', bottom: '12px', transform: 'translateX(-50%)', width: 'min(420px,36vw)' }
             : { left: '50%', right: 'auto', top: '96px', bottom: 'auto', transform: 'translateX(-50%)', width: 'min(540px,92vw)' },
     );
+  }
+  /* a box on the left starts below the readout in the top-left box, however tall it has grown (the station's name, the weapon in hand) */
+  if (!MOB && place === 'left') {
+    const hd = document.getElementById('hud'),
+      hb = hd && getComputedStyle(hd).display !== 'none' ? hd.getBoundingClientRect().bottom : 0;
+    el.style.top = Math.max(160, Math.round(hb + 12)) + 'px';
+    /* and where it would run down over the controls box (bottom left), that box steps aside while it is up */
+    const hp = document.getElementById('help');
+    if (hp) {
+      const a = el.getBoundingClientRect(),
+        b = hp.getBoundingClientRect();
+      hp.style.visibility = a.bottom > b.top - 8 && a.top < b.bottom ? 'hidden' : '';
+      DB_HELP = el;
+    }
+  }
+  /* the centred box: the screen's big notes (#kill) go below it, not over it */
+  if (!MOB && place === 'mid') {
+    const k = document.getElementById('kill');
+    if (k) k.style.top = Math.round(el.getBoundingClientRect().bottom + 12) + 'px';
   }
   el.dataset.role = c.role || '';
   const clk = !!c.role;

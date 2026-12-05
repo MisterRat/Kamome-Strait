@@ -24,6 +24,24 @@ document.addEventListener('pointerlockchange', () => {
   if (TANK.unlock) return void (TANK.unlock = false);
   if (started && !paused && !pmOpen) pauseMenu(true);
 });
+/* the readout at the foot fits between the controls box (bottom left) and the interphone strip (bottom right), centred in the gap and
+   wrapping if it must, so the three never overlap (the user's, 2026-12-05) */
+function gsightFit(b) {
+  if (MOB) return;
+  const vis = (e) => e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0 /* fixed boxes have no offsetParent */,
+    W = innerWidth,
+    h = document.getElementById('help'),
+    l = vis(h) ? h.getBoundingClientRect().right + 12 : 12,
+    r = vis(IPH.el) && IPH.el.innerHTML ? IPH.el.getBoundingClientRect().left - 12 : W - 12,
+    gap = Math.max(200, r - l);
+  b.style.transform = 'none';
+  b.style.boxSizing = 'border-box' /* the width with its padding */;
+  b.style.whiteSpace = 'nowrap';
+  b.style.maxWidth = gap + 'px';
+  const w = b.getBoundingClientRect().width;
+  if (w >= gap - 1) b.style.whiteSpace = 'normal';
+  b.style.left = Math.round(l + Math.max(0, (gap - Math.min(w, gap)) / 2)) + 'px';
+}
 const gsightOn = () => {
   const v = camMode == 1 && STATION.stn === 2 && STATION.view();
   return v && v.sight && !PHOTO.on && !ROAM.on ? v : null;
@@ -60,7 +78,7 @@ function gsightHud() {
   if (TANK.tur) TANK.tur.material.visible = TANK.gun.material.visible = !v && !ldrHere();
   const showBox = v || (camMode == 1 && STATION.stn === 3 && !PHOTO.on);
   GSIGHT.box.style.display = showBox && started && !paused ? '' : 'none';
-  if (showBox) GSIGHT.box.innerHTML = gsightText();
+  if (showBox && started && !paused) (GSIGHT.box.innerHTML = gsightText()), gsightFit(GSIGHT.box);
   if (!v) return;
   const W = innerWidth,
     H = innerHeight;

@@ -167,7 +167,7 @@ function ldrStep(dt) {
     const f = LDR.ph === 'take' ? 0.3 : 1;
     LDR.rnd.position.set(-0.25 + f * 0.0, -0.53 + f * 0.85, -0.55 + f * 0.45);
   }
-  dbShow('loadBox', here && started && !paused && !DRILL.menu ? { h: ldrText(), pic: LDR.ph === 'ram' ? (g, w, h) => drillBar(g, w, h, 70, LDR.B, 'RAM IT HOME: SPACE IN THE GREEN') : null } : null, 'bottom');
+  dbShow('loadBox', here && started && !paused && !DRILL.menu ? { h: ldrText(), pic: LDR.ph === 'ram' ? (g, w, h) => drillBar(g, w, h, 70, LDR.B, 'RAM IT HOME: SPACE IN THE GREEN') : null } : null, 'right' /* under the minimap: the foot is the gunner's readout's (the user's, 2026-12-05) */);
 }
 function ldrText() {
   const hc = FM.use('load');
