@@ -620,7 +620,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '5.137';
+const VERSION = '5.138';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'p51', name: 'P-51', key: 'p51' };
@@ -33999,6 +33999,19 @@ let orbitOn = false,
   orbEl = 0.27,
   orbDist = SIMS.cur.orbitDist,
   orbDrag = false;
+/* the orbit starts where the camera already is (round the vehicle, in its frame), so taking it never moves the view; a click alone does
+   not start it, only a drag (or the wheel) */
+function orbFromCam() {
+  if (orbitOn) return;
+  const o = new THREE.Vector3().subVectors(cam.position, pos).applyQuaternion(q.clone().invert()),
+    d = o.length();
+  if (d > 0.1) {
+    orbDist = Math.max(SIMS.cur.orbitMin, d);
+    orbEl = Math.max(-1.45, Math.min(1.45, Math.asin(o.y / d)));
+    orbYaw = Math.atan2(o.x, o.z);
+  }
+  orbitOn = true;
+}
 function orbReset() {
   orbitOn = false;
   orbYaw = 0;
@@ -34058,8 +34071,7 @@ cv.addEventListener('mousedown', (e) => {
   if (docsOpen || UI.editing || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return;
   orbDrag = true;
   if (SIMS.cur.mouseDown(e)) return; /* the simulator's own use of the mouse (the PCE's gun) */
-  if (camMode != 1) orbitOn = true;
-  e.preventDefault();
+  e.preventDefault() /* the orbit starts with the drag itself (mousemove), not the click */;
 });
 addEventListener('mouseup', () => {
   orbDrag = false;
@@ -34102,6 +34114,8 @@ addEventListener('mousemove', (e) => {
     viewPitch = Math.max(-1.2, Math.min(1.2, viewPitch - e.movementY * k));
   }
   else {
+    if (!orbitOn && Math.abs(e.movementX) + Math.abs(e.movementY) < 2) return /* a click's jitter is not a drag */;
+    orbFromCam();
     orbYaw -= e.movementX * 0.006;
     orbEl = Math.max(-1.45, Math.min(1.45, orbEl + e.movementY * 0.006));
   }
@@ -34126,7 +34140,7 @@ cv.addEventListener(
     if (!docsOpen && SIMS.cur.wheel(e)) return;
     if (docsOpen || camMode == 1) return;
     e.preventDefault();
-    orbitOn = true;
+    orbFromCam();
     orbDist = Math.max(SIMS.cur.orbitMin, Math.min(900, orbDist * Math.exp(e.deltaY * 0.0015)));
   },
   { passive: false },
@@ -36888,6 +36902,10 @@ function frame(now) {
   touchUpdate();
   if ((orbDrag || R_.look()) && camMode == 1 && !pad.lx && !pad.ly) {
     /* mouse is looking */
+  } else if (orbitOn && camMode != 1 && (pad.lx || pad.ly)) {
+    /* the orbit view: the look stick swings the camera round the vehicle */
+    orbYaw -= pad.lx * 2.2 * dt;
+    orbEl = Math.max(-1.45, Math.min(1.45, orbEl + pad.ly * 1.5 * dt));
   } else if (pad.lx || pad.ly) {
     viewYaw += pad.lx * 3.2 * dt;
     viewPitch = Math.max(-1.2, Math.min(1.2, viewPitch - pad.ly * 1.8 * dt));

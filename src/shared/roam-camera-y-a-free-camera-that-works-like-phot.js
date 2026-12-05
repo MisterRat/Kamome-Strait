@@ -51,8 +51,7 @@ cv.addEventListener('mousedown', (e) => {
   if (docsOpen || UI.editing || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return;
   orbDrag = true;
   if (SIMS.cur.mouseDown(e)) return; /* the simulator's own use of the mouse (the PCE's gun) */
-  if (camMode != 1) orbitOn = true;
-  e.preventDefault();
+  e.preventDefault() /* the orbit starts with the drag itself (mousemove), not the click */;
 });
 addEventListener('mouseup', () => {
   orbDrag = false;
@@ -95,6 +94,8 @@ addEventListener('mousemove', (e) => {
     viewPitch = Math.max(-1.2, Math.min(1.2, viewPitch - e.movementY * k));
   }
   else {
+    if (!orbitOn && Math.abs(e.movementX) + Math.abs(e.movementY) < 2) return /* a click's jitter is not a drag */;
+    orbFromCam();
     orbYaw -= e.movementX * 0.006;
     orbEl = Math.max(-1.45, Math.min(1.45, orbEl + e.movementY * 0.006));
   }
@@ -119,7 +120,7 @@ cv.addEventListener(
     if (!docsOpen && SIMS.cur.wheel(e)) return;
     if (docsOpen || camMode == 1) return;
     e.preventDefault();
-    orbitOn = true;
+    orbFromCam();
     orbDist = Math.max(SIMS.cur.orbitMin, Math.min(900, orbDist * Math.exp(e.deltaY * 0.0015)));
   },
   { passive: false },

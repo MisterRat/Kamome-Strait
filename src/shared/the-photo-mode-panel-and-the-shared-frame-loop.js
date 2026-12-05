@@ -72,6 +72,10 @@ function frame(now) {
   touchUpdate();
   if ((orbDrag || R_.look()) && camMode == 1 && !pad.lx && !pad.ly) {
     /* mouse is looking */
+  } else if (orbitOn && camMode != 1 && (pad.lx || pad.ly)) {
+    /* the orbit view: the look stick swings the camera round the vehicle */
+    orbYaw -= pad.lx * 2.2 * dt;
+    orbEl = Math.max(-1.45, Math.min(1.45, orbEl + pad.ly * 1.5 * dt));
   } else if (pad.lx || pad.ly) {
     viewYaw += pad.lx * 3.2 * dt;
     viewPitch = Math.max(-1.2, Math.min(1.2, viewPitch - pad.ly * 1.8 * dt));
