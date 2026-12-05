@@ -23,7 +23,6 @@ SIMS.add({
     $$('tGear').innerHTML = '<i>' + (gearOn ? '▼' : '▲') + '</i>GEAR ' + (gearOn ? 'DN' : 'UP');
     $$('tFlU').innerHTML = '<i>▲</i>FLAP ' + FL[flapLvl];
   },
-  r3: () => setDiff((DIFFS.indexOf(DIFF) + 1) % 3) /* the enemy's skill, round the three */,
   canStep: () => !crashed && !BL.on,
   step: (h) => step(h),
   afterStep: (dt) => updBail(dt),

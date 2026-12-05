@@ -15,9 +15,11 @@ let DIFF = DIFFS[1];
 function setDiff(i) {
   DIFF = DIFFS[i];
   document.querySelectorAll('#dl button').forEach((b) => b.classList.toggle('on', +b.dataset.d == i));
+  if ($$('pmDiff')) $$('pmDiff').value = String(i) /* the Settings tab's choice (the P-51's) */;
   if (started) note('DIFFICULTY: ' + DIFF.n + ' (' + Math.round(DIFF.f * 100) + '% of P-51)');
 }
 document.querySelectorAll('#dl button').forEach((b) => (b.onclick = () => setDiff(+b.dataset.d)));
+if ($$('pmDiff')) $$('pmDiff').onchange = () => setDiff(+$$('pmDiff').value) /* the enemy's skill: a choice in Settings, no key (the user's, 2026-12-05) */;
 setDiff(1);
 const MAXEN = 1;
 let php = 100,

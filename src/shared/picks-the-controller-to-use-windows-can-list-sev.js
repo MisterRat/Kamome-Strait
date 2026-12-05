@@ -71,9 +71,6 @@ function pollPad() {
   if (!started) {
     if (e(8) && SIMS.cur.padMenu) toggleMenu();
     if (e(0) || e(9)) $$('go').click();
-    if (e(14)) setDiff(Math.max(0, DIFFS.indexOf(DIFF) - 1));
-    if (e(15)) setDiff(Math.min(2, DIFFS.indexOf(DIFF) + 1));
-    if (e(11)) setDiff((DIFFS.indexOf(DIFF) + 1) % 3);
     padPrev = b.map((x) => x.pressed);
     return;
   }

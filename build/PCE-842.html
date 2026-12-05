@@ -614,7 +614,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '1.25';
+const VERSION = '1.26';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'pce', name: 'PCE-842', key: 'pce842' };
@@ -16399,9 +16399,11 @@ let DIFF = DIFFS[1];
 function setDiff(i) {
   DIFF = DIFFS[i];
   document.querySelectorAll('#dl button').forEach((b) => b.classList.toggle('on', +b.dataset.d == i));
+  if ($$('pmDiff')) $$('pmDiff').value = String(i) /* the Settings tab's choice (the P-51's) */;
   if (started) note('DIFFICULTY: ' + DIFF.n + ' (' + Math.round(DIFF.f * 100) + '% of P-51)');
 }
 document.querySelectorAll('#dl button').forEach((b) => (b.onclick = () => setDiff(+b.dataset.d)));
+if ($$('pmDiff')) $$('pmDiff').onchange = () => setDiff(+$$('pmDiff').value) /* the enemy's skill: a choice in Settings, no key (the user's, 2026-12-05) */;
 setDiff(1);
 const MAXEN = 1;
 let php = 100,
@@ -29002,9 +29004,6 @@ function pollPad() {
   if (!started) {
     if (e(8) && SIMS.cur.padMenu) toggleMenu();
     if (e(0) || e(9)) $$('go').click();
-    if (e(14)) setDiff(Math.max(0, DIFFS.indexOf(DIFF) - 1));
-    if (e(15)) setDiff(Math.min(2, DIFFS.indexOf(DIFF) + 1));
-    if (e(11)) setDiff((DIFFS.indexOf(DIFF) + 1) % 3);
     padPrev = b.map((x) => x.pressed);
     return;
   }

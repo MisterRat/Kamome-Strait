@@ -35,7 +35,7 @@ SIMS.add({
     0,
   ],
   ['Bandits', () => kbText('brake') + ' in the air calls a bandit; press it again to clear it', '', 6],
-  ['Difficulty', ['diff1', 'diff2', 'diff3'], '', 6],
+  ['Enemy skill', 'the pause menu, Settings: Enemy fighters\' skill', '', 6],
   ['Restart', ['restart'], '', 6],
   ['Menus', ['pause', 'missions', 'manual'], 'Tab or &larr; / &rarr; switch tabs', 7],
   ['Display', ['help', 'map', 'mapOut', 'mapIn', 'guide', 'coach', 'quality', 'mute'], '', 8],
@@ -62,7 +62,7 @@ SIMS.add({
     5,
   ],
   ['Bandits', () => padText('brake') + ' in the air calls a bandit; press it again to clear it', '', 6],
-  ['Difficulty', () => 'Tap ' + padText('r3') + ' (press the right stick) to cycle', '', 6],
+  ['Centre the view', () => 'Click ' + padText('r3') + ' (press the right stick)', '', 6],
   ['Restart', ['restart'], 'any face button after a crash', 6],
   [
     'Menus',
