@@ -71,10 +71,10 @@ const TPX_TRIG = {
 };
 /* rows every station has, where its own table leaves the slot free */
 const TPX_ALL = [
-  [2, 'KeyT', 'the turret to the front (every station, and the chase view)'],
-  [15, 'KeyX', 'the fire extinguishers'],
+  [2, 'KeyT', 'centre the turret (keyboard: T)'],
+  [15, 'KeyX', 'the fire extinguishers (keyboard: X)'],
 ];
-const TPX_SLOT = { 0: 'A', 1: 'B', 2: 'X', 11: 'R3', 12: 'D-pad &uarr;', 13: 'D-pad &darr;', 14: 'D-pad &larr;', 15: 'D-pad &rarr;' };
+const TPX_SLOT = { 0: 'A button', 1: 'B button', 2: 'X button', 11: 'R3', 12: 'D-pad &uarr;', 13: 'D-pad &darr;', 14: 'D-pad &larr;', 15: 'D-pad &rarr;' };
 /* the analog driving: the left stick (the drive train reads it) */
 var TPAD = { fw: 0, tu: 0, cur: null, A: false, ctx: '' };
 /* where the player is: which row of TPX */

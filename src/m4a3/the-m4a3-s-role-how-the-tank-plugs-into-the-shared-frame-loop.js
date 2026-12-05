@@ -284,7 +284,7 @@ SIMS.add({
     ['trimAR', '', [], null],
     ['trimC', '', [], null],
     ['photo', 'photo mode', ['F9'], null],
-    ['targets', 'the turret to the front', ['KeyT'], null],
+    ['targets', 'centre the turret', ['KeyT'], null],
     ['st1', 'commander', ['Digit1', 'Numpad1'], null],
     ['st2', 'gunner', ['Digit2', 'Numpad2'], null],
     ['st3', 'loader', ['Digit3', 'Numpad3'], null],

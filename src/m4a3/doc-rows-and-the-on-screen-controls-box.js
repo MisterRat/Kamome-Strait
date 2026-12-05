@@ -15,7 +15,7 @@ SIMS.add({
     ['Driver, Hardcore', ['gearUp', 'gearDn', 'clutch', 'starter', 'battery'], 'E / Q gears, Shift clutch, R starter, V battery', 0],
     ['Bow gunner (5)', 'F fires the bow gun, held (at the periscope: 5 twice)', '', 0],
     ['Damage', ['ext', 'bail'], 'the extinguishers have two goes', 0],
-    ['Turret to the front', ['targets'], 'at every station and from the chase view: the gun traversed front and level', 0],
+    ['Centre the turret', ['targets'], 'at every station and from the chase view: the gun turned to the front and level (the controller: the X button)', 0],
     ['Missions and training drills', ['pause'], 'the menu\'s Missions and Training tabs', 0],
     ['Camera', ['camera', 'clear'], '', 0],
     ['Photo mode', ['photo'], '', 0],
@@ -55,7 +55,7 @@ function tankHelpBox() {
     drv: ['<b>W / S</b> accelerator / brakes &middot; <b>A / D</b> laterals &middot; <b>B</b> parking brake', FM.use('gearbox') || FM.use('start') ? '<b>E / Q</b> gears &middot; <b>Shift</b> clutch &middot; <b>V</b> battery &middot; <b>R</b> starter' : '', '<b>4</b> next view'],
     bow: ['<b>F</b> the bow gun, held (at the periscope)', '<b>5</b> next view'],
   }[c];
-  const tail = '<b>' + kbText('targets') + '</b> turret to the front &middot; <b>' + kbText('camera') + '</b> ' + (camMode == 1 ? 'chase view' : 'to the station') + ' &middot; <b>' + kbText('pause') + '</b> menu';
+  const tail = '<b>' + kbText('targets') + '</b> centre the turret &middot; <b>' + kbText('camera') + '</b> ' + (camMode == 1 ? 'chase view' : 'to the station') + ' &middot; <b>' + kbText('pause') + '</b> menu';
   $$('hkBody').innerHTML = '<b style="color:var(--acc)">CONTROLS</b> (' + kbText('help') + ' hides)<br>' + [...kb, tail].filter(Boolean).join('<br>');
   const hp = $$('hpBody');
   if (hp) hp.innerHTML = '<b style="color:var(--acc)">CONTROLS &ndash; CONTROLLER</b><br>' + [...tankPadHelp(c), '<b>Y</b> camera &middot; <b>Back</b> menu'].join('<br>');
