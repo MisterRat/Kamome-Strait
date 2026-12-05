@@ -5,7 +5,7 @@
                 command, correct the gunner until it is down. Scored on the hits, the time to give each command, the rounds.
      orders     (station 1) Driving orders: bring her to the board 300 yd down range and stop beside it, by orders to the AI driver
                 (or a route laid on the map board). Scored on the time, the collisions, how near she stops.
-     fifty      (station 1 head out, or the loader head out: 3 twice) The .50: four boards at 150 to 350 yd, a few seconds each; then the
+     fifty      (the loader head out, station 3's second view: the .50 is out of the commander's reach) The .50: four boards at 150 to 350 yd, a few seconds each; then the
                 air pass: a P-51 tows a target sleeve low across the range (F50_AIR), engage the sleeve; then the range calls her under
                 fire: down and buttoned up. Scored on the boards knocked down, the hits on the sleeve, the time to button up, the rounds.
      wallfire   (station 5, at the periscope) Wall fire: she moves up on the range's wall line at a walking pace while the bow gunner
@@ -98,12 +98,13 @@ DRILLS.push(
   {
     id: 'fifty',
     sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
-    stn: 1,
+    stn: 3 /* the loader head out: the .50 is out of the commander's reach */,
     title: 'The .50',
-    what: 'Head out (or the loader, 3 twice): knock down four boards at 150 to 350 yd with the .50 (F held, where you look); engage the sleeve a P-51 tows low across the range; then, fired on, get down and button up.',
+    what: 'The loader head out at the .50 (it starts you there): knock down four boards at 150 to 350 yd with the .50 (F held, where you look); engage the sleeve a P-51 tows low across the range; then, fired on, get down to the breech (3).',
     start(D) {
       RNG.start(D, -20, 6);
       mgReset();
+      if (STATION.stn === 3 && STATION.sub !== 1) STATION.take(3) /* up into his hatch, at the .50 */;
       Object.assign(D, { i: -1, down: 0, n: 0, wait: 1.5, fired: null });
       D.next = () => {
         if (D.B) (RNG.drop(D.B), (D.B = null), (G75.boards = []));
@@ -132,7 +133,7 @@ DRILLS.push(
       };
     },
     step(D, dt) {
-      const out = (STATION.stn === 1 && STATION.sub === 0) || (STATION.stn === 3 && STATION.sub === 1) /* head out at the .50 */;
+      const out = STATION.stn === 3 && STATION.sub === 1 /* head out at the .50 */;
       if (D.fired != null) {
         if (!out) {
           const bt = D.t - D.fired,
@@ -175,7 +176,7 @@ DRILLS.push(
     },
     stop: (D) => (F50 && f50Show(false), RNG.stop(D)),
     box: (D) =>
-      (D.fired != null ? '<b style="color:#ffd27a">UNDER FIRE - BUTTON UP (' + (STATION.stn === 3 ? '3' : '1') + ')</b>' : D.S ? '<b>The sleeve</b> &middot; hits ' + D.sh : '<b>Board ' + Math.min(4, D.i + 1) + ' of 4</b> &middot; down ' + D.down + ' &middot; hits on it ' + D.n) +
+      (D.fired != null ? '<b style="color:#ffd27a">UNDER FIRE - DOWN TO THE BREECH (3)</b>' : D.S ? '<b>The sleeve</b> &middot; hits ' + D.sh : '<b>Board ' + Math.min(4, D.i + 1) + ' of 4</b> &middot; down ' + D.down + ' &middot; hits on it ' + D.n) +
       '<br><span style="color:#9aa">F held: the .50, where you look</span>',
   },
   {

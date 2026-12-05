@@ -2,8 +2,8 @@
    "grease gun", one a man, in place of the early tanks' single Thompson) and twelve hand grenades in two boxes; each man had his M1911A1
    pistol too.
      head out    the commander (1, his first view) and the bow gunner (5, his first view) work them from the hatch: Q / E (the controller's
-                 D-pad up / down) choose the weapon in hand (the commander: the .50, the grease gun, a grenade; the bow gunner: the
-                 grease gun, a grenade); F (the right trigger) held fires the grease gun, a press throws a grenade
+                 D-pad up / down) choose the weapon in hand (the grease gun, a grenade; the .50 behind the commander's left shoulder is
+                 out of his reach); F (the right trigger) held fires the grease gun, a press throws a grenade
      bailed out  the crew come out with their grease guns and the grenades left: a squad of their own beside her (INF), short-ranged and
                  quick, throwing a grenade at the enemy who come within 25 m
    The real figures: the M3, .45 ACP 920 ft/s (280 m/s), about 450 rounds a minute, the tank's .45 about 600 rounds (twenty magazines;
@@ -21,7 +21,7 @@ var SARM = {
   G: [] /* grenades in flight or lying: { p, v, t, m } */,
   crew: null /* the bailed-out crew's squad */,
 };
-const SARM_LIST = { 1: ['.50', 'M3', 'GRENADE'], 5: ['M3', 'GRENADE'] },
+const SARM_LIST = { 1: ['M3', 'GRENADE'], 5: ['M3', 'GRENADE'] } /* the .50 is out of the commander's reach: on its pintle behind his left shoulder, it is fired standing on the engine deck behind the turret */,
   SARM_NAME = { '.50': '.50 MACHINE GUN', M3: 'M3 GREASE GUN', GRENADE: 'HAND GRENADE' },
   SARM_GREN = { v: 15, fuse: 4.5, kill: 3, cas: 10 };
 /* head out at a station that has the small arms */

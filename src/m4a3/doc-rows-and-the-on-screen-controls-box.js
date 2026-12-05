@@ -7,7 +7,7 @@ SIMS.add({
   kbDoc: [
     ['Drive', 'W accelerator &middot; S brakes (stopped: backs her) &middot; A / D the left / right laterals', 'from the chase view and the driver; at the other stations the commander orders the AI driver', 0],
     ['Stations', ['st1', 'st2', 'st3', 'st4', 'st5'], 'press again for the next view', 0],
-    ['Commander (1)', 'G the orders (again: the gunner\'s fire commands, the radio, closed) &middot; Q / E choose &middot; Space gives it &middot; F the .50, held (head out) &middot; 1 again: buttoned up, the map board', '', 0],
+    ['Commander (1)', 'G the orders (again: the gunner\'s fire commands, the radio, closed) &middot; Q / E choose &middot; Space gives it &middot; head out: Q / E the grease gun or a grenade, F fires or throws &middot; 1 again: buttoned up, the map board', '', 0],
     ['Map board (1, third view)', 'mouse: place, pick or drag a waypoint, drag the chart, wheel zooms &middot; Enter engages the route &middot; Backspace removes a waypoint &middot; 1 back to head out', '', 0],
     ['Gunner (2)', 'click the view, then the mouse aims the main gun &middot; Space or the left button fires it &middot; F or the right button, held: the machine gun beside it &middot; Z the stabilizer (Hardcore: holds the gun steady while she rocks on the move, but the loader is slower with the breech bobbing; in the game it is always on) &middot; Q / E the next round (AP armour-piercing, HE high-explosive, smoke) &middot; 2 again: the next sight', '', 0],
     ['Loader (3)', 'Space takes the round, rams it, closes the breech &middot; Q / E the round (Hardcore: where your hand goes) &middot; 3 again: head out, F the .50, held', '', 0],
@@ -49,7 +49,7 @@ function tankHelpBox() {
   TBOX.ctx = key;
   const kb = {
     chase: ['<b>W / S</b> accelerator / brakes &middot; <b>A / D</b> laterals', '<b>1-5</b> stations: commander, gunner, loader, driver, bow gunner', '<b>O</b> minimap'],
-    cmd: ['<b>G</b> orders (again: gunner, radio) &middot; <b>Q / E</b> choose &middot; <b>Space</b> give', STATION.sub === 0 ? '<b>Q / E</b> the weapon in hand (the .50, the grease gun, a grenade) &middot; <b>F</b> fire it (a grenade: throw) &middot; <b>1</b> buttoned up' : '<b>1</b> the map board', 'drag to look round'],
+    cmd: ['<b>G</b> orders (again: gunner, radio) &middot; <b>Q / E</b> choose &middot; <b>Space</b> give', STATION.sub === 0 ? '<b>Q / E</b> the weapon in hand (the grease gun, a grenade) &middot; <b>F</b> fire it (a grenade: throw) &middot; <b>1</b> buttoned up' : '<b>1</b> the map board', 'drag to look round'],
     map: ['Mouse: waypoints, drag the chart, wheel zooms', '<b>Enter</b> engage the route &middot; <b>Backspace</b> remove a waypoint', '<b>1</b> back to head out'],
     gun: ['Click the view, then the mouse aims the main gun', '<b>Left click</b> / <b>Space</b> fire the main gun &middot; <b>Right click</b> / <b>F</b>, held: the machine gun', '<b>Q / E</b> the next round &middot; ' + (FM.on ? '<b>Z</b> stabilizer &middot; ' : '') + '<b>2</b> next sight &middot; <b>Esc</b> the menu'],
     ldr: ['<b>Space</b> take the round, ram it, close the breech', '<b>Q / E</b> the round' + (FM.use('load') ? ' your hand goes to' : '')],
