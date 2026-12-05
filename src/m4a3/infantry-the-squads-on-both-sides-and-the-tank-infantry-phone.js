@@ -101,8 +101,8 @@ function infPlace(s, man) {
   man.m.rotation.y = s.f + Math.PI / 2;
 }
 /* the enemy a man of side can see in reach: the other side's living men, and (for the Americans) the rushing tank-hunters */
-function infFoes(side, p) {
-  const R = INF.S.reach,
+function infFoes(side, p, reach) {
+  const R = reach || INF.S.reach /* a squad's own reach (the bailed-out crew's grease guns) */,
     out = [];
   for (const s of INF.sq) if (s.side !== side) for (const m of infAlive(s)) if (m.m.position.distanceTo(p) < R) out.push(m);
   if (side === 'us' && typeof EN5 !== 'undefined') for (const e of EN5.men) if (!e.t.dead && e.st !== 'done' && e.g.position.distanceTo(p) < (e.st === 'run' ? R : 45)) out.push({ hunter: e, m: e.g });
@@ -142,11 +142,11 @@ function infStep(dt) {
     if (!live.length) continue;
     /* fire: each living man at the enemy he can see */
     const p0 = new THREE.Vector3(s.x, BA.GH(s.x, s.z) + 1.4, s.z);
-    const foes = infFoes(s.side, p0);
+    const foes = infFoes(s.side, p0, s.reach);
     if (foes.length)
       for (const m of live)
         if (!m.down || s.side === 'jp')
-          if (Math.random() < (s.side === 'us' ? S.usHit : S.jpHit) * dt * (m.down ? 0.4 : 1)) {
+          if (Math.random() < (s.side === 'us' ? s.hit || S.usHit : S.jpHit) * dt * (m.down ? 0.4 : 1)) {
             const f = foes[Math.floor(Math.random() * foes.length)];
             infFell(f);
             if (Math.random() < 0.3) fxAdd(m.m.position.clone().setY(m.m.position.y + 1.3), 0xffc060, 0.2, 0.8, 0.08, 4, true);
@@ -167,7 +167,7 @@ function infStep(dt) {
       continue;
     }
     /* the Americans: a fire port in reach pins them; the leader calls the tank */
-    const pin = infPinnedBy(s);
+    const pin = !s.crew && infPinnedBy(s) /* the bailed-out crew have no phone to call her on */;
     if (pin) {
       if (!s.pin) {
         INF.call = { p: pin.port.clone(), what: 'MG IN THE BANK' };

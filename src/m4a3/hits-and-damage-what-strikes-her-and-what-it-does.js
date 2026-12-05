@@ -259,6 +259,7 @@ function tdBail() {
   tdSay('ABANDON TANK - EVERYBODY OUT');
   note('THE CREW HAVE BAILED OUT');
   camMode = 0;
+  sarmBail() /* out with their grease guns and grenades (the small arms piece) */;
 }
 /* the damage line in the driver's readout */
 const tdText = () =>

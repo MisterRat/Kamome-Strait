@@ -126,7 +126,7 @@ SIMS.add({
     ldrStep(dt || 0);
     drillStep(dt || 0, camMode == 1 && started && !RPL.on);
     if (started && !paused) cmdStep();
-    if (started && !paused) mgStep(dt || 0);
+    if (started && !paused) mgStep(dt || 0), sarmStep(dt || 0);
     if (!paused) tankTouchStep(dt || 0) /* the touch lever, arrows and stick */;
     if (started && !paused) tdStep(dt || 0);
     if (started && !paused) eatStep(dt || 0) /* the enemy's anti-tank in-game guns */;
@@ -221,6 +221,7 @@ SIMS.add({
     dtReset();
     g75Reset();
     mgReset();
+    sarmReset();
     gunReset();
     iphReset();
     tdReset();
@@ -318,8 +319,8 @@ SIMS.add({
     clear: () => (ROAM.on ? roamExit() : roamEnter()),
     /* E / Q: the driver's gears; at the gunner's, commander's and loader's stations the round to call (the loader in Hardcore: the
        kind his hand goes to) */
-    gearUp: () => (STATION.stn === 4 || camMode != 1 ? dtGear(1) : STATION.stn === 3 && FM.use('load') ? ldrPick(1) : g75Call(1)),
-    gearDn: () => (STATION.stn === 4 || camMode != 1 ? dtGear(-1) : STATION.stn === 3 && FM.use('load') ? ldrPick(-1) : g75Call(-1)),
+    gearUp: () => (sarmOut() ? sarmPick(1) : STATION.stn === 4 || camMode != 1 ? dtGear(1) : STATION.stn === 3 && FM.use('load') ? ldrPick(1) : g75Call(1)),
+    gearDn: () => (sarmOut() ? sarmPick(-1) : STATION.stn === 4 || camMode != 1 ? dtGear(-1) : STATION.stn === 3 && FM.use('load') ? ldrPick(-1) : g75Call(-1)),
     fire: () => camMode == 1 && STATION.stn === 2 && g75Fire(),
     stab: () => FM.on && ((G75.stab = !G75.stab), (G75.elW = G75.stab ? TANK.elev + DRV.pitch : TANK.elev), note(G75.stab ? 'STABILIZER ON' : 'STABILIZER OFF')),
     parkBrake: () => ((DRV.park = !DRV.park), note(DRV.park ? 'PARKING BRAKE SET' : 'PARKING BRAKE OFF')),
@@ -426,6 +427,8 @@ function tankHudLate() {
       : `SPEED <b>${kmh}</b> km/h<br>GEAR <b>${G}</b>${st ? ' &middot; ' + st : ''}<br>ENGINE <b>${eng}</b><br>HEADING <b>${String(hd).padStart(3, '0')}</b>&deg;`);
     const d = tdText();
     if (d) r.innerHTML += '<br>' + d.replace(/^ &middot; /, '');
+    const w = sarmText();
+    if (w) r.innerHTML += '<br>' + w /* the weapon in hand, head out */;
   }
 }
 /* the tank's Hardcore options (the shared FM piece switches and saves them; the Hardcore tab shows them) */

@@ -32,7 +32,7 @@ const TTX_LABEL = {
   KeyV: 'BATTERY',
   KeyR: 'START',
   KeyX: 'EXTING.',
-  KeyF: { cmd: '.50', gun: 'MACHINE GUN', ldr: '.50', bow: 'BOW MG' },
+  KeyF: { cmd: 'FIRE', gun: 'MACHINE GUN', ldr: '.50', bow: 'FIRE' },
   ShiftLeft: 'CLUTCH',
 };
 var TTCH = { fw: 0, tu: 0, lever: 0, ctx: null, rows: [], ok: false };

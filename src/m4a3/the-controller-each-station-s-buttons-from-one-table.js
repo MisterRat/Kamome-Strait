@@ -20,6 +20,8 @@ const TPX = {
   ],
   cmd: [
     [0, 'KeyG', "the orders: the driver's, again the gunner's, again the radio, again closed"],
+    [12, 'KeyQ', 'the weapon in hand: before (head out: the .50, the grease gun, a grenade)'],
+    [13, 'KeyE', 'the weapon in hand: next (head out)'],
     [14, 'Digit1', 'next view: buttoned up, the map board, head out'],
   ],
   cmdo: [
@@ -55,6 +57,8 @@ const TPX = {
     [14, 'Digit4', 'next view: buttoned up (periscope), the controls, head out'],
   ],
   bow: [
+    [12, 'KeyQ', 'the weapon in hand: before (head out: the grease gun, a grenade)'],
+    [13, 'KeyE', 'the weapon in hand: next (head out)'],
     [14, 'Digit5', 'next view: the periscope over the bow gun, head out'],
   ],
 };
@@ -62,12 +66,12 @@ const TPX = {
    station's main job (the main gun, the order, the load), as the mouse's left button; the right trigger the machine gun, as its right */
 const TPX_TRIG = {
   chase: null,
-  cmd: ['Space', 'give the order chosen', 'KeyF', 'the .50 machine gun, held (head out)'],
+  cmd: ['Space', 'give the order chosen', 'KeyF', 'the weapon in hand, held (head out: the .50, the grease gun; a grenade, a press)'],
   map: null,
   gun: ['Space', 'fire the main gun', 'KeyF', 'the machine gun, held'] /* as the mouse: left the main gun, right the machine gun */,
   ldr: ['Space', 'load: take the round, ram it, close the breech', 'KeyF', 'the .50 machine gun, held (head out)'],
   drv: ['ShiftLeft', 'clutch, held (Hardcore)', 'KeyR', 'starter, held (Hardcore)'] /* R3 centres the view now */,
-  bow: ['KeyF', 'the bow gun, held', 'KeyF', 'the bow gun, held'],
+  bow: ['KeyF', 'the bow gun, held (head out: the weapon in hand)', 'KeyF', 'the bow gun, held (head out: the weapon in hand)'],
 };
 /* rows every station has, where its own table leaves the slot free */
 const TPX_ALL = [

@@ -13,7 +13,8 @@ SIMS.add({
     ['Loader (3)', 'Space takes the round, rams it, closes the breech &middot; Q / E the round (Hardcore: where your hand goes) &middot; 3 again: head out, F the .50, held', '', 0],
     ['Driver (4)', ['parkBrake'], 'parking brake; 4 again: buttoned up, the controls', 0],
     ['Driver, Hardcore', ['gearUp', 'gearDn', 'clutch', 'starter', 'battery'], 'E / Q gears, Shift clutch, R starter, V battery', 0],
-    ['Bow gunner (5)', 'F fires the bow gun, held (at the periscope: 5 twice)', '', 0],
+    ['Bow gunner (5)', 'F fires the bow gun, held (at the periscope: 5 twice); head out, Q / E the weapon in hand (the grease gun, a grenade) and F fires it or throws', '', 0],
+    ['Small arms', 'the commander and the bow gunner head out: an M3 grease gun and hand grenades (Q / E choose, F fires or throws); bailing out, the crew take them', '', 0],
     ['Damage', ['ext', 'bail'], 'the extinguishers have two goes', 0],
     ['Centre the turret', ['targets'], 'at every station and from the chase view: the gun turned to the front and level (the controller: the X button)', 0],
     ['Missions and training drills', ['pause'], 'the menu\'s Missions and Training tabs', 0],
@@ -48,12 +49,12 @@ function tankHelpBox() {
   TBOX.ctx = key;
   const kb = {
     chase: ['<b>W / S</b> accelerator / brakes &middot; <b>A / D</b> laterals', '<b>1-5</b> stations: commander, gunner, loader, driver, bow gunner', '<b>O</b> minimap'],
-    cmd: ['<b>G</b> orders (again: gunner, radio) &middot; <b>Q / E</b> choose &middot; <b>Space</b> give', STATION.sub === 0 ? '<b>F</b> the .50, held &middot; <b>1</b> buttoned up' : '<b>1</b> the map board', 'drag to look round'],
+    cmd: ['<b>G</b> orders (again: gunner, radio) &middot; <b>Q / E</b> choose &middot; <b>Space</b> give', STATION.sub === 0 ? '<b>Q / E</b> the weapon in hand (the .50, the grease gun, a grenade) &middot; <b>F</b> fire it (a grenade: throw) &middot; <b>1</b> buttoned up' : '<b>1</b> the map board', 'drag to look round'],
     map: ['Mouse: waypoints, drag the chart, wheel zooms', '<b>Enter</b> engage the route &middot; <b>Backspace</b> remove a waypoint', '<b>1</b> back to head out'],
     gun: ['Click the view, then the mouse aims the main gun', '<b>Left click</b> / <b>Space</b> fire the main gun &middot; <b>Right click</b> / <b>F</b>, held: the machine gun', '<b>Q / E</b> the next round &middot; ' + (FM.on ? '<b>Z</b> stabilizer &middot; ' : '') + '<b>2</b> next sight &middot; <b>Esc</b> the menu'],
     ldr: ['<b>Space</b> take the round, ram it, close the breech', '<b>Q / E</b> the round' + (FM.use('load') ? ' your hand goes to' : '')],
     drv: ['<b>W / S</b> accelerator / brakes &middot; <b>A / D</b> laterals &middot; <b>B</b> parking brake', FM.use('gearbox') || FM.use('start') ? '<b>E / Q</b> gears &middot; <b>Shift</b> clutch &middot; <b>V</b> battery &middot; <b>R</b> starter' : '', '<b>4</b> next view'],
-    bow: ['<b>F</b> the bow gun, held (at the periscope)', '<b>5</b> next view'],
+    bow: [STATION.sub === 0 ? '<b>Q / E</b> the weapon in hand (the grease gun, a grenade) &middot; <b>F</b> fire it (a grenade: throw)' : '<b>F</b> the bow gun, held', '<b>5</b> next view'],
   }[c];
   const tail = '<b>' + kbText('targets') + '</b> centre the turret &middot; <b>' + kbText('camera') + '</b> ' + (camMode == 1 ? 'chase view' : 'to the station') + ' &middot; <b>' + kbText('pause') + '</b> menu';
   $$('hkBody').innerHTML = '<b style="color:var(--acc)">CONTROLS</b> (' + kbText('help') + ' hides)<br>' + [...kb, tail].filter(Boolean).join('<br>');

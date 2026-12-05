@@ -26,7 +26,7 @@ const MG_AT = { bow: [2.35, 1.45, 0.45] };
    at the hand's pace (about 3 rad/s), from 20 degrees down to 80 up (the pintle's cradle: about the split hatch mount's -25 / +80); its
    bullets go where its barrel points */
 const MG50_EL = [-20 * (Math.PI / 180), 80 * (Math.PI / 180)];
-const mg50Manned = () => camMode == 1 && ((STATION.stn === 1 && STATION.sub === 0) || (STATION.stn === 3 && STATION.sub === 1)) && !PHOTO.on && !ROAM.on;
+const mg50Manned = () => camMode == 1 && ((STATION.stn === 1 && STATION.sub === 0 && sarmHand() === '.50') || (STATION.stn === 3 && STATION.sub === 1)) && !PHOTO.on && !ROAM.on;
 function mg50Aim(dt) {
   const g = TANK.f50;
   if (!g || !mg50Manned()) return;
@@ -84,8 +84,11 @@ function mgFire(id, dt, p, d) {
 /* each frame: F held at the commander's head-out view fires the .50, at the bow gunner's the .30 */
 function mgStep(dt) {
   mg50Aim(dt);
+  const fp0 = camMode == 1 && started && !paused && !PHOTO.on && !ROAM.on,
+    hand = sarmHand();
+  if (hand && hand !== '.50') return void ((MG.on = null), (MG.t.m2 = MG.t.bow = 0), sarmFire(dt, hand, fp0 && kb('coax') > 0)) /* the grease gun or a grenade (the small arms piece) */;
   const st = STATION.stn,
-    fp = camMode == 1 && started && !paused && !PHOTO.on && !ROAM.on,
+    fp = fp0,
     id = fp && kb('coax') > 0 ? ((st === 1 && STATION.sub === 0) || (st === 3 && STATION.sub === 1) ? 'm2' : st === 5 && STATION.sub === 1 ? 'bow' : null) : null;
   MG.on = id;
   if (!id) return void (MG.t.m2 = MG.t.bow = 0);
