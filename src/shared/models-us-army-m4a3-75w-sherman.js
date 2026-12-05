@@ -215,7 +215,7 @@ const M4A3 = (() => {
   };
   /* the turret, built about its own ring centre (x = 0, y = 0 at the hull roof): the high-bustle cast turret as a loft of rounded
      rings, the roof, the cupola, the hatches, the periscopes, the pistol port, the radio aerial base and the .50 */
-  const turret = () => {
+  const turret = (o) => {
     const P = [],
       /* the plan at the ring (y 0): front x 0.98 rounded, sides z +-0.95, the bustle back to x -1.28 (high: it starts above the
          rear deck's hatch hoods); the casting rounds in toward the roof */
@@ -260,21 +260,34 @@ const M4A3 = (() => {
     P.push(part(sph(8), OD, 0.1, ry, 0.05, 0, 0, 0, 0.12, 0.07, 0.12));
     for (const s of [-1, 1]) P.push(part(cyl(0.045, 0.045, 0.025, 8), OD3, 0.5, ry - 0.02, s * 0.72, Z));
     P.push(part(cyl(0.05, 0.06, 0.1, 8), OD3, -1.05, ry + 0.02, 0.55), part(cyl(0.006, 0.01, 2.2, 4), DARK, -1.05, ry + 1.15, 0.55));
-    /* the .50 M2HB on its pintle behind the cupola, its barrel forward over the turret, the ammunition box on the mount. To the maker's
-       sheet: 1.654 m over all, the barrel 1.143 m (45 in), 228 mm wide over the feed and the handle, 193 mm high; the receiver
-       about 0.48 m, the spade grips and backplate 0.1 m behind it, the perforated barrel support 0.12 m ahead */
-    const M = -0.82, MY = ry + 0.36, MZ = 0.1;
-    P.push(part(cyl(0.035, 0.035, 0.3, 8), OD2, M, ry + 0.15, MZ) /* the pintle */, part(bx(0.2, 0.05, 0.12), OD2, M, ry + 0.27, MZ) /* the cradle */);
-    P.push(part(bx(0.48, 0.15, 0.13), GUNM, -0.66, MY, MZ) /* the receiver */, part(bx(0.3, 0.035, 0.15), GUNM, -0.62, MY + 0.09, MZ) /* the feed cover */);
-    P.push(part(bx(0.04, 0.16, 0.14), GUNM, -0.92, MY, MZ) /* the backplate */);
-    for (const s of [-1, 1]) P.push(part(cyl(0.014, 0.014, 0.08, 6), DARK, -0.97, MY, MZ + s * 0.05, 0, 0, -Z) /* the spade grips */);
-    P.push(part(bx(0.08, 0.02, 0.05), GUNM, -0.62, MY, MZ - 0.09) /* the charging handle */);
-    P.push(part(cyl(0.03, 0.03, 0.12, 8), DARK, -0.36, MY - 0.02, MZ, 0, 0, -Z) /* the barrel support */);
-    P.push(part(cyl(0.013, 0.017, 1.143, 8), GUNM, -0.49 + 1.143 / 2, MY - 0.02, MZ, 0, 0, -Z) /* the heavy barrel */);
-    P.push(part(cyl(0.012, 0.012, 0.025, 6), 0x111111, 0.655, MY - 0.02, MZ, 0, 0, -Z) /* the muzzle */);
-    P.push(part(bx(0.3, 0.19, 0.1), OD3, -0.64, MY - 0.06, MZ + 0.14) /* the ammunition box (M2, 100 rounds), the belt into the left */);
+    /* the .50 M2HB on its pintle behind the cupola (the late turret's roof mount; the split hatch's ring mount was gone with the cupola):
+       the post fixed, the gun on it (fifty(): it swings and tilts on the post's top, F50.P) */
+    P.push(part(cyl(0.035, 0.035, 0.3, 8), OD2, F50.P[0], ry + 0.15, F50.P[2]) /* the pintle */);
+    if (!(o && o.no50)) {
+      const T = new GX.M4().makeTranslation(F50.P[0], ry + F50.P[1], F50.P[2]);
+      for (const q of fifty()) P.push({ ...q, m: new GX.M4().multiplyMatrices(T, q.m) });
+    }
     /* the star on each side of the turret */
     for (const s of [-1, 1]) P.push(star(0.19, WHITE, -0.45, 0.36, s * 0.955, s > 0 ? 0 : Math.PI));
+    return P;
+  };
+  /* the .50 M2HB on its cradle, about the pintle's top (x forward along the barrel, y up): to the maker's sheet, 1.654 m over all, the
+     barrel 1.143 m (45 in), 228 mm wide over the feed and the handle, 193 mm high; the receiver about 0.48 m, the spade grips and
+     backplate 0.1 m behind it, the perforated barrel support 0.12 m ahead; the ammunition box on the left. F50: the pintle's top in the
+     turret's frame (y above the roof), the muzzle about it */
+  const F50 = { P: [-0.82, 0.3, 0.1], muz: [1.475, 0.04, 0] };
+  const fifty = () => {
+    const P = [],
+      Y = 0.06 /* the receiver's centre over the pivot */;
+    P.push(part(bx(0.2, 0.05, 0.12), OD2, 0, -0.03, 0) /* the cradle */);
+    P.push(part(bx(0.48, 0.15, 0.13), GUNM, 0.16, Y, 0) /* the receiver */, part(bx(0.3, 0.035, 0.15), GUNM, 0.2, Y + 0.09, 0) /* the feed cover */);
+    P.push(part(bx(0.04, 0.16, 0.14), GUNM, -0.1, Y, 0) /* the backplate */);
+    for (const s of [-1, 1]) P.push(part(cyl(0.014, 0.014, 0.08, 6), DARK, -0.15, Y, s * 0.05, 0, 0, -Z) /* the spade grips */);
+    P.push(part(bx(0.08, 0.02, 0.05), GUNM, 0.2, Y, -0.09) /* the charging handle */);
+    P.push(part(cyl(0.03, 0.03, 0.12, 8), DARK, 0.46, Y - 0.02, 0, 0, 0, -Z) /* the barrel support */);
+    P.push(part(cyl(0.013, 0.017, 1.143, 8), GUNM, 0.33 + 1.143 / 2, Y - 0.02, 0, 0, 0, -Z) /* the heavy barrel */);
+    P.push(part(cyl(0.012, 0.012, 0.025, 6), 0x111111, F50.muz[0], Y - 0.02, 0, 0, 0, -Z) /* the muzzle */);
+    P.push(part(bx(0.3, 0.19, 0.1), OD3, 0.18, Y - 0.06, 0.14) /* the ammunition box (M2, 100 rounds), the belt into the left */);
     return P;
   };
   /* the gun, built about its trunnions (x = 0 at the gun shield's face line, y = 0 on the axis): the M34A1 gun shield (3.5 in) with its
@@ -303,5 +316,5 @@ const M4A3 = (() => {
     return P;
   };
   MODELS.add('us-m4a3', whole, { name: 'Medium Tank M4A3(75)W, late production', L: 6.27, W: 2.667, H: 2.939 });
-  return { K, G, hull, gear, turret, gun, whole };
+  return { K, G, F50, hull, gear, turret, gun, fifty, whole };
 })();

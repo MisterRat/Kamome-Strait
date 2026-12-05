@@ -13,7 +13,7 @@ SIMS.add({
       fire = (rpm / 60) * 4,
       v = Math.abs(DRV.v || 0),
       sv = camMode === 1 ? STATION.view() : null,
-      headOut = !cockpit || (sv && !sv.blk && !sv.peri && !sv.inside && !sv.sight && !sv.tur && !sv.map);
+      headOut = !cockpit || (sv && (sv.out || (!sv.blk && !sv.peri && !sv.inside && !sv.sight && !sv.tur && !sv.map)));
     set(e.o1.frequency, Math.max(20, fire));
     set(e.o2.frequency, Math.max(20, fire * 1.008));
     set(e.o3.frequency, Math.max(10, fire / 2));

@@ -23,9 +23,10 @@ const TANK = {
      is just ahead of it. The other stations come with their phases (gunner and loader T3, bow gunner T4) */
   STN: {
     1: [
-      { name: 'COMMANDER - HEAD OUT', e: [-0.25, 3.33, 0.42] /* standing in the cupola, his eyes 0.4 m over its rim */ },
-      { name: 'COMMANDER - BUTTONED UP: THE VISION CUPOLA', e: [-0.25, 2.78, 0.42], blk: true /* down in the cupola, at its vision blocks */ },
-      { name: 'COMMANDER - THE MAP BOARD', e: [-0.25, 2.5, 0.42], pitch: -0.5, map: true /* the route laid on the chart (the commander's orders piece) */ },
+      /* in the turret's frame (the cupola turns with it, and the .50 on its roof): the cupola at x -0.3, 0.42 right of the ring's centre */
+      { name: 'COMMANDER - HEAD OUT', e: [-0.3, 1.44, 0.42], tur: true, out: true /* standing in the cupola, his eyes 0.4 m over its rim */ },
+      { name: 'COMMANDER - BUTTONED UP: THE VISION CUPOLA', e: [-0.3, 0.89, 0.42], tur: true, blk: true /* down in the cupola, at its vision blocks */ },
+      { name: 'COMMANDER - THE MAP BOARD', e: [-0.3, 0.61, 0.42], tur: true, pitch: -0.5, map: true /* the route laid on the chart (the commander's orders piece) */ },
     ],
     /* the gunner's sights (the sights piece): they look along the in-game gun */
     2: [
@@ -37,7 +38,7 @@ const TANK = {
     3: [
       { name: 'LOADER - AT THE BREECH', e: [-0.55, 0.5, -0.5], yaw: -0.75, pitch: -0.3, tur: true },
       /* up in his hatch (turret left), at the .50 on its pintle behind the cupola: in the field the loader often manned it */
-      { name: 'LOADER - HEAD OUT: THE .50', e: [-0.3, 1.34, -0.3], tur: true },
+      { name: 'LOADER - HEAD OUT: THE .50', e: [-0.3, 1.34, -0.3], tur: true, out: true },
     ],
     4: [
       { name: 'DRIVER - HEAD OUT', e: [1.2, 2.58, -0.52] /* his seat up, his head out of the hatch */ },
@@ -68,8 +69,14 @@ function tankBuild() {
   if (TANK.mesh) return;
   const K = M4A3.K;
   TANK.mesh = tankMesh(GX.wx([...M4A3.hull(), ...M4A3.gear(-1), ...M4A3.gear(1)], 'ground'));
-  TANK.tur = tankMesh(GX.wx(M4A3.turret(), 'ground', [K.TX, K.DECK, 0]) /* weathered as on the display copies: its place on the hull */);
+  TANK.tur = tankMesh(GX.wx(M4A3.turret({ no50: true }), 'ground', [K.TX, K.DECK, 0]) /* weathered as on the display copies: its place on the hull */);
   TANK.tur.position.set(K.TX, K.DECK, 0);
+  /* the .50 on its own: it swings and tilts on the pintle's top to where it is aimed (the machine-guns piece, mg50Aim) */
+  const F = M4A3.F50.P;
+  TANK.f50 = tankMesh(GX.wx(M4A3.fifty(), 'ground', [K.TX + F[0], K.ROOF + F[1], F[2]]));
+  TANK.f50.position.set(F[0], K.ROOF - K.DECK + F[1], F[2]);
+  TANK.f50.rotation.order = 'YZX';
+  TANK.tur.add(TANK.f50);
   TANK.gun = tankMesh(GX.wx(M4A3.gun(), 'ground', [K.TX + M4A3.G.gunX, K.FIRE, 0]));
   TANK.gun.position.set(M4A3.G.gunX, M4A3.G.gunY, 0);
   TANK.tur.add(TANK.gun);
