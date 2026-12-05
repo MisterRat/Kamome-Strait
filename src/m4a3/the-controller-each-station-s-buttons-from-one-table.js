@@ -72,7 +72,7 @@ const TPX_TRIG = {
 /* rows every station has, where its own table leaves the slot free */
 const TPX_ALL = [
   [2, 'KeyT', 'centre the turret (keyboard: T)'],
-  [15, 'KeyX', 'the fire extinguishers (keyboard: X)'],
+  [15, 'KeyX', 'the fire extinguishers'],
 ];
 const TPX_SLOT = { 0: 'A button', 1: 'B button', 2: 'X button', 11: 'R3', 12: 'D-pad &uarr;', 13: 'D-pad &darr;', 14: 'D-pad &larr;', 15: 'D-pad &rarr;' };
 /* the analog driving: the left stick (the drive train reads it) */
