@@ -324,6 +324,7 @@ SIMS.add({
     st5: () => STATION.take(5),
   },
   uiAct: {
+    pause: () => pauseMenu(true) /* P and Esc (the tank's role had lost it: neither key opened the menu) */,
     missions: () => toggleMenu(),
     coach: () => (coachMin = !coachMin),
     map: () => {
@@ -410,9 +411,11 @@ function tankHudLate() {
       hd = Math.round(((((-TANK.hdg * 180) / Math.PI) % 360) + 360) % 360),
       eng = DRV.engine ? Math.round(DRV.rpm / 10) * 10 + ' rpm' : DRV.crank > 0 ? 'STARTING' : 'OFF' + (DRV.battery ? '' : ', BATTERY OFF'),
       st = [DRV.shift > 0 ? 'SHIFTING' : '', DRV.slip ? '<span style="color:#ffd27a">SLIPPING</span>' : '', DRV.clutch > 0.5 ? 'CLUTCH' : '', DRV.park && Math.abs(DRV.v) < 0.1 ? 'PARKED' : ''].filter(Boolean).join(' &middot; ');
-    r.innerHTML = MOB
+    const sn = camMode == 1 && STATION.view() ? STATION.view().name : 'CHASE VIEW',
+      top = `<span style="letter-spacing:.06em;font-weight:600">${sn}</span><br>` /* the top line: where the player is */;
+    r.innerHTML = top + (MOB
       ? `<b>${kmh}</b> km/h &nbsp;<b>${G}</b> &nbsp;HDG <b>${String(hd).padStart(3, '0')}</b>&deg;${st ? '<br>' + st : ''}`
-      : `SPEED <b>${kmh}</b> km/h<br>GEAR <b>${G}</b>${st ? ' &middot; ' + st : ''}<br>ENGINE <b>${eng}</b><br>HEADING <b>${String(hd).padStart(3, '0')}</b>&deg;`;
+      : `SPEED <b>${kmh}</b> km/h<br>GEAR <b>${G}</b>${st ? ' &middot; ' + st : ''}<br>ENGINE <b>${eng}</b><br>HEADING <b>${String(hd).padStart(3, '0')}</b>&deg;`);
     const d = tdText();
     if (d) r.innerHTML += '<br>' + d.replace(/^ &middot; /, '');
   }
