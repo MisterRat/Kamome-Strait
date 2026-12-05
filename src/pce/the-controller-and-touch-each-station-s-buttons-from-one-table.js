@@ -355,3 +355,6 @@ function pcePadDoc() {
     0,
   ]);
 }
+/* the right stick's click (R3) centres the view, as in the other games, except where the station's own table gives R3 a job (the attack
+   drill's pattern, the route's loop, the sonar's Doppler) */
+SIMS.add({ id: 'pce', r3: () => (PCEX[pceCtx()] || []).some((r) => r[0] === 11) || viewCentre() });

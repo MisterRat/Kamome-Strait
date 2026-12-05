@@ -13,7 +13,7 @@ function viewCentre() {
 let padPrev = [],
   trimPadUsed = false,
   padSeen = false,
-  r3Down = 0; /* R3: a tap changes difficulty */
+  r3Down = 0; /* R3: a click centres the view (SIMS r3) */
 const dzf = (v, d = 0.14) => {
   v = v || 0;
   const n = Math.max(0, (Math.abs(v) - d) / (1 - d));

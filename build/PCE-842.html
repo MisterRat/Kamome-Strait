@@ -614,7 +614,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '1.26';
+const VERSION = '1.27';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'pce', name: 'PCE-842', key: 'pce842' };
@@ -28283,7 +28283,7 @@ function viewCentre() {
 let padPrev = [],
   trimPadUsed = false,
   padSeen = false,
-  r3Down = 0; /* R3: a tap changes difficulty */
+  r3Down = 0; /* R3: a click centres the view (SIMS r3) */
 const dzf = (v, d = 0.14) => {
   v = v || 0;
   const n = Math.max(0, (Math.abs(v) - d) / (1 - d));
@@ -28328,7 +28328,7 @@ SIMS.add({ id: 'pce', bind: [
   ['targets', 'practice targets on / off', ['KeyT'], null],
   ['gRngUp', 'sight range up', ['PageUp'], null],
   ['gRngDn', 'sight range down', ['PageDown'], null],
-  ['r3', '', [], null],
+  ['r3', 'centre the view', [], 11] /* the right stick's click (the controller's button 11) */,
   ['restart', '', ['Enter'], 9],
   ['pause', 'pause menu', ['KeyP', 'Escape'], 8],
   ['manual', 'manual', ['KeyI'], 10],
@@ -28806,6 +28806,9 @@ function pcePadDoc() {
     0,
   ]);
 }
+/* the right stick's click (R3) centres the view, as in the other games, except where the station's own table gives R3 a job (the attack
+   drill's pattern, the route's loop, the sonar's Doppler) */
+SIMS.add({ id: 'pce', r3: () => (PCEX[pceCtx()] || []).some((r) => r[0] === 11) || viewCentre() });
 /* doc rows: [label, ids | literal html, note, box line] ; a string instead of an id list is literal text */
 /* the PCE's doc rows for the help (the shared help piece builds the tables from them; her controls box is helpBox) */
 SIMS.add({

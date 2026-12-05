@@ -24,7 +24,7 @@ SIMS.add({ id: 'p51', bind: [
   ['diff1', '', [], null] /* the enemy's skill: Settings, no key */,
   ['diff2', '', [], null],
   ['diff3', '', [], null],
-  ['r3', '', [], 11] /* tap: difficulty */,
+  ['r3', 'centre the view', [], 11] /* the right stick's click */,
   ['restart', '', ['Enter'], 9],
   ['pause', 'pause menu', ['KeyP', 'Escape'], 8],
   ['manual', 'manual', ['KeyI'], 10],

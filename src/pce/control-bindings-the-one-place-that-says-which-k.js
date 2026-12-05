@@ -37,7 +37,7 @@ SIMS.add({ id: 'pce', bind: [
   ['targets', 'practice targets on / off', ['KeyT'], null],
   ['gRngUp', 'sight range up', ['PageUp'], null],
   ['gRngDn', 'sight range down', ['PageDown'], null],
-  ['r3', '', [], null],
+  ['r3', 'centre the view', [], 11] /* the right stick's click (the controller's button 11) */,
   ['restart', '', ['Enter'], 9],
   ['pause', 'pause menu', ['KeyP', 'Escape'], 8],
   ['manual', 'manual', ['KeyI'], 10],
