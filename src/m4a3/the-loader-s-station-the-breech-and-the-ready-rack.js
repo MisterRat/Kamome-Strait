@@ -51,9 +51,15 @@ function ldrBuild() {
   const FL = [];
   for (let i = 0; i < 24; i++) FL.push([Math.cos((i / 24) * Math.PI * 2) * 0.84, Math.sin((i / 24) * Math.PI * 2) * 0.84]);
   P.push(GX.plan(FL, 0.03, 0xbdbab0, Y0 - 0.03) /* the basket floor (tread plate) */);
-  P.push(part(bx(3.6, 0.03, 2.3), 0x2a2924, -0.4, -1.4, 0) /* the hull's floor below */);
-  for (const z of [-1.15, 1.15]) P.push(part(bx(3.6, 0.9, 0.04), 0x3a3932, -0.4, -0.98, z) /* the sponsons' insides */);
-  for (const x of [1.45, -2.2]) P.push(part(bx(0.04, 0.9, 2.3), 0x3a3932, x, -0.98, 0) /* the bulkheads fore and aft */);
+  /* the hull's inside under the ring, in the hull's own frame (it does not turn with the turret): the floor 1.43 m under the roof, the
+     sponsons' walls and the bulkheads fore (the driver's compartment) and aft (the engine's firewall) from the floor to the roof, and the
+     hull roof round the turret ring's opening; painted white inside, as the turret */
+  const H = [];
+  H.push(part(bx(3.65, 0.03, 2.3), 0x8a877c, -0.4, -1.43, 0) /* the floor */);
+  for (const z of [-1.15, 1.15]) H.push(part(bx(3.65, 1.43, 0.04), WH_, -0.4, -0.715, z) /* the sponsons' insides */);
+  for (const x of [1.45, -2.2]) H.push(part(bx(0.04, 1.43, 2.3), WH_, x, -0.715, 0) /* the bulkheads fore and aft */);
+  H.push(part(bx(0.55, 0.03, 2.3), WH_, 1.175, -0.015, 0), part(bx(1.3, 0.03, 2.3), WH_, -1.55, -0.015, 0) /* the roof, ahead of and behind the ring */);
+  for (const z of [-1, 1]) H.push(part(bx(1.8, 0.03, 0.25), WH_, 0, -0.015, z * 1.025) /* the roof, either side of it */);
   for (let i = 0; i < 32; i++) {
     const a = (i / 32) * Math.PI * 2;
     P.push(part(bx(0.17, 0.05, 0.035), BLK, Math.cos(a) * 0.86, -0.02, Math.sin(a) * 0.86, 0, -a + Math.PI / 2, 0) /* the ring's gear */);
@@ -95,6 +101,10 @@ function ldrBuild() {
   LDR.g = mesh(P);
   LDR.g.visible = false;
   TANK.tur.add(LDR.g);
+  LDR.h = mesh(H);
+  LDR.h.visible = false;
+  LDR.h.position.set(M4A3.K.TX, M4A3.K.DECK, 0) /* the ring's centre on the hull roof, in the hull's frame */;
+  TANK.mesh.add(LDR.h);
   /* the breech, its guard and the coax: on the in-game gun (they recoil and elevate with it); its frame: the tube along +x, the breech face
      0.95 m behind the trunnions */
   const Q = [
@@ -150,7 +160,7 @@ function ldrStep(dt) {
   if (here && !LDR.g) ldrBuild();
   G75.playerLoads = here;
   if (!LDR.g) return;
-  LDR.g.visible = LDR.br.visible = here;
+  LDR.g.visible = LDR.br.visible = LDR.h.visible = here;
   if (here) TANK.mesh.material.visible = TANK.tur.material.visible = TANK.gun.material.visible = false;
   else if (!DCOMP.g || !DCOMP.g.visible) TANK.mesh.material.visible = true;
   if (LDR.ph === 'take' && (LDR.t -= dt * g75LoadRate()) <= 0) /* the breech bobbing with the stabilizer on the move (Hardcore) */ (LDR.ph = 'ram'), (LDR.B = barMake({ hc: FM.use('load') }, 0.22));
