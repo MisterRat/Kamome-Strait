@@ -69,6 +69,7 @@ function cmdKey(code, rep) {
   if (STATION.stn !== 1 || camMode != 1) return false;
   if (code === 'KeyG') return rep || (CMD.menu ? (CMD.page === 2 ? (CMD.menu = false) : ((CMD.page++), (CMD.sel = 0))) : ((CMD.menu = true), (CMD.page = 0), (CMD.sel = 0)), true);
   if (!CMD.menu) return false;
+  if (code === 'Backspace') return rep || ((CMD.menu = false), true) /* close the orders (the controller's D-pad left) */;
   const P = cmdPage();
   if (code === 'KeyQ' || code === 'KeyE') return rep || ((CMD.sel = (CMD.sel + (code === 'KeyE' ? 1 : -1) + P.length) % P.length), true);
   if (code === 'Space') return rep || (cmdGive(P[CMD.sel]), true);
@@ -88,7 +89,7 @@ function cmdHtml() {
   h +=
     '<br>Driver: <b>' + (NAV.on ? (NAV.sus ? 'ROUTE SUSPENDED - ENEMY IN SIGHT' : 'ON THE ROUTE, WAYPOINT ' + (NAV.i + 1) + ' OF ' + NAV.pts.length) : CMD.on ? cmdSpdWord() + (CMD.turn ? (CMD.turn < 0 ? ', TURNING LEFT' : ', TURNING RIGHT') : '') : 'AWAITING ORDERS') + '</b>' +
     (CMD.last ? '<br><span style="color:#b8c4c8">Last: ' + CMD.last + '</span>' : '') +
-    '<br><span style="color:#9aa">' + (CMD.menu ? '<b>Q / E</b> choose &middot; <b>Space</b> give it (or click) &middot; <b>G</b> ' + (['the gunner', 'the radio', 'close'][CMD.page]) : '<b>G</b> orders &middot; <b>1</b> again: buttoned up, the map board') + '</span>';
+    '<br><span style="color:#9aa">' + (CMD.menu ? '<b>Q / E</b> choose &middot; <b>Space</b> give it (or click) &middot; <b>G</b> ' + (['the gunner', 'the radio', 'close'][CMD.page]) + ' &middot; <b>Backspace</b> close' : '<b>G</b> orders &middot; <b>1</b> again: buttoned up, the map board') + '</span>';
   return h;
 }
 DRILLP.push({ stn: 1, show: () => STATION.stn === 1 && (CMD.menu || CMD.on || NAV.on), html: cmdHtml, click: (i) => ((CMD.sel = Math.max(0, cmdPage().indexOf(i))), cmdGive(i)), inDrill: true });

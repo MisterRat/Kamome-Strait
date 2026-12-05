@@ -17,6 +17,10 @@ const TTX_LABEL = {
   Equal: 'MAP +',
   KeyG: 'ORDERS',
   Digit1: 'VIEW',
+  Digit3: 'VIEW',
+  Backspace: 'CLOSE',
+  KeyC: 'STATION',
+  Space: 'GIVE',
   Digit2: 'SIGHT',
   Digit4: 'VIEW',
   Digit5: 'VIEW',
@@ -87,7 +91,7 @@ function tankTouchUI() {
   const bar = document.getElementById('tStn');
   if (bar) bar.querySelectorAll('.tb').forEach((el) => el.classList.toggle('cur', camMode == 1 && +el.dataset.n === STATION.stn));
   const c = tpxCtx();
-  const ck = c + (FM.on ? 'h' : '');
+  const ck = c + (FM.on ? 'h' : '') + (c === 'cmd' && CMD.menu ? 'o' : '') /* the orders open: their own buttons */;
   if (ck === TTCH.ctx) return;
   TTCH.ctx = ck;
   pxRelease('t');

@@ -9,46 +9,53 @@
      Y the camera (shared), Back the pause menu, Start restarts, L3 the manual; both bumpers held 1.5 s bail out (shared)
    Each station's own jobs are TPX's rows [controller slot, key, what it does, hold]: slots 0 A, 1 B, 2 X, 11 R3, 12 / 13 / 14 / 15 the
    D-pad up / down / left / right. Its triggers are TPX_TRIG: [LT key, what, RT key, what], each held while the trigger is. */
+/* the D-pad (the user's, 2026-12-05): right the fire extinguishers and left the next view (or position) everywhere, unless the station
+   needs them; up / down the station's own pair (the gears, the rounds, the map's zoom); in the commander's orders up / down choose,
+   right gives the order, left closes the orders (TPX.cmdo, while they are open) */
 const TPX = {
   chase: [
     [0, 'KeyO', 'minimap on / off'],
     [1, 'KeyB', 'parking brake'],
-    [14, 'Minus', 'minimap zoom out'],
-    [15, 'Equal', 'minimap zoom in'],
+    [14, 'KeyC', 'to the station'],
   ],
   cmd: [
     [0, 'KeyG', "the orders: the driver's, again the gunner's, again the radio, again closed"],
-    [1, 'Digit1', 'next view: buttoned up, the map board'],
-    [14, 'KeyQ', 'choose (orders)', 1],
-    [15, 'KeyE', 'choose', 1],
+    [14, 'Digit1', 'next view: buttoned up, the map board, head out'],
+  ],
+  cmdo: [
+    [0, 'KeyG', "the next page of orders (the driver's, the gunner's, the radio), then closed"],
+    [12, 'KeyQ', 'the order above', 1],
+    [13, 'KeyE', 'the order below', 1],
+    [15, 'Space', 'give the order'],
+    [14, 'Backspace', 'close the orders'],
   ],
   map: [
     [0, 'click', 'place, pick or drag a waypoint (the left stick moves the cursor)'],
-    [1, 'Digit1', 'next view: head out'],
-    [14, 'Enter', 'engage / disengage the route'],
     [12, 'Equal', 'zoom in'],
     [13, 'Minus', 'zoom out'],
+    [15, 'Enter', 'engage / disengage the route'],
+    [14, 'Digit1', 'next view: head out'],
   ],
   gun: [
-    [0, 'Digit2', 'next sight: M10C 1x, 6x, M70F telescope'],
     [1, 'KeyZ', 'the stabilizer on / off (Hardcore)'],
-    [14, 'KeyQ', 'the round to call (AP, HE, smoke)'],
-    [15, 'KeyE', 'the round to call'],
+    [12, 'KeyQ', 'the round before (AP, HE, smoke)'],
+    [13, 'KeyE', 'the next round'],
+    [14, 'Digit2', 'next sight: M10C 1x, 6x, M70F telescope'],
   ],
   ldr: [
-    [0, 'Digit3', 'next view: head out at the .50 / back to the breech'],
-    [14, 'KeyQ', 'the round your hand goes to (Hardcore) / to call'],
-    [15, 'KeyE', 'the round your hand goes to (Hardcore) / to call'],
+    [12, 'KeyQ', 'the round your hand goes to: before (Hardcore)'],
+    [13, 'KeyE', 'the round your hand goes to: next (Hardcore)'],
+    [14, 'Digit3', 'next position: head out at the .50 / back to the breech'],
   ],
   drv: [
-    [0, 'Digit4', 'next view: buttoned up (periscope), the controls'],
+    [0, 'KeyV', 'battery switch (Hardcore)'],
     [1, 'KeyB', 'parking brake'],
-    [14, 'KeyQ', 'gear down (Hardcore)'],
-    [15, 'KeyE', 'gear up (Hardcore)'],
-    [12, 'KeyV', 'battery switch (Hardcore)'],
+    [12, 'KeyE', 'gear up (Hardcore)'],
+    [13, 'KeyQ', 'gear down (Hardcore)'],
+    [14, 'Digit4', 'next view: buttoned up (periscope), the controls, head out'],
   ],
   bow: [
-    [0, 'Digit5', 'next view: the periscope over the bow gun'],
+    [14, 'Digit5', 'next view: the periscope over the bow gun, head out'],
   ],
 };
 /* the triggers at each station: [LT key, what, RT key, what]; the same everywhere (the user's, 2026-12-05): the left trigger the
@@ -65,7 +72,7 @@ const TPX_TRIG = {
 /* rows every station has, where its own table leaves the slot free */
 const TPX_ALL = [
   [2, 'KeyT', 'the turret to the front (every station, and the chase view)'],
-  [13, 'KeyX', 'the fire extinguishers'],
+  [15, 'KeyX', 'the fire extinguishers'],
 ];
 const TPX_SLOT = { 0: 'A', 1: 'B', 2: 'X', 11: 'R3', 12: 'D-pad &uarr;', 13: 'D-pad &darr;', 14: 'D-pad &larr;', 15: 'D-pad &rarr;' };
 /* the analog driving: the left stick (the drive train reads it) */
@@ -77,7 +84,10 @@ function tpxCtx() {
   if (STATION.stn === 1) return v.map ? 'map' : 'cmd';
   return { 2: 'gun', 3: 'ldr', 4: 'drv', 5: 'bow' }[STATION.stn] || 'chase';
 }
-const tpxRows = (c) => [...TPX[c], ...TPX_ALL.filter((r) => !TPX[c].some((o) => o[0] === r[0]))];
+function tpxRows(c) {
+  if (c === 'cmd' && CMD.menu) c = 'cmdo' /* the orders open: the D-pad works them */;
+  return [...TPX[c], ...TPX_ALL.filter((r) => !TPX[c].some((o) => o[0] === r[0]))];
+}
 const tpxStn = (d) => pxTap('Digit' + (camMode != 1 ? STATION.stn || 4 : ((STATION.stn - 1 + d + 5) % 5) + 1));
 const tpxDz = (v, d) => (Math.abs(v) < (d || 0.15) ? 0 : (v - Math.sign(v) * (d || 0.15)) / (1 - (d || 0.15)));
 /* each frame, after the shared buttons (the role's padStep) */

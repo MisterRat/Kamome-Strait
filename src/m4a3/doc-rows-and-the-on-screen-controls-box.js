@@ -43,7 +43,7 @@ SIMS.add({
 const TBOX = { ctx: '' };
 function tankHelpBox() {
   const c = tpxCtx(),
-    key = c + (camMode == 1 ? STATION.sub : '') + (FM.on ? 'h' : '');
+    key = c + (camMode == 1 ? STATION.sub : '') + (FM.on ? 'h' : '') + (c === 'cmd' && CMD.menu ? 'o' : '');
   if (key === TBOX.ctx) return;
   TBOX.ctx = key;
   const kb = {
