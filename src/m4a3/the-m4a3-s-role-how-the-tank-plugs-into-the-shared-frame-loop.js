@@ -171,7 +171,7 @@ SIMS.add({
       /* in the turret: its frame turns with it */
       TANK.mesh.updateMatrixWorld(true);
       TANK.tur.localToWorld(P.set(sv.e[0], sv.e[1], sv.e[2]));
-      const yw = viewYaw + TANK.look[0],
+      const yw = TANK.look[0] - viewYaw /* the shared look turns right for +viewYaw (as the PCE's and the P-51's); the station's own look is + to the left */,
         pt = viewPitch + TANK.look[1],
         cp = Math.cos(pt);
       D.set(cp * Math.cos(yw), Math.sin(pt), -cp * Math.sin(yw)).applyQuaternion(TANK.tur.getWorldQuaternion(new THREE.Quaternion()));
@@ -180,7 +180,7 @@ SIMS.add({
     const e = TANK.EYE;
     TANK.toW(P.set(e.x, e.y, e.z)).add(pos);
     if (TANK.peri) viewPitch = Math.max(-0.2, Math.min(0.12, viewPitch));
-    const yw = viewYaw + TANK.look[0],
+    const yw = TANK.look[0] - viewYaw /* the shared look turns right for +viewYaw (as the PCE's and the P-51's); the station's own look is + to the left */,
       pt = viewPitch + TANK.look[1],
       cp = Math.cos(pt);
     TANK.toW(D.set(cp * Math.cos(yw), Math.sin(pt), -cp * Math.sin(yw)));
