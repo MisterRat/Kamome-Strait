@@ -41,7 +41,7 @@ SIMS.add({ id: 'pce', bind: [
   ['restart', '', ['Enter'], 9],
   ['pause', 'pause menu', ['KeyP', 'Escape'], 8],
   ['manual', 'manual', ['KeyI'], 10],
-  ['missions', 'missions', ['KeyM'], null],
+  ['missions', 'training menu', ['KeyM'], null] /* the PCE is all training: its menu tab is Training (the user's, 2026-12-05) */,
   ['help', 'controls box', ['KeyH'], null],
   ['map', 'minimap', ['KeyO'], null],
   ['mapOut', 'zoom out', ['Minus', 'NumpadSubtract'], null],
