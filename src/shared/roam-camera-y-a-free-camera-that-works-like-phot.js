@@ -56,8 +56,7 @@ cv.addEventListener('mousedown', (e) => {
 /* a left double-click centres the view: first person back to straight ahead, the orbit camera back to the chase view */
 cv.addEventListener('dblclick', (e) => {
   if (e.button !== 0 || PHOTO.on || ROAM.on || docsOpen) return;
-  viewHold = false;
-  if (camMode != 1) orbReset();
+  viewCentre();
 });
 addEventListener('mouseup', () => {
   orbDrag = false;

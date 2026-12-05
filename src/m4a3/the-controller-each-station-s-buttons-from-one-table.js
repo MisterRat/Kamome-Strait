@@ -3,7 +3,8 @@
    it works everywhere the keyboard does and can never disagree with it. Everywhere:
      left stick   drives her: up the accelerator, down the brakes (stopped, backs her), left / right the laterals (at the map board it
                   moves the cursor)
-     right stick  looks round (at the gunner's sights it lays the in-game gun, finer in the narrow sights)
+     right stick  looks round, the view staying where it is left; a click of it centres the view (at the gunner's sights it lays
+                  the in-game gun, finer in the narrow sights)
      LB / RB      the station before / after (from the chase view: back to the station)
      Y the camera (shared), Back the pause menu, Start restarts, L3 the manual; both bumpers held 1.5 s bail out (shared)
    Each station's own jobs are TPX's rows [controller slot, key, what it does, hold]: slots 0 A, 1 B, 2 X, 11 R3, 12 / 13 / 14 / 15 the
@@ -45,7 +46,6 @@ const TPX = {
     [14, 'KeyQ', 'gear down (Hardcore)'],
     [15, 'KeyE', 'gear up (Hardcore)'],
     [12, 'KeyV', 'battery switch (Hardcore)'],
-    [11, 'KeyR', 'starter, held (Hardcore)', 1],
   ],
   bow: [
     [0, 'Digit5', 'next view: the periscope over the bow gun'],
@@ -58,7 +58,7 @@ const TPX_TRIG = {
   map: null,
   gun: ['KeyF', 'the coax, held', 'Space', 'fire the 75'],
   ldr: ['KeyF', 'the .50, held (head out)', 'Space', 'the loader: take the round, ram it, close the breech'],
-  drv: ['ShiftLeft', 'clutch, held (Hardcore)', null, ''],
+  drv: ['ShiftLeft', 'clutch, held (Hardcore)', 'KeyR', 'starter, held (Hardcore)'] /* R3 centres the view now */,
   bow: ['KeyF', 'the bow gun, held', 'KeyF', 'the bow gun, held'],
 };
 /* rows every station has, where its own table leaves the slot free */

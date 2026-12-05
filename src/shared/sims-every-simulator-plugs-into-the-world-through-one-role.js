@@ -140,7 +140,7 @@ const SIMS = {
     canBail: false,
     showSelf: () => {},
     padMenu: false,
-    r3: () => {},
+    r3: () => viewCentre() /* clicking the right stick centres the view (the P-51's is its enemy's skill) */,
     touchUI: () => {},
     padStep: () => {},
     touchBtn: () => false,

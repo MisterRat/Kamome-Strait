@@ -26,7 +26,7 @@ SIMS.add({
   ],
   padDoc: [
     ['Drive', 'Left stick: up the accelerator, down the brakes (stopped: backs her), left / right the laterals', '', 0],
-    ['Look round', 'Right stick (at the gunner\'s sights it lays the 75)', '', 0],
+    ['Look round', 'Right stick: the view stays where you leave it; click the stick (R3) to centre it (at the gunner\'s sights it lays the 75)', '', 0],
     ['Stations', 'LB / RB: the station before / after; from the chase view, back to the station', '', 0],
     ['Camera', ['camera'], 'chase / station', 0],
     ...tankPadDoc(),

@@ -620,7 +620,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '5.141';
+const VERSION = '5.142';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'p51', name: 'P-51', key: 'p51' };
@@ -815,7 +815,7 @@ const SIMS = {
     canBail: false,
     showSelf: () => {},
     padMenu: false,
-    r3: () => {},
+    r3: () => viewCentre() /* clicking the right stick centres the view (the P-51's is its enemy's skill) */,
     touchUI: () => {},
     padStep: () => {},
     touchBtn: () => false,
@@ -34097,8 +34097,7 @@ cv.addEventListener('mousedown', (e) => {
 /* a left double-click centres the view: first person back to straight ahead, the orbit camera back to the chase view */
 cv.addEventListener('dblclick', (e) => {
   if (e.button !== 0 || PHOTO.on || ROAM.on || docsOpen) return;
-  viewHold = false;
-  if (camMode != 1) orbReset();
+  viewCentre();
 });
 addEventListener('mouseup', () => {
   orbDrag = false;
@@ -34178,8 +34177,14 @@ cv.addEventListener('contextmenu', (e) => e.preventDefault());
 const pad = { p: 0, r: 0, y: 0, thr: 0, fire: false, brake: false, view: 0, lx: 0, ly: 0, trE: 0, trR: 0, trA: 0 };
 let viewYaw = 0,
   viewPitch = 0,
-  viewHold = false /* the mouse left the view turned: it stays there (the user's, 2026-12-05) until a left double-click centres it */,
+  viewHold = false /* the view left turned (the mouse's drag or the look stick) stays there (the user's, 2026-12-05) until a left double-click
+                     or a click of the right stick centres it (viewCentre) */,
   lb = 0;
+/* centre the view: first person glides back to straight ahead, the orbit camera returns to the chase view */
+function viewCentre() {
+  viewHold = false;
+  if (camMode != 1 && typeof orbReset === 'function') orbReset();
+}
 let padPrev = [],
   trimPadUsed = false,
   padSeen = false,
@@ -36936,7 +36941,7 @@ function frame(now) {
     orbYaw -= pad.lx * 2.2 * dt;
     orbEl = Math.max(-1.45, Math.min(1.45, orbEl + pad.ly * 1.5 * dt));
   } else if (pad.lx || pad.ly) {
-    viewHold = false /* the stick's look springs back to the front, as before */;
+    viewHold = true /* the stick's look stays where it is left, as the mouse's */;
     viewYaw += pad.lx * 3.2 * dt;
     viewPitch = Math.max(-1.2, Math.min(1.2, viewPitch - pad.ly * 1.8 * dt));
   } else if (!viewHold) {

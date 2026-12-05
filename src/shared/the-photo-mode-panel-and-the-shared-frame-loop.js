@@ -77,7 +77,7 @@ function frame(now) {
     orbYaw -= pad.lx * 2.2 * dt;
     orbEl = Math.max(-1.45, Math.min(1.45, orbEl + pad.ly * 1.5 * dt));
   } else if (pad.lx || pad.ly) {
-    viewHold = false /* the stick's look springs back to the front, as before */;
+    viewHold = true /* the stick's look stays where it is left, as the mouse's */;
     viewYaw += pad.lx * 3.2 * dt;
     viewPitch = Math.max(-1.2, Math.min(1.2, viewPitch - pad.ly * 1.8 * dt));
   } else if (!viewHold) {
