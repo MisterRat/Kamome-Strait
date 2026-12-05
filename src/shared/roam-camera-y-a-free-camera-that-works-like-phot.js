@@ -53,6 +53,12 @@ cv.addEventListener('mousedown', (e) => {
   if (SIMS.cur.mouseDown(e)) return; /* the simulator's own use of the mouse (the PCE's gun) */
   e.preventDefault() /* the orbit starts with the drag itself (mousemove), not the click */;
 });
+/* a left double-click centres the view: first person back to straight ahead, the orbit camera back to the chase view */
+cv.addEventListener('dblclick', (e) => {
+  if (e.button !== 0 || PHOTO.on || ROAM.on || docsOpen) return;
+  viewHold = false;
+  if (camMode != 1) orbReset();
+});
 addEventListener('mouseup', () => {
   orbDrag = false;
   SIMS.cur.mouseUp();
@@ -90,6 +96,7 @@ addEventListener('mousemove', (e) => {
   } else if (camMode == 1) {
     /* first person: free look (slower through binoculars, SIMS.cur.lookScale) */
     const k = 0.0045 * SIMS.cur.lookScale();
+    viewHold = true /* let go, the view stays where it was dragged */;
     viewYaw += e.movementX * k;
     viewPitch = Math.max(-1.2, Math.min(1.2, viewPitch - e.movementY * k));
   }
