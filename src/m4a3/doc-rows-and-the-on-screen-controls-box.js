@@ -16,7 +16,7 @@ SIMS.add({
     ['Bow gunner (5)', 'F fires the bow gun, held (at the periscope: 5 twice)', '', 0],
     ['Damage', ['ext', 'bail'], 'the extinguishers have two goes', 0],
     ['Turret to the front', ['targets'], 'at every station and from the chase view: the gun traversed front and level', 0],
-    ['Missions and training drills', ['missions'], 'the drills are at the foot of the Missions list', 0],
+    ['Missions and training drills', ['pause'], 'the menu\'s Missions tab; the drills are at the foot of its list', 0],
     ['Camera', ['camera', 'clear'], '', 0],
     ['Photo mode', ['photo'], '', 0],
     ['Mouse', 'chase: drag to circle, wheel to zoom &middot; station: drag to look round &middot; sights: lays the 75 &middot; Esc frees it', '', 0],
@@ -47,7 +47,7 @@ function tankHelpBox() {
   if (key === TBOX.ctx) return;
   TBOX.ctx = key;
   const kb = {
-    chase: ['<b>W / S</b> accelerator / brakes &middot; <b>A / D</b> laterals', '<b>1-5</b> stations: commander, gunner, loader, driver, bow gunner', '<b>M</b> missions and drills &middot; <b>O</b> minimap'],
+    chase: ['<b>W / S</b> accelerator / brakes &middot; <b>A / D</b> laterals', '<b>1-5</b> stations: commander, gunner, loader, driver, bow gunner', '<b>O</b> minimap'],
     cmd: ['<b>G</b> orders (again: gunner, radio) &middot; <b>Q / E</b> choose &middot; <b>Space</b> give', STATION.sub === 0 ? '<b>F</b> the .50, held &middot; <b>1</b> buttoned up' : '<b>1</b> the map board', 'drag to look round'],
     map: ['Mouse: waypoints, drag the chart, wheel zooms', '<b>Enter</b> engage the route &middot; <b>Backspace</b> remove a waypoint', '<b>1</b> back to head out'],
     gun: ['Click, then the mouse lays &middot; <b>Space</b> / left fires &middot; <b>F</b> / right: coax', '<b>Q / E</b> the round to call &middot; <b>Z</b> stabilizer &middot; <b>2</b> next sight', '<b>Esc</b> the menu'],

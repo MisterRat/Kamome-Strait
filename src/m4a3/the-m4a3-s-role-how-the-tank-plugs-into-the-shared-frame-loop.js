@@ -264,7 +264,7 @@ SIMS.add({
     ['restart', '', ['Enter'], 9],
     ['pause', 'pause menu', ['KeyP', 'Escape'], 8],
     ['manual', 'manual', ['KeyI'], 10],
-    ['missions', 'missions', ['KeyM'], null],
+    ['missions', '', [], null] /* no key: the missions and drills are the pause menu's Missions tab (the user's, 2026-12-05) */,
     ['help', 'controls box', ['KeyH'], null],
     ['map', 'minimap', ['KeyO'], null],
     ['mapOut', 'zoom out', ['Minus', 'NumpadSubtract'], null],
