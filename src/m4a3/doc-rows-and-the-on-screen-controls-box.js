@@ -16,7 +16,7 @@ SIMS.add({
     ['Bow gunner (5)', 'F fires the bow gun, held (at the periscope: 5 twice)', '', 0],
     ['Damage', ['ext', 'bail'], 'the extinguishers have two goes', 0],
     ['Turret to the front', ['targets'], 'at every station and from the chase view: the gun traversed front and level', 0],
-    ['Missions and training drills', ['pause'], 'the menu\'s Missions tab; the drills are at the foot of its list', 0],
+    ['Missions and training drills', ['pause'], 'the menu\'s Missions and Training tabs', 0],
     ['Camera', ['camera', 'clear'], '', 0],
     ['Photo mode', ['photo'], '', 0],
     ['Mouse', 'chase: drag to circle, wheel to zoom &middot; station: drag to look round &middot; sights: lays the 75 &middot; Esc frees it', '', 0],

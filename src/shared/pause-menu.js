@@ -28,15 +28,15 @@ function pmBuild() {
     .querySelectorAll('button')
     .forEach((b) => b.classList.toggle('on', b.dataset.q === QL.mode));
 }
-const PM_TABS = ['set', 'mis', 'about', 'ctl', 'ops', 'hc'],
-  PM_PANE = { set: 'pmPaneS', mis: 'pmPaneM', about: 'pmPaneA', ctl: 'pmPaneC', ops: 'pmPaneO', hc: 'pmPaneH' },
-  PM_BTN = { set: 'pmTabS', mis: 'pmTabM', about: 'pmTabA', ctl: 'pmTabC', ops: 'pmTabO', hc: 'pmTabH' },
+const PM_PANE = { set: 'pmPaneS', trn: 'pmPaneT', mis: 'pmPaneM', about: 'pmPaneA', ctl: 'pmPaneC', ops: 'pmPaneO', hc: 'pmPaneH' },
+  PM_BTN = { set: 'pmTabS', trn: 'pmTabT', mis: 'pmTabM', about: 'pmTabA', ctl: 'pmTabC', ops: 'pmTabO', hc: 'pmTabH' },
+  PM_TABS = ['set', 'trn', 'mis', 'about', 'ctl', 'ops', 'hc'].filter((k) => $$(PM_BTN[k])) /* Training only on a page that has it */,
   INFO_TABS = ['about', 'ctl', 'ops', 'hc'];
 let pmInfo = SIMS.cur.docsTab; /* the help page the info tabs open on */
 function pmSetTab(tab) {
   pmTab = tab;
   if (INFO_TABS.includes(tab)) pmInfo = tab;
-  menuOpen = pmOpen && tab === 'mis';
+  menuOpen = pmOpen && (tab === 'mis' || tab === 'trn');
   for (const k of PM_TABS) {
     $$(PM_PANE[k]).style.display = k === tab ? '' : 'none';
     $$(PM_BTN[k]).classList.toggle('on', k === tab);
@@ -52,13 +52,13 @@ function pmSetTab(tab) {
     pmBuild();
     pmFocus = 0;
     pmMark();
-  } else if (tab === 'mis')
-    menuHi(
-      Math.max(
-        0,
-        MENU.findIndex((m) => m[0] === trn.mode),
-      ),
-    );
+  } else if (tab === 'trn') {
+    trainBuild();
+    menuHi(0);
+  } else if (tab === 'mis') {
+    menuUse(menuList);
+    menuHi(Math.max(0, MENU.findIndex((m) => m[0] === trn.mode)));
+  }
 }
 function pmCycle(d) {
   pmSetTab(PM_TABS[(PM_TABS.indexOf(pmTab) + d + PM_TABS.length) % PM_TABS.length]);

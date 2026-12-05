@@ -23,7 +23,7 @@ function tmisHour(h) {
   WX.apply();
 }
 const TMIS_LIST = [
-  ['free', 'Free Play: Camp Buckner', 'The park, Buckner Range and Buckner Course; no enemy. The training drills are at the foot of this list.', 4],
+  ['free', 'Free Play: Camp Buckner', 'The park, Buckner Range and Buckner Course; no enemy. The training drills: the Training tab.', 4],
   ['m2', 'Mission 2: Uezato', 'With two infantry squads from Phase line Able across the walled fields into Uezato: MG nests, a 47 mm on the road gap, a dug-in Ha-Go, tank-hunters in the cane, mines on the road. The squads lead and phone you their targets.', 1],
   ['m3', 'Mission 3: Tabaru and the cane', 'From Uezato down the lane into Tabaru with the squads: MG nests either side, a 47 mm in the lane, tank-hunters in the cane; then hold Tabaru against a counterattack from the west.', 1],
 ];

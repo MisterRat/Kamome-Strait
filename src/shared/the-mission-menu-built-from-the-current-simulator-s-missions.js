@@ -2,23 +2,39 @@
    closes the menu, starts the game the first time, and hands the mission to the role (missionPick) */
 let MENU = [],
   menuOpen = false,
-  menuSel = 0; /* menuOpen = the pause popup is showing its Missions tab */
+  menuSel = 0; /* menuOpen = the pause popup is showing its Missions (or Training) tab */
 const menuList = $$('menuList');
-function menuBuild() {
-  MENU = SIMS.cur.missions;
-  menuList.innerHTML = '';
-  MENU.forEach((it, i) => {
+let menuEl = menuList; /* the list the keys work on: the missions', or the Training tab's (trainList) */
+function menuFill(el, list) {
+  el.innerHTML = '';
+  list.forEach((it, i) => {
     const b = document.createElement('button');
     b.innerHTML = '<b>' + it[1] + '</b><span>' + it[2] + '</span>';
-    b.onclick = () => menuPick(i);
-    b.onmouseenter = () => menuHi(i);
-    menuList.appendChild(b);
+    b.onclick = () => (menuUse(el), menuPick(i));
+    b.onmouseenter = () => (menuUse(el), menuHi(i));
+    el.appendChild(b);
   });
+}
+/* which list the keys work on; the Training tab's is filled as it opens (every drill is in by then) */
+function menuUse(el) {
+  menuEl = el;
+  MENU = el === menuList ? SIMS.cur.missions : SIMS.cur.training();
+}
+function menuBuild() {
+  menuFill(menuList, SIMS.cur.missions);
+  menuUse(menuList);
+}
+function trainBuild() {
+  const el = $$('trainList');
+  if (!el) return;
+  menuFill(el, SIMS.cur.training());
+  menuUse(el);
 }
 menuBuild();
 function menuHi(i) {
+  if (!MENU.length) return;
   menuSel = (i + MENU.length) % MENU.length;
-  [...menuList.children].forEach((b, j) => b.classList.toggle('sel', j === menuSel));
+  [...menuEl.children].forEach((b, j) => b.classList.toggle('sel', j === menuSel));
 }
 function menuMove(d) {
   menuHi(menuSel + d);

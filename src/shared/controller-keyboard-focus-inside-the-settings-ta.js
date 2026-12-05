@@ -27,6 +27,7 @@ PM_TABS.forEach((k) => {
   $$(PM_BTN[k]).onclick = () => pmSetTab(k);
 });
 $$('pmCloseM').onclick = () => pmShow(false);
+if ($$('pmCloseT')) $$('pmCloseT').onclick = () => pmShow(false);
 $$('pmRestart').onclick = () => {
   pauseMenu(false);
   if (SIMS.cur.restart) SIMS.cur.restart() /* the simulator's own restart (the PCE: the whole game again) */;

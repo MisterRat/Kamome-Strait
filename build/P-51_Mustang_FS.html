@@ -620,7 +620,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '5.140';
+const VERSION = '5.141';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'p51', name: 'P-51', key: 'p51' };
@@ -732,6 +732,8 @@ const HOOKS = {
      sound(SND, { t, set, live, cockpit }): set them each frame
      kbDoc, padDoc, helpBody(box): its doc rows for the help, and how it fills its controls box
      missions, missionPick(it, first): its missions [id, title, what it is, ...] and what picking one does (first: the game just started)
+     training()         its training drills, in the missions' form, for the pause menu's Training tab (a page with that tab:
+                        pmTabT, pmPaneT, trainList); picking one goes to missionPick too
      hcKeys             its Hardcore options (FM.use(key)); the switch takes them all; hcChanged() after the player changes them
      uiItems            its on-screen boxes for the display options [{ id, label, sel, g, sc }]; uiSet(id, on), uiInit() for a box with
                         behaviour of its own (the P-51's flight path guide)
@@ -827,6 +829,7 @@ const SIMS = {
     padDoc: [],
     helpBody: () => {},
     missions: [],
+    training: () => [],
     missionPick: () => reset(),
     hcChanged: () => {},
     voices: () => {},
@@ -31987,23 +31990,39 @@ SIMS.add({
    closes the menu, starts the game the first time, and hands the mission to the role (missionPick) */
 let MENU = [],
   menuOpen = false,
-  menuSel = 0; /* menuOpen = the pause popup is showing its Missions tab */
+  menuSel = 0; /* menuOpen = the pause popup is showing its Missions (or Training) tab */
 const menuList = $$('menuList');
-function menuBuild() {
-  MENU = SIMS.cur.missions;
-  menuList.innerHTML = '';
-  MENU.forEach((it, i) => {
+let menuEl = menuList; /* the list the keys work on: the missions', or the Training tab's (trainList) */
+function menuFill(el, list) {
+  el.innerHTML = '';
+  list.forEach((it, i) => {
     const b = document.createElement('button');
     b.innerHTML = '<b>' + it[1] + '</b><span>' + it[2] + '</span>';
-    b.onclick = () => menuPick(i);
-    b.onmouseenter = () => menuHi(i);
-    menuList.appendChild(b);
+    b.onclick = () => (menuUse(el), menuPick(i));
+    b.onmouseenter = () => (menuUse(el), menuHi(i));
+    el.appendChild(b);
   });
+}
+/* which list the keys work on; the Training tab's is filled as it opens (every drill is in by then) */
+function menuUse(el) {
+  menuEl = el;
+  MENU = el === menuList ? SIMS.cur.missions : SIMS.cur.training();
+}
+function menuBuild() {
+  menuFill(menuList, SIMS.cur.missions);
+  menuUse(menuList);
+}
+function trainBuild() {
+  const el = $$('trainList');
+  if (!el) return;
+  menuFill(el, SIMS.cur.training());
+  menuUse(el);
 }
 menuBuild();
 function menuHi(i) {
+  if (!MENU.length) return;
   menuSel = (i + MENU.length) % MENU.length;
-  [...menuList.children].forEach((b, j) => b.classList.toggle('sel', j === menuSel));
+  [...menuEl.children].forEach((b, j) => b.classList.toggle('sel', j === menuSel));
 }
 function menuMove(d) {
   menuHi(menuSel + d);
@@ -33440,15 +33459,15 @@ function pmBuild() {
     .querySelectorAll('button')
     .forEach((b) => b.classList.toggle('on', b.dataset.q === QL.mode));
 }
-const PM_TABS = ['set', 'mis', 'about', 'ctl', 'ops', 'hc'],
-  PM_PANE = { set: 'pmPaneS', mis: 'pmPaneM', about: 'pmPaneA', ctl: 'pmPaneC', ops: 'pmPaneO', hc: 'pmPaneH' },
-  PM_BTN = { set: 'pmTabS', mis: 'pmTabM', about: 'pmTabA', ctl: 'pmTabC', ops: 'pmTabO', hc: 'pmTabH' },
+const PM_PANE = { set: 'pmPaneS', trn: 'pmPaneT', mis: 'pmPaneM', about: 'pmPaneA', ctl: 'pmPaneC', ops: 'pmPaneO', hc: 'pmPaneH' },
+  PM_BTN = { set: 'pmTabS', trn: 'pmTabT', mis: 'pmTabM', about: 'pmTabA', ctl: 'pmTabC', ops: 'pmTabO', hc: 'pmTabH' },
+  PM_TABS = ['set', 'trn', 'mis', 'about', 'ctl', 'ops', 'hc'].filter((k) => $$(PM_BTN[k])) /* Training only on a page that has it */,
   INFO_TABS = ['about', 'ctl', 'ops', 'hc'];
 let pmInfo = SIMS.cur.docsTab; /* the help page the info tabs open on */
 function pmSetTab(tab) {
   pmTab = tab;
   if (INFO_TABS.includes(tab)) pmInfo = tab;
-  menuOpen = pmOpen && tab === 'mis';
+  menuOpen = pmOpen && (tab === 'mis' || tab === 'trn');
   for (const k of PM_TABS) {
     $$(PM_PANE[k]).style.display = k === tab ? '' : 'none';
     $$(PM_BTN[k]).classList.toggle('on', k === tab);
@@ -33464,13 +33483,13 @@ function pmSetTab(tab) {
     pmBuild();
     pmFocus = 0;
     pmMark();
-  } else if (tab === 'mis')
-    menuHi(
-      Math.max(
-        0,
-        MENU.findIndex((m) => m[0] === trn.mode),
-      ),
-    );
+  } else if (tab === 'trn') {
+    trainBuild();
+    menuHi(0);
+  } else if (tab === 'mis') {
+    menuUse(menuList);
+    menuHi(Math.max(0, MENU.findIndex((m) => m[0] === trn.mode)));
+  }
 }
 function pmCycle(d) {
   pmSetTab(PM_TABS[(PM_TABS.indexOf(pmTab) + d + PM_TABS.length) % PM_TABS.length]);
@@ -33545,6 +33564,7 @@ PM_TABS.forEach((k) => {
   $$(PM_BTN[k]).onclick = () => pmSetTab(k);
 });
 $$('pmCloseM').onclick = () => pmShow(false);
+if ($$('pmCloseT')) $$('pmCloseT').onclick = () => pmShow(false);
 $$('pmRestart').onclick = () => {
   pauseMenu(false);
   if (SIMS.cur.restart) SIMS.cur.restart() /* the simulator's own restart (the PCE: the whole game again) */;

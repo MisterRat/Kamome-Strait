@@ -57,6 +57,8 @@
      sound(SND, { t, set, live, cockpit }): set them each frame
      kbDoc, padDoc, helpBody(box): its doc rows for the help, and how it fills its controls box
      missions, missionPick(it, first): its missions [id, title, what it is, ...] and what picking one does (first: the game just started)
+     training()         its training drills, in the missions' form, for the pause menu's Training tab (a page with that tab:
+                        pmTabT, pmPaneT, trainList); picking one goes to missionPick too
      hcKeys             its Hardcore options (FM.use(key)); the switch takes them all; hcChanged() after the player changes them
      uiItems            its on-screen boxes for the display options [{ id, label, sel, g, sc }]; uiSet(id, on), uiInit() for a box with
                         behaviour of its own (the P-51's flight path guide)
@@ -152,6 +154,7 @@ const SIMS = {
     padDoc: [],
     helpBody: () => {},
     missions: [],
+    training: () => [],
     missionPick: () => reset(),
     hcChanged: () => {},
     voices: () => {},
