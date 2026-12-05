@@ -28,7 +28,7 @@ const TTX_LABEL = {
   KeyV: 'BATTERY',
   KeyR: 'START',
   KeyX: 'EXTING.',
-  KeyF: { cmd: '.50', gun: 'COAX', bow: 'BOW MG' },
+  KeyF: { cmd: '.50', gun: 'MACHINE GUN', ldr: '.50', bow: 'BOW MG' },
   ShiftLeft: 'CLUTCH',
 };
 var TTCH = { fw: 0, tu: 0, lever: 0, ctx: null, rows: [], ok: false };
@@ -101,8 +101,11 @@ function tankTouchUI() {
   TTCH.rows = tpxRows(c)
     .filter((r) => r[1] !== 'click' && (FM.on || !/\(Hardcore\)/.test(r[2])) /* Hardcore's own buttons only with Hardcore on */)
     .map((r) => ({ key: r[1], label: lab(r[1]), hold: !!r[3] }));
-  /* the other trigger, held (the coax, the .50, the clutch) when FIRE is the main one */
-  if (T && T[0] && T[2] && T[0] !== T[2]) TTCH.rows.unshift({ key: T[0], label: lab(T[0]), hold: true });
+  /* FIRE is the station's main trigger (Space: the main gun, the order, the load; at the driver's the clutch, with Hardcore's gearbox);
+     the other trigger is a button, held (the machine gun, the .50; the driver's starter) */
+  const mi = c === 'drv' ? 0 : T && T[0] === 'Space' ? 0 : 2,
+    oth = T && T[2 - mi] && T[2 - mi] !== T[mi] ? T[2 - mi] : null;
+  if (oth && (c !== 'drv' || FM.on)) TTCH.rows.unshift({ key: oth, label: lab(oth), hold: true });
   const box = document.getElementById('tCtx');
   if (box)
     box.querySelectorAll('.tb').forEach((el, i) => {
@@ -111,7 +114,7 @@ function tankTouchUI() {
       el.style.display = r ? '' : 'none';
     });
   const fb = document.getElementById('tFire'),
-    fk = T ? T[2] || (c === 'drv' && !FM.use('gearbox') ? null : T[0]) : null /* the clutch only with Hardcore's gearbox */;
+    fk = T ? (c === 'drv' ? (FM.use('gearbox') ? T[0] : null) /* the clutch only with Hardcore's gearbox */ : T[mi] || T[2 - mi]) : null;
   TTCH.fire = fk;
   if (fb) {
     fb.innerHTML = fk ? (c === 'gun' ? 'FIRE' : c === 'cmd' ? 'GIVE' : c === 'ldr' ? 'LOAD' : fk === 'ShiftLeft' ? 'CLUTCH' : 'FIRE') : '';

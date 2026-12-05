@@ -148,14 +148,20 @@ function gsightHud() {
     g.stroke();
   }
 }
-/* the gunner's (and the loader's) readout: the round in the in-game gun, the call, the racks, the stabilizer */
+/* the gunner's (and the loader's) readout, in plain words (the user's, 2026-12-05): what is in the main gun, the round called next,
+   the rounds left of each kind (the loader: those in the ready rack, quick to reach), the machine gun's rounds, the stabilizer, the mouse */
+const GS_NAME = { AP: 'ARMOUR-PIERCING (AP)', HE: 'HIGH-EXPLOSIVE (HE)', SMK: 'SMOKE' };
 function gsightText() {
-  const L = (id) => id + ' ' + G75.ready[id] + '/' + G75.floor[id];
+  const n = (id) => G75.ready[id] + G75.floor[id],
+    ldr = STATION.stn === 3;
   return (
-    (G75.loaded ? '<b style="color:#9fe39a">' + G75.loaded + ' UP</b>' : G75.loading ? 'LOADING <b>' + G75.loading + '</b> ' + Math.max(0, G75.load).toFixed(1) + ' s' : '<b style="color:#ff8a6a">EMPTY</b>') +
-    ' &middot; CALL <b>' + G75.call + '</b> (Q/E) &middot; ready/floor ' + ['AP', 'HE', 'SMK'].map(L).join(' ') +
-    ' &middot; .30 ' + G75.coax.n +
-    ' &middot; STAB ' + (G75.stab ? 'ON' : 'OFF') + ' (Z)' +
-    (STATION.stn === 2 ? ' &middot; ' + (document.pointerLockElement === cv ? 'Space / click fire, F / right coax' : 'CLICK TO LAY THE GUN') : '')
+    'MAIN GUN: ' +
+    (G75.loaded ? '<b style="color:#9fe39a">' + GS_NAME[G75.loaded] + ' LOADED</b>' : G75.loading ? 'LOADING <b>' + GS_NAME[G75.loading] + '</b> ' + Math.max(0, G75.load).toFixed(1) + ' s' : '<b style="color:#ff8a6a">EMPTY</b>') +
+    ' &middot; NEXT ROUND <b>' + GS_NAME[G75.call] + '</b> (Q / E change it)' +
+    '<br>ROUNDS LEFT: AP ' + n('AP') + ' &middot; HE ' + n('HE') + ' &middot; SMOKE ' + n('SMK') +
+    (ldr ? ' (in the ready rack, at hand: AP ' + G75.ready.AP + ', HE ' + G75.ready.HE + ', SMOKE ' + G75.ready.SMK + ')' : '') +
+    ' &middot; MACHINE GUN ' + G75.coax.n.toLocaleString('en-US') +
+    ' &middot; STABILIZER ' + (G75.stab ? 'ON' : 'OFF') + ' (Z)' +
+    (STATION.stn === 2 ? '<br>' + (document.pointerLockElement === cv ? 'LEFT CLICK / SPACE: FIRE THE MAIN GUN &middot; RIGHT CLICK / F, HELD: THE MACHINE GUN' : 'CLICK THE VIEW TO AIM WITH THE MOUSE') : '')
   );
 }

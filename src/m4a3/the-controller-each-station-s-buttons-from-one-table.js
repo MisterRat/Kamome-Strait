@@ -3,7 +3,7 @@
    it works everywhere the keyboard does and can never disagree with it. Everywhere:
      left stick   drives her: up the accelerator, down the brakes (stopped, backs her), left / right the laterals (at the map board it
                   moves the cursor)
-     right stick  looks round, the view staying where it is left; a click of it centres the view (at the gunner's sights it lays
+     right stick  looks round, the view staying where it is left; a click of it centres the view (at the gunner's sights it aims
                   the in-game gun, finer in the narrow sights)
      LB / RB      the station before / after (from the chase view: back to the station)
      Y the camera (shared), Back the pause menu, Start restarts, L3 the manual; both bumpers held 1.5 s bail out (shared)
@@ -51,13 +51,14 @@ const TPX = {
     [0, 'Digit5', 'next view: the periscope over the bow gun'],
   ],
 };
-/* the triggers at each station: [LT key, what, RT key, what] */
+/* the triggers at each station: [LT key, what, RT key, what]; the same everywhere (the user's, 2026-12-05): the left trigger the
+   station's main job (the main gun, the order, the load), as the mouse's left button; the right trigger the machine gun, as its right */
 const TPX_TRIG = {
   chase: null,
-  cmd: ['KeyF', 'the .50, held (head out)', 'Space', 'give the order chosen / begin the drill'],
+  cmd: ['Space', 'give the order chosen', 'KeyF', 'the .50 machine gun, held (head out)'],
   map: null,
-  gun: ['KeyF', 'the coax, held', 'Space', 'fire the 75'],
-  ldr: ['KeyF', 'the .50, held (head out)', 'Space', 'the loader: take the round, ram it, close the breech'],
+  gun: ['Space', 'fire the main gun', 'KeyF', 'the machine gun, held'] /* as the mouse: left the main gun, right the machine gun */,
+  ldr: ['Space', 'load: take the round, ram it, close the breech', 'KeyF', 'the .50 machine gun, held (head out)'],
   drv: ['ShiftLeft', 'clutch, held (Hardcore)', 'KeyR', 'starter, held (Hardcore)'] /* R3 centres the view now */,
   bow: ['KeyF', 'the bow gun, held', 'KeyF', 'the bow gun, held'],
 };
@@ -143,7 +144,7 @@ function tankPad(gp, edge, held, dt) {
 }
 /* the controls box's controller lines, from the table */
 function tankPadHelp(c) {
-  const L = ['<b>L-stick</b> ' + (c === 'map' ? 'the cursor' : 'drives') + ' &middot; <b>R-stick</b> ' + (c === 'gun' ? 'lays the 75' : 'looks round') + ' &middot; <b>LB / RB</b> station'],
+  const L = ['<b>L-stick</b> ' + (c === 'map' ? 'the cursor' : 'drives') + ' &middot; <b>R-stick</b> ' + (c === 'gun' ? 'aims the main gun' : 'looks round') + ' &middot; <b>LB / RB</b> station'],
     T = TPX_TRIG[c];
   if (T) L.push([T[0] ? '<b>LT</b> ' + T[1] : '', T[2] && T[2] !== T[0] ? '<b>RT</b> ' + T[3] : ''].filter(Boolean).join(' &middot; '));
   const t = tpxRows(c).map((r) => '<b>' + TPX_SLOT[r[0]] + '</b> ' + r[2].replace(/ \(.*\)$/, '').replace(/:.*$/, ''));
