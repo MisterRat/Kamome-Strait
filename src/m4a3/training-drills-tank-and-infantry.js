@@ -9,6 +9,7 @@
 DRILLS.push(
   {
     id: 'squad',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 1,
     title: 'Tank and squad',
     what: 'One squad leads across the field to the practice cave; when its fire port pins them their leader phones you: give the fire command on THE INFANTRY\'S TARGET (G twice). Stay with them.',
@@ -38,6 +39,7 @@ DRILLS.push(
   },
   {
     id: 'blowtorch',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 1,
     title: 'Blowtorch and Corkscrew',
     what: 'Hold the practice cave\'s fire port quiet (fire commands, coax and HE) while the squad works round into its dead angle and onto the bank above, to seal it.',

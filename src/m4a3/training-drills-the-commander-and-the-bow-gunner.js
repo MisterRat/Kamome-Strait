@@ -40,6 +40,7 @@ function f50Show(on) {
 DRILLS.push(
   {
     id: 'firecmd',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 1,
     title: 'Fire commands',
     what: 'Five boards, 400 to 1,200 yd, one at a time: give the fire command on each (G twice: the gunner) and correct the gunner until it is down.',
@@ -74,6 +75,7 @@ DRILLS.push(
   },
   {
     id: 'orders',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 1,
     title: 'Driving orders',
     what: 'Bring her to the board 300 yd down range and stop beside it, by your orders to the driver (G) or a route on the map board (1 three times).',
@@ -95,6 +97,7 @@ DRILLS.push(
   },
   {
     id: 'fifty',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 1,
     title: 'The .50',
     what: 'Head out (or the loader, 3 twice): knock down four boards at 150 to 350 yd with the .50 (F held, where you look); engage the sleeve a P-51 tows low across the range; then, fired on, get down and button up.',
@@ -177,6 +180,7 @@ DRILLS.push(
   },
   {
     id: 'wallfire',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 5,
     title: 'Wall fire',
     what: 'At the periscope (5 twice): she moves up on the far wall at a walking pace; hose its three panels in bursts with the bow gun (F held).',

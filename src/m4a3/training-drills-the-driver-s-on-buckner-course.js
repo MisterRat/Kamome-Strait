@@ -73,6 +73,7 @@ function crsBox(D) {
 DRILLS.push(
   {
     id: 'course',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 4,
     title: 'Driving course',
     what: 'Buckner Course end to end: the ditch, the step, the slope, the wall gap, the paddy and the terraces. Time, collisions, stalls.',
@@ -82,6 +83,7 @@ DRILLS.push(
   },
   {
     id: 'buttoned',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 4,
     title: 'Buttoned up',
     what: 'The course again, buttoned up: drive it on the M6 periscope only.',
@@ -91,6 +93,7 @@ DRILLS.push(
   },
   {
     id: 'hulldown',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 4,
     title: 'Hull-down',
     what: 'A target board 290 m beyond the berm: bring her up it until only the turret shows over its crest, and stop.',

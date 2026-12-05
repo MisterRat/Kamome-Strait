@@ -83,4 +83,4 @@ for (const k of ['art', 'mort'])
   ]);
 /* the training drills, for the pause menu's Training tab (SIMS training()): each starts free play at Camp Buckner and puts her at the
    drill's station (missionPick, 'drill:') */
-SIMS.add({ id: 'm4a3', training: () => DRILLS.map((d) => ['drill:' + d.id, ['', 'Commander', 'Gunner', 'Loader', 'Driver', 'Bow gunner'][d.stn] + ': ' + d.title, d.what, d.stn]) });
+SIMS.add({ id: 'm4a3', training: () => DRILLS.filter((d) => d.sim === 'm4a3').map((d) => ['drill:' + d.id, ['', 'Commander', 'Gunner', 'Loader', 'Driver', 'Bow gunner'][d.stn] + ': ' + d.title, d.what, d.stn]) });

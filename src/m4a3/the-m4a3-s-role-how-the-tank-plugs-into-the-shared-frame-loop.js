@@ -131,6 +131,7 @@ SIMS.add({
     if (started && !paused) tmisStep(dt || 0) /* the mission's goals */;
     if (started && !paused) ngfStep(dt || 0) /* naval gunfire */, fspStep(dt || 0) /* the artillery and the mortars */;
     if (!paused) iphStep(dt || 0);
+    if (!paused) fxStep(dt || 0) /* the shared effects grow, fade and go: the tank never called it, so every flash and puff of smoke stayed */;
   },
   /* at the gunner's sights the mouse lays the in-game gun (the sights piece): a click captures the pointer, then the left button fires the 75
      and the right one, held, the coax */

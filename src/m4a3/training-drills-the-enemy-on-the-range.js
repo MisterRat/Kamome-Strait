@@ -10,6 +10,7 @@ const SPOT_AT = [
 ];
 DRILLS.push({
   id: 'spotgun',
+  sim: 'm4a3',
   stn: 1,
   title: 'Spot the gun',
   what: 'A hidden 47 mm opens fire on her from somewhere down range: find its flash, give the fire command on it (G twice), turn her front to it (G: the driver) and knock it out.',
@@ -46,6 +47,7 @@ DRILLS.push({
                 is knocked out. */
 DRILLS.push({
   id: 'fireport',
+  sim: 'm4a3',
   stn: 2,
   title: 'Fire port',
   what: 'A practice cave 350 yd down range: keep its fire port quiet for a minute with the coax and HE (the squad closing in), and put HE through it.',

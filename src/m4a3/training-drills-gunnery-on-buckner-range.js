@@ -109,6 +109,7 @@ const gBox = (D, extra) => '<b>' + (D.cmd || '') + '</b>' + (D.sense ? '<br>COMM
 DRILLS.push(
   {
     id: 'stationary',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 2,
     title: 'Stationary targets',
     what: 'The range\'s boards, 400 to 1,200 yd: AP on each on the commander\'s fire command, three rounds at most a board.',
@@ -148,6 +149,7 @@ DRILLS.push(
   },
   {
     id: 'moving',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 2,
     title: 'Moving target',
     what: 'A board crossing on its sled at about 550 yd, 9 mph: eight rounds of AP. Lead it.',
@@ -182,6 +184,7 @@ DRILLS.push(
   },
   {
     id: 'battlesight',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 2,
     title: 'Battle sight',
     what: 'Boards pop up at 150 to 350 yd for 12 s each: HE on the battle sight (the cross), as fast as you can. Five of them.',
@@ -222,6 +225,7 @@ DRILLS.push(
   },
   {
     id: 'rangeest',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 2,
     title: 'Range estimation',
     what: 'A board at an unknown range: read it with the reticle (a tank front is 3 m across), Q / E set your estimate, Space reports it. Five.',
@@ -263,6 +267,7 @@ DRILLS.push(
   },
   {
     id: 'stabilizer',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 2,
     title: 'Stabilizer',
     what: 'The driver brings her toward the firing line at a walk: keep the gun on the board at 800 yd; at DRIVER STOP, fire within 4 s.',
@@ -302,6 +307,7 @@ DRILLS.push(
   },
   {
     id: 'loading',
+    sim: 'm4a3' /* the tank's (the Kamome page holds the PCE's drills too) */,
     stn: 3,
     title: 'Loading drill',
     what: 'Eight rounds called against the clock while the gunner fires them at the 600 yd board: take each (Space) and ram it home.',
