@@ -94,12 +94,19 @@ function g75Lay(dt) {
   const want = Math.max(-12 * D2R_, Math.min(25 * D2R_, G75.stab ? G75.elW - DRV.pitch : G75.elW));
   TANK.elev += Math.max(-er * dt, Math.min(er * dt, want - TANK.elev));
 }
+/* THE STABILIZER (the user's, 2026-12-05). The real one (the Westinghouse gyrostabilizer, elevation only) holds the gun's elevation in
+   the world while the hull pitches: on the move the breech bobs up and down in the turret, and the loader must time each round to it.
+   Hardcore: the gunner's switch (Z); with it on and her moving, the loader works at 60% of his pace (G75_STAB_LOAD: an estimate from the
+   crews' accounts, which say it slowed and endangered him; no figure survives); off, the gun rides with the hull and he loads at his
+   own pace. The game: always on, no switch, no penalty. */
+const G75_STAB_LOAD = 0.6;
+const g75LoadRate = () => (FM.on && G75.stab && Math.abs(DRV.v) > 0.5 ? G75_STAB_LOAD : 1);
 /* the loader: the round called, from the ready rack if it has one, else from the floor; between shots he refills the ready rack */
 function g75Loader(dt) {
   G75.last += dt;
   if (TDMG && TDMG.gun) return void (G75.loading = null) /* the in-game gun out of action (the damage piece) */;
   if (G75.loading) {
-    if ((G75.load -= dt) <= 0) {
+    if ((G75.load -= dt * g75LoadRate()) <= 0) {
       G75.loaded = G75.loading;
       G75.loading = null;
       say75('LOADER', 'UP');
@@ -281,6 +288,7 @@ function g75Impact(s, hit) {
 /* each frame: lay the in-game gun, load, fire the coax if held, fly the rounds, recoil back */
 function g75Step(dt) {
   if (!TANK.mesh) return;
+  if (!FM.on && !G75.stab) (G75.stab = true), (G75.elW = TANK.elev + DRV.pitch) /* the game: always on */;
   g75Lay(dt);
   g75Loader(dt);
   g75Coax(dt, G75.coax.on && started && !paused);

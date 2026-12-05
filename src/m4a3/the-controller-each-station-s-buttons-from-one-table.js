@@ -31,7 +31,7 @@ const TPX = {
   ],
   gun: [
     [0, 'Digit2', 'next sight: M10C 1x, 6x, M70F telescope'],
-    [1, 'KeyZ', 'the stabilizer on / off'],
+    [1, 'KeyZ', 'the stabilizer on / off (Hardcore)'],
     [14, 'KeyQ', 'the round to call (AP, HE, smoke)'],
     [15, 'KeyE', 'the round to call'],
   ],
@@ -147,7 +147,9 @@ function tankPadHelp(c) {
   const L = ['<b>L-stick</b> ' + (c === 'map' ? 'the cursor' : 'drives') + ' &middot; <b>R-stick</b> ' + (c === 'gun' ? 'aims the main gun' : 'looks round') + ' &middot; <b>LB / RB</b> station'],
     T = TPX_TRIG[c];
   if (T) L.push([T[0] ? '<b>LT</b> ' + T[1] : '', T[2] && T[2] !== T[0] ? '<b>RT</b> ' + T[3] : ''].filter(Boolean).join(' &middot; '));
-  const t = tpxRows(c).map((r) => '<b>' + TPX_SLOT[r[0]] + '</b> ' + r[2].replace(/ \(.*\)$/, '').replace(/:.*$/, ''));
+  const t = tpxRows(c)
+    .filter((r) => FM.on || !/\(Hardcore\)/.test(r[2]) /* Hardcore's own buttons only with it on */)
+    .map((r) => '<b>' + TPX_SLOT[r[0]] + '</b> ' + r[2].replace(/ \(.*\)$/, '').replace(/:.*$/, ''));
   for (let i = 0; i < t.length; i += 3) L.push(t.slice(i, i + 3).join(' &middot; '));
   return L;
 }

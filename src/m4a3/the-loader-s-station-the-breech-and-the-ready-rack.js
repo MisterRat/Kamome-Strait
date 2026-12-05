@@ -153,7 +153,7 @@ function ldrStep(dt) {
   LDR.g.visible = LDR.br.visible = here;
   if (here) TANK.mesh.material.visible = TANK.tur.material.visible = TANK.gun.material.visible = false;
   else if (!DCOMP.g || !DCOMP.g.visible) TANK.mesh.material.visible = true;
-  if (LDR.ph === 'take' && (LDR.t -= dt) <= 0) (LDR.ph = 'ram'), (LDR.B = barMake({ hc: FM.use('load') }, 0.22));
+  if (LDR.ph === 'take' && (LDR.t -= dt * g75LoadRate()) <= 0) /* the breech bobbing with the stabilizer on the move (Hardcore) */ (LDR.ph = 'ram'), (LDR.B = barMake({ hc: FM.use('load') }, 0.22));
   if (LDR.ph === 'fumble' && (LDR.t -= dt) <= 0) (LDR.ph = 'ram'), (LDR.B = barMake({ hc: FM.use('load') }, 0.22));
   if (LDR.ph === 'ram') barStep(LDR.B, dt);
   if (!here && LDR.ph !== 'idle') {

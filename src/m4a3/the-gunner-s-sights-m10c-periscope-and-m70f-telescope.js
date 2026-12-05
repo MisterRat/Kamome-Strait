@@ -161,7 +161,7 @@ function gsightText() {
     '<br>ROUNDS LEFT: AP ' + n('AP') + ' &middot; HE ' + n('HE') + ' &middot; SMOKE ' + n('SMK') +
     (ldr ? ' (in the ready rack, at hand: AP ' + G75.ready.AP + ', HE ' + G75.ready.HE + ', SMOKE ' + G75.ready.SMK + ')' : '') +
     ' &middot; MACHINE GUN ' + G75.coax.n.toLocaleString('en-US') +
-    ' &middot; STABILIZER ' + (G75.stab ? 'ON' : 'OFF') + ' (Z)' +
+    (FM.on ? ' &middot; STABILIZER ' + (G75.stab ? 'ON' : 'OFF') + ' (Z)' + (G75.stab && Math.abs(DRV.v) > 0.5 ? ': LOADING SLOWER ON THE MOVE' : '') : '') /* Hardcore's switch */ +
     (STATION.stn === 2 ? '<br>' + (document.pointerLockElement === cv ? 'LEFT CLICK / SPACE: FIRE THE MAIN GUN &middot; RIGHT CLICK / F, HELD: THE MACHINE GUN' : 'CLICK THE VIEW TO AIM WITH THE MOUSE') : '')
   );
 }
