@@ -2579,5 +2579,35 @@
   "notes": [
    "Yellow, a single flotation tube round a fabric floor, the CO2 bottle on its side, the sea anchor's line; the pilot sitting in it."
   ]
+ },
+ {
+  "id": "us-lcrs",
+  "file": "US_LCR-S_rubber_landing_boat",
+  "title": "LCR(S) rubber landing boat with a landing party: the submarine's landing party mission",
+  "kind": "boat",
+  "game": "ss301",
+  "fwd": "+x",
+  "make": "return __bake(MODELS.get('us-lcrs'));",
+  "type": "Landing Craft, Rubber (Small), seven men",
+  "ref": [
+   [
+    "Length",
+    3.66,
+    "12 ft (LCR(S): Landing Craft, Rubber, Small; seven men)"
+   ],
+   [
+    "Beam",
+    1.83,
+    "6 ft"
+   ],
+   [
+    "Height",
+    null,
+    "the men sitting in it: not compared"
+   ]
+  ],
+  "notes": [
+   "Dark grey-black rubber, a tube round a floor; six raiders on the tubes paddling and the coxswain aft, faces blackened."
+  ]
  }
 ]

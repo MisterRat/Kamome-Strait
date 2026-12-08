@@ -236,7 +236,7 @@ function subHelpBox() {
   SUBH.ctx = key;
   const kb = {
     chase: ['<b>W / S</b> one bell ahead / astern &middot; <b>A / D</b> come left / right', '<b>Z</b> dive &middot; <b>X</b> surface &middot; <b>PgDn / PgUp</b> ordered depth &middot; <b>G</b> go deep', '<b>1-7</b> stations &middot; <b>Home / End</b> time faster / normal'],
-    bridge: ['<b>W / S</b> bells &middot; <b>A / D</b> course &middot; <b>Z</b> dive (the bridge is cleared)', '<b>1</b> again: the lookout, the binoculars'],
+    bridge: ['<b>W / S</b> bells &middot; <b>A / D</b> course &middot; <b>Z</b> dive (the bridge is cleared)' + (SUBM.id === 'landing' ? ' &middot; <b>Space</b> launch the boat' : ''), '<b>1</b> again: the lookout, the binoculars'],
     dive: ['<b>T</b> take the planes &middot; <b>R / F</b> rise / dive, held', '<b>PgDn / PgUp</b> ordered depth &middot; <b>V</b> vents &middot; <b>X</b> surface' + (FM.use('dive') ? ' &middot; Hardcore: open the vents yourself (V)' : '')],
     eng: ['<b>W / S</b> the bells &middot; <b>B</b> engines on propulsion / charge'],
     scope: ['<b>R</b> up / down scope &middot; <b>Q / E</b> or drag: train it &middot; <b>L</b> low / high power', (SREC.on ? '<b>Space</b> PHOTOGRAPH what is in the field' : '<b>Space</b> MARK (bearing, and range on a ship)') + ' &middot; <b>F</b> FIRE the salvo', '<b>2</b> again: the conning tower &middot; <b>3</b> the TDC'],

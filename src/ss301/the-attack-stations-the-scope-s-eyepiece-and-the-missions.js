@@ -34,6 +34,7 @@ function subKeyStation(e) {
     if (c === 'PageUp' || c === 'PageDown') return (SGUN.rng = Math.max(200, Math.min(14000, SGUN.rng + (c === 'PageUp' ? 200 : -200)))), true;
   }
   if (s === 7 && STATION.sub === 1 && SMINE.on && c === 'KeyF') return smineLay(), true;
+  if (s === 1 && c === 'Space' && SUBM.id === 'landing') return slpKey(), true;
   if (s === 9 && c === 'Space') return subContactReport(), true;
   if (s === 4) {
     if (c === 'Space') return sndMark(STATION.sub === 1), true;
@@ -244,6 +245,7 @@ function subMission(id) {
   if (id === 'wolf') return swpMission();
   if (id === 'lifeguard') return slgMission();
   if (id === 'recon') return srecMission();
+  if (id === 'landing') return slpMission();
   if (id === 'convoy' || id === 'night' || id === 'hold') return subConvoyMission(id);
   const [x, z] = subOpenSea();
   /* the boat at periscope depth, heading north; the maru crossing ahead from the west, 7,000 yd off, 50 deg on the starboard bow */
@@ -286,6 +288,7 @@ function subMissionTick(dt) {
   if (SUBM.id === 'wolf') return swpTick(dt);
   if (SUBM.id === 'lifeguard') return slgTick(dt);
   if (SUBM.id === 'recon') return srecTick();
+  if (SUBM.id === 'landing') return slpTick(dt);
   if (SUBM.id !== 'lone' && SUBM.id !== 'zig' && SUBM.id !== 'gun') return subConvoyTick(dt);
   const live = SHIPPING.L.filter((s) => s.t && !s.t.dead);
   if (!live.length) {
@@ -325,6 +328,7 @@ SIMS.add({
     swpReset();
     slgReset();
     srecReset();
+    slpReset();
     if (document.getElementById('subDeb')) document.getElementById('subDeb').style.display = 'none';
     SUBM.deb = null;
     airReset();
