@@ -64,7 +64,7 @@ SIMS.add({
   canStep: () => started && !SUBP.lost,
   step: (h) => {
     subInput(h);
-    for (let k = 0; k < (SUBP.tc || 1); k++) subStep(h), attackStep(h), subAswStep(h), sndStep(h) /* time compression: her own systems run faster */;
+    for (let k = 0; k < (SUBP.tc || 1); k++) subStep(h), attackStep(h), subAswStep(h), sndStep(h), subBaseStep(h), gunStep(h) /* time compression: her own systems run faster */;
   },
   pose: () => (subPose(), subLost()),
   below: () => true /* the inside stations are below the waterline */,
@@ -119,6 +119,7 @@ SIMS.add({
     subReset();
     SUB.s.sinking = SUB.s.sunk = false;
     SUBIN.build(SUB.s.m);
+    SUBB.moored = true /* her lines out to the tender */;
     SUB.s.m.userData.player = true /* her near form always (her own deck from the bridge) */;
   },
   ready: () => {
@@ -185,6 +186,7 @@ SIMS.add({
     ['sTrR', 'train the periscope right, held', ['KeyE'], null],
     ['tcUp', 'time faster (x2 to x16)', ['Home'], null],
     ['rig', 'rig for depth charge and silent running', ['KeyM'], null],
+    ['reply', 'answer the challenge (at the pass)', ['KeyJ'], null],
     ['tcDn', 'time normal', ['End'], null],
     ['rise', 'planes to rise, held (diving station)', ['KeyR'], null],
     ['sink', 'planes to dive, held (diving station)', ['KeyF'], null],
@@ -208,6 +210,7 @@ SIMS.add({
     split: () => subSplit(),
     tcUp: () => subTC(1),
     rig: () => subRig(),
+    reply: () => subChallengeReply(),
     tcDn: () => subTC(-1),
     planes: () => ((SUBP.manual = !SUBP.manual), subSay(SUBP.manual ? 'YOU HAVE THE PLANES (R RISE, F DIVE)' : 'THE DIVING OFFICER HAS THE PLANES', 'DIVING STATION')),
     ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ['st' + n, () => STATION.take(n)])),

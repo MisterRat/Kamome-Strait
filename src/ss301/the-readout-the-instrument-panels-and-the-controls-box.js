@@ -19,6 +19,10 @@ function subOnce(k) {
 function subInput(h) {
   const tu = kb('rollR') - kb('rollL');
   if (tu) SUBP.crs = (((SUBP.crs + tu * 6 * h) % 360) + 360) % 360;
+  if (camMode == 1 && STATION.stn === 8) {
+    const tr = kb('sTrR') - kb('sTrL');
+    if (tr) (viewYaw += (tr * 25 * h * Math.PI) / 180), (viewHold = true);
+  }
   if (camMode == 1 && STATION.stn === 4) {
     const tr = kb('sTrR') - kb('sTrL');
     if (tr) SNR.brg = (SNR.brg + tr * 30 * h + 360) % 360;
@@ -226,7 +230,7 @@ function subPanel() {
 /* ---- the controls box (H) ---- */
 function subHelpBox() {
   const v = camMode == 1 ? STATION.view() : null,
-    c = !v ? 'chase' : STATION.stn === 5 ? 'dive' : STATION.stn === 6 ? 'eng' : STATION.stn === 2 ? (STATION.sub === 0 ? 'scope' : 'ct') : STATION.stn === 3 ? 'tdc' : STATION.stn === 7 ? 'tubes' : STATION.stn === 4 ? (STATION.sub ? 'radar' : 'sound') : 'bridge',
+    c = !v ? 'chase' : STATION.stn === 5 ? 'dive' : STATION.stn === 6 ? 'eng' : STATION.stn === 2 ? (STATION.sub === 0 ? 'scope' : 'ct') : STATION.stn === 3 ? 'tdc' : STATION.stn === 7 ? 'tubes' : STATION.stn === 4 ? (STATION.sub ? 'radar' : 'sound') : STATION.stn === 8 ? 'gun' : STATION.stn === 9 ? 'radio' : 'bridge',
     key = c + (FM.on ? 'h' : '');
   if (key === SUBH.ctx) return;
   SUBH.ctx = key;
@@ -240,6 +244,8 @@ function subHelpBox() {
     tdc: ['<b>J</b> you / the operator set it &middot; <b>[ ]</b> speed &middot; <b>; \'</b> course &middot; <b>, .</b> range', '<b>Backspace</b> salvo size &middot; <b>F</b> FIRE'],
     tubes: ['The torpedomen reload by themselves &middot; <b>7</b> again: the after room'],
     sound: ['<b>Q / E</b> train &middot; <b>Space</b> sound bearing to the TDC &middot; <b>R</b> one ping (they hear it)', '<b>M</b> rig for depth charge &middot; <b>4</b> again: the radar'],
+    gun: ['<b>Q / E</b> or drag: train &middot; <b>PgUp / PgDn</b> range &middot; <b>F / Space</b> fire', 'Surfaced only; the crew takes 25 s to man the gun'],
+    radio: ['<b>Space</b> send a contact report on the TDC\'s target (the enemy hears it)'],
     radar: ['<b>Q / E</b> train &middot; <b>Space</b> range and bearing to the TDC (surfaced or at radar depth)'],
   }[c];
   const tail = '<b>' + kbText('camera') + '</b> ' + (camMode == 1 ? 'chase view' : 'to the station') + ' &middot; <b>' + kbText('pause') + '</b> menu';
@@ -250,12 +256,15 @@ SIMS.add({
   kbDoc: [
     ['Conn', ['thrUp', 'thrDn', 'rollL', 'rollR'], 'the bells, and the ordered course the helmsman steers', 0],
     ['Dive and surface', ['dive', 'surface', 'deeper', 'shallower', 'goDeep'], 'the diving alarm takes her to the ordered depth (periscope depth, 60 ft, unless ordered)', 0],
-    ['Stations', ['st1', 'st2', 'st3', 'st4', 'st5', 'st6', 'st7'], 'press again for the next view', 0],
+    ['Stations', ['st1', 'st2', 'st3', 'st4', 'st5', 'st6', 'st7', 'st8', 'st9'], 'press again for the next view', 0],
     ['Periscope (2)', 'R up / down scope &middot; Q / E (held) or drag: train it &middot; L low / high power &middot; Space MARK &middot; F FIRE', 'every second up is counted', 0],
     ['TDC (3)', 'J the operator / you &middot; [ ] target speed &middot; ; \' course &middot; , . range &middot; Backspace salvo size &middot; F FIRE', '', 0],
     ['Time', ['tcUp', 'tcDn'], 'back to normal by itself near a contact', 0],
     ['Sound and radar (4)', 'Q / E train &middot; Space the bearing (radar: and range) to the TDC &middot; R one ping (sound)', '4 again: the radar', 0],
     ['Depth charges', ['rig'], 'a minute to rig; she is quieter and the harm spreads less', 0],
+    ['The deck gun (8)', 'Q / E or drag train &middot; PgUp / PgDn the range &middot; F or Space fires', 'surfaced only', 0],
+    ['Radio (9)', 'Space sends a contact report on the TDC\'s target', 'the enemy\'s direction finders hear it', 0],
+    ['The pass', ['reply'], 'the signal station challenges her at the pass', 0],
     ['Diving station (5)', ['planes', 'rise', 'sink', 'vents'], 'the diving officer has the planes unless you take them', 0],
     ['Maneuvering (6)', ['split'], 'surfaced: the engines on propulsion or charging the battery', 0],
     ['Camera', ['camera', 'clear'], '', 0],

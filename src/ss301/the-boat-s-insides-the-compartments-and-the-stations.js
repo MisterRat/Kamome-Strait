@@ -131,6 +131,7 @@ const SUBIN = (() => {
   let mesh = null;
   return {
     STN,
+    P /* its parts: other pieces add theirs before she is first built (the radio room, R5) */,
     F,
     DECK,
     CTD,

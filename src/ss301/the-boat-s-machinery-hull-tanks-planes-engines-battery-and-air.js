@@ -84,6 +84,7 @@ function subReset() {
 const subHdgDeg = () => ((((-SUB.hdg * 180) / Math.PI) % 360) + 360) % 360;
 /* the engine order: one bell ahead (+1) or astern (-1) */
 function subBell(k) {
+  if (typeof SUBB !== 'undefined' && SUBB.moored) subUnmoor() /* the first bell takes in the lines */;
   const b = Math.max(0, Math.min(SUBP.BELLS.length - 1, SUBP.bell + k));
   if (b === SUBP.bell) return;
   SUBP.bell = b;

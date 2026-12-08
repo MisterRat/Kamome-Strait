@@ -30,7 +30,7 @@ function subAswReset() {
   SUBP.rigT = 0;
   SUBP.shake = 0;
 }
-const gmK = () => (FM.on ? 1 : 0.5) /* the enemy's chances: game mode halves them */;
+const gmK = () => (FM.on ? 1 : 0.5) * (SASW.df !== undefined && SUBP.t - SASW.df < 1800 ? 1.5 : 1) /* the enemy's chances: game mode halves them; sharper for half an hour after she transmits */;
 /* a convoy: n merchants, e escorts, its guide at (x, z) on base course yw (her bow (cos yw, 0, -sin yw)) at v m/s, zigzag plan */
 function convoyMake(x, z, yw, v, n, e, zig) {
   const C = { yw, v, ships: [], esc: [] },

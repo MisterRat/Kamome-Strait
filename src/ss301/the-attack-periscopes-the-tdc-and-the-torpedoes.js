@@ -235,6 +235,7 @@ function tubeShot(off, end) {
       if (what === 'hit') {
         STUBE.hits++;
         if (ship && ship.esc && ship.dead) SASW.kills++;
+        if (ship && ship.dead) subSunk(ship);
         subAswAlarm(t.fx, t.fz, 'TORPEDO HIT: THE ESCORTS WILL BE COMING');
       }
       const m = { hit: 'TORPEDO HIT! ' + (ship ? (ship.dead ? 'SHE IS GOING DOWN' : 'SHE IS HURT') : ''), dud: 'A DUD: IT STRUCK AND DID NOT GO OFF', 'run out': 'A TORPEDO RAN OUT: A MISS' }[what];

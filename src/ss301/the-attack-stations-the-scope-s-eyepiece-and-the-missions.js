@@ -26,6 +26,11 @@ function subKeyStation(e) {
   if (s === 2 || s === 3) {
     if (c === 'KeyF') return tdcFire(), true;
   }
+  if (s === 8) {
+    if (c === 'KeyF' || c === 'Space') return gunFire(), true;
+    if (c === 'PageUp' || c === 'PageDown') return (SGUN.rng = Math.max(200, Math.min(14000, SGUN.rng + (c === 'PageUp' ? 200 : -200)))), true;
+  }
+  if (s === 9 && c === 'Space') return subContactReport(), true;
   if (s === 4) {
     if (c === 'Space') return sndMark(STATION.sub === 1), true;
     if (c === 'KeyR' && STATION.sub === 0) return sndPing(), true;
@@ -136,6 +141,8 @@ function scopeOverlay() {
 /* the attack panels: the TDC (3), the conning tower's summary (2), the tubes (7) */
 function subPanelAtt(kind, g, dial) {
   if (kind === 'sound' || kind === 'radar') return sndPanel(kind, g);
+  if (kind === 'gun') return gunPanel(g);
+  if (kind === 'radio') return radioPanel(g);
   const tr = tdcTrack(),
     E = TDC.est ? tdcEnd() : null;
   g.textAlign = 'left';
@@ -188,6 +195,7 @@ function subTCguard() {
 const SUBM = { id: 'free', done: false, t: 0 };
 const SUB_MIS = [
   ['free', 'Free Play: Submarine Base Lockwood', 'Alongside the tender in the lagoon. Take her out through the pass, dive, practise. No enemy.', 1],
+  ['patrol', 'War patrol', 'The main game. From alongside Sperry: out through the pass (answer the challenge, J), across to the patrol area on the enemy\'s side (the deepest water, west-south-west), where the Fox reports convoys as they come. Attack, evade, and bring her home alongside the tender for the patrol report and the refit. Time compression: Home / End.', 1],
   ['lone', 'Attack 1: The lone maru', 'At periscope depth on the enemy\'s side of the strait: a Type 2A cargo ship, alone and on a steady course at 9 knots, 7,000 yards off. Approach, mark, fire a spread by the book.', 2],
   ['zig', 'Attack 2: The zigzagging maru', 'A Type 2A by day, zigzagging on plan B about her base course. The TDC can only follow her between the legs: mark often.', 2],
 ];
@@ -210,7 +218,19 @@ function subMission(id) {
   SUBM.id = id;
   SUBM.done = false;
   SUBM.t = 0;
+  SUBB.moored = id === 'free' || id === 'patrol';
   if (id === 'free') return;
+  if (id === 'patrol') {
+    SUBB.area = subOpenSea();
+    SUBB.foxT = 300;
+    const brg = brgOf(SUBB.area[0] - pos.x, SUBB.area[1] - pos.z),
+      nm = Math.round(Math.hypot(SUBB.area[0] - pos.x, SUBB.area[1] - pos.z) / 1852);
+    const oo = 'OPERATION ORDER: PATROL AREA ' + nm + ' MILES BEARING ' + pad3(brg) + ' FROM LOCKWOOD, 10 MILES ROUND. ATTACK ALL ENEMY SHIPPING. RETURN WHEN YOUR TORPEDOES ARE GONE.';
+    subRadio(oo);
+    subLog('Operation order received: patrol area ' + nm + ' miles bearing ' + pad3(brg) + '.');
+    return subSay(oo, 'CAPTAIN');
+  }
+  if (id === 'gun') return subGunMission();
   if (id === 'convoy' || id === 'night' || id === 'hold') return subConvoyMission(id);
   const [x, z] = subOpenSea();
   /* the boat at periscope depth, heading north; the maru crossing ahead from the west, 7,000 yd off, 50 deg on the starboard bow */
@@ -230,7 +250,8 @@ function subMission(id) {
 function subMissionTick(dt) {
   if (SUBM.id === 'free' || SUBM.done) return;
   SUBM.t += dt;
-  if (SUBM.id !== 'lone' && SUBM.id !== 'zig') return subConvoyTick(dt);
+  if (SUBM.id === 'patrol') return;
+  if (SUBM.id !== 'lone' && SUBM.id !== 'zig' && SUBM.id !== 'gun') return subConvoyTick(dt);
   const live = SHIPPING.L.filter((s) => s.t && !s.t.dead);
   if (!live.length) {
     SUBM.done = true;
@@ -255,6 +276,9 @@ SIMS.add({
     tubesReset();
     SHIPPING.clear();
     subAswReset();
+    gunReset();
+    Object.assign(SUBB, { moored: false, chal: 0, chalOK: false, held: false, log: [], sunk: [], area: null, foxT: 0, patrolT: 0 });
+    if (SUBB.refit) subRefit(false);
     SUBM.id = 'free';
     SUBP.tc = 1;
     if (SUBM.wx0) (WX.time = SUBM.wx0), (SUBM.wx0 = null), WX.apply() /* the night mission's dark, given back */;

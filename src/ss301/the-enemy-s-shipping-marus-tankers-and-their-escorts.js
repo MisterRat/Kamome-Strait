@@ -11,7 +11,7 @@ const SHIPPING = (() => {
   const L = [],
     G = {};
   const geo = (id) => G[id] || (G[id] = new GX.Acc().add(MODELS.get(id)).geometry());
-  const LEN = { 'jp-type2a': 137, 'jp-type2tl': 153.5, 'jp-ukuru': 78 };
+  const LEN = { 'jp-type2a': 137, 'jp-type2tl': 153.5, 'jp-ukuru': 78, 'jp-tug': 30 };
   /* the zigzag plans: legs off the base course, as the convoys' plans in the War Instructions (changes of 20 to 40 degrees every few
      minutes; the base course made good) */
   const ZIG = {
