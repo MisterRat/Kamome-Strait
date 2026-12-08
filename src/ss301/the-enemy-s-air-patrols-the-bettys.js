@@ -51,7 +51,7 @@ function airStep(h) {
     if (surf && day && !a.look && r < 12000) (a.look = 1), subSay('AIRCRAFT! A TWIN-ENGINED BOMBER BEARING ' + pad3(brgOf(-dx, -dz)) + '. A BETTY', 'LOOKOUT');
     if (r > 26000) a.sd = a.look = 0;
     /* its search */
-    if (day && a.mode !== 'attack') {
+    if (day && a.mode !== 'attack' && !a.practice) {
       const p = surf && r < 18000 ? 0.25 : showing && r < 3000 ? 0.012 * (Math.abs(SUBP.u) > 1.5 ? 3 : 1) : SUBP.d < 14 && r < 1000 ? 0.003 : 0;
       if (p && Math.random() < p * h * k && (a.mode === 'patrol' || (a.bombs > 0 && a.mode === 'circle' && a.circT < 550))) /* a second run only once it has turned away and come round */ {
         a.mode = 'attack';
@@ -68,7 +68,8 @@ function airStep(h) {
       const ang = Math.atan2(a.p.z - a.dat.z, a.p.x - a.dat.x) + 0.6;
       ((tx = a.dat.x + Math.cos(ang) * 1500), (tz = a.dat.z + Math.sin(ang) * 1500), (alt = 200), (a.v = 80));
       if ((a.circT -= h) <= 0) a.mode = 'patrol';
-    } else {
+    } else if (a.mode === 'pass') ((tx = a.p.x + Math.cos(a.yw) * 2000), (tz = a.p.z - Math.sin(a.yw) * 2000), (alt = a.alt || 300), (a.v = a.vp || 77)) /* a practice run: straight on */;
+    else {
       /* round its convoy, or its point, keeping to the right */
       const C = a.conv && a.conv.guide && !a.conv.guide.t.dead ? a.conv.guide.m.position : { x: a.cx, z: a.cz },
         ang = Math.atan2(a.p.z - C.z, a.p.x - C.x) + 0.35;

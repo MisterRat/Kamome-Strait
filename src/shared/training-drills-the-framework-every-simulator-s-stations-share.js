@@ -14,6 +14,7 @@
      drillTitle(stn)            the list's heading for that station
      drillKeyFirst(code, rep)   its station keys before the drill's own (true: used); drillKeyLast(code, rep) after them
      drillSplit(stn)            the station's own box on the left and the drill on the right, its picture in a box below (the PCE's OOD)
+     drillGraded(id, score, hc) a drill has been graded (Roncador: her qualification cards)
    Normal: quick, forgiving. Hardcore: the real thing (narrower windows, the damage grows while you work, no markers).
    ===================================================================================================================== */
 var DRILLS = [];
@@ -63,6 +64,7 @@ function drillEnd(D, score, lines) {
   DRILL.on = null;
   DRILL.D = null;
   drillReport(d.title, score, lines, D.hc, d.stn, ' COMPLETE. ');
+  SIMS.cur.drillGraded(d.id, Math.max(0, Math.min(100, Math.round(score))), D.hc) /* its qualification record (Roncador's cards) */;
 }
 /* an assessment in the box (a drill's, or the OOD's attack in action): its title, score (0..100) and lines */
 function drillReport(title, score, lines, hc, stn, said, act) {

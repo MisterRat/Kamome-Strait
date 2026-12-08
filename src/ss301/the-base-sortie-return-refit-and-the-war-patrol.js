@@ -119,6 +119,7 @@ function subRefit(on) {
     '<h2 style="margin:0 0 6px;color:#c9a35a;letter-spacing:.08em">PATROL REPORT · USS RONCADOR (SS-301)</h2>' +
     '<div>Patrol time ' + (SUBB.patrolT / 3600).toFixed(1) + ' hours · ' + SUBB.sunk.length + ' ships sunk, ' + tons.toLocaleString() + ' tons · ' + STUBE.fired + ' torpedoes fired, ' + STUBE.hits + ' hits · periscope up ' + Math.round(SCOPE.total) + ' s in all · hull damage ' + Math.round(SUBP.dmg * 100) + '%' + (SUBB.held ? ' · held at the pass' : '') + '</div>' +
     (SUBB.sunk.length ? '<h3 style="margin:10px 0 2px">Sunk</h3>' + SUBB.sunk.map((s) => '<div>' + s[0] + ', ' + s[1].toLocaleString() + ' tons</div>').join('') : '') +
+    '<div style="margin-top:6px">Qualification: ' + squalSummary() + '</div>' +
     '<h3 style="margin:10px 0 2px">Narrative</h3><div style="font-family:monospace;font-size:12px;max-height:180px;overflow:auto">' + (SUBB.log.length ? SUBB.log.join('<br>') : 'No entries.') + '</div>' +
     '<h3 style="margin:10px 0 2px">The refit alongside Sperry</h3><div>Repairs made, the battery charged, the banks at 3,000 psi, fuel and stores aboard, the crew rested at the camp. Load the torpedoes:</div>' +
     '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button data-l="mix">The 1945 mix (mostly Mk 18)</button><button data-l="steam">All Mk 14 / 23 (fast, a wake)</button><button data-l="elec">All Mk 18 (wakeless, slow)</button></div>';

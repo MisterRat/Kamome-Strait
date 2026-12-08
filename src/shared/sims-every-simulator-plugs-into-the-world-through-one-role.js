@@ -83,6 +83,7 @@ const SIMS = {
     drillKeyFirst: () => false,
     drillKeyLast: () => false,
     drillSplit: () => false,
+    drillGraded: () => {},
     step: () => {},
     afterStep: () => {},
     pose: () => {},

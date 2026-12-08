@@ -229,6 +229,7 @@ shared/hud.js
 shared/compass.js
 shared/training-drills-the-framework-every-simulator-s-stations-share.js
 ss301/training-drills-the-boat-s-schools.js
+ss301/qualification-cards-and-the-gunnery-drills.js
 shared/loop.js
 shared/time-of-day-and-weather.js
 shared/runway-lights-edges-centreline-green-thresholds.js

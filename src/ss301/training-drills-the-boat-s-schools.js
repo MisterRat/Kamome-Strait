@@ -181,9 +181,10 @@ DRILLS.push(
 );
 SIMS.add({
   id: 'ss301',
-  training: () => DRILLS.filter((d) => d.sim === 'ss301').map((d) => ['drill:' + d.id, d.title, d.what, d.stn]),
+  training: () => DRILLS.filter((d) => d.sim === 'ss301').map((d) => ['drill:' + d.id, d.title + squalTag(d.id), d.what, d.stn]),
   drillWho: () => 'INSTRUCTOR',
   drillHC: () => FM.on,
   drillSay: (who, txt) => note(who + ': ' + txt),
-  drillTitle: (stn) => ({ 3: 'TDC', 4: 'SOUND', 5: 'DIVING STATION' }[stn] || 'TRAINING'),
+  drillTitle: (stn) => ({ 1: 'THE BRIDGE', 3: 'TDC', 4: 'SOUND', 5: 'DIVING STATION', 8: 'THE GUNS' }[stn] || 'TRAINING') + ' · ' + squalStn(stn),
+  drillGraded: (id, score, hc) => squalRecord(id, score, hc),
 });
