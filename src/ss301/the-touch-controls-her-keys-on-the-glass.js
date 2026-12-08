@@ -34,8 +34,8 @@ function subTouch() {
   STCH.el.style.display = on ? '' : 'none';
   if (!on) return;
   const c = subPadCtx();
-  if (c === STCH.ctx) return;
-  STCH.ctx = c;
+  if (c + SREC.on === STCH.ctx) return;
+  STCH.ctx = c + SREC.on;
   pxRelease('st');
   const L = STCH.el.querySelector('#stL'),
     R = STCH.el.querySelector('#stR');
@@ -47,7 +47,7 @@ function subTouch() {
   if (c === 'aa') left.splice(0, 8, ['FIRE', 'KeyF', 1], ['AHEAD', 'KeyW'], ['DIVE', 'KeyZ'], ['ASTERN', 'KeyS']);
   for (const [t, k, h] of left) L.appendChild(subTouchBtn(t, k, !!h));
   const right = {
-    scope: [['MARK', 'Space'], ['SCOPE', 'KeyR'], ['POWER', 'KeyL'], ['CAMERA', 'KeyC']],
+    scope: [[SREC.on ? 'PHOTO' : 'MARK', 'Space'], ['SCOPE', 'KeyR'], ['POWER', 'KeyL'], ['CAMERA', 'KeyC']],
     tdc: [['AUTO', 'KeyJ'], ['SALVO', 'Backspace'], ['SPEED -', 'BracketLeft'], ['SPEED +', 'BracketRight']],
     sound: [['MARK', 'Space'], ['PING', 'KeyR'], ['◀', 'KeyQ', 1], ['▶', 'KeyE', 1]],
     dive: [['PLANES', 'KeyT'], ['VENTS', 'KeyV'], ['RISE', 'KeyR', 1], ['DIVE', 'KeyF', 1]],

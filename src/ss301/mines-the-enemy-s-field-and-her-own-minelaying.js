@@ -164,10 +164,7 @@ function smineMission() {
   SUB.hdg = -Math.atan2(-U.S.x, U.S.z) /* her bow toward the harbour */;
   q.setFromAxisAngle(SUB.YAX, SUB.hdg);
   Object.assign(SUBP, { mbt: 1, neg: 0, vents: false, bowOut: true, state: 'sub', d: 60 * SUBP.FT - SUBP.DRAUGHT, dOrd: 60, bell: 3, u: 3 * SUBP.KN, crs: subHdgDeg(), trim: 0 });
-  const [px, pz] = U.w(-800, d - 600),
-    pb = SHIPPING.make('jp-ukuru', { x: px, z: pz, yw: Math.atan2(-U.A.z, U.A.x), v: 7 * SUBP.KN, kind: 'escort', name: 'PATROL BOAT' });
-  pb.patrol = { u0: -2500, u1: 2500, d: d - 600 };
-  pb.esc = { mode: 'screen', off: [0, 0], datum: null, pingT: 4, lost: 0, runs: 0, gunT: 0, conv: null } /* it hunts as the escorts do (no convoy: its beat) */;
+  smPatrol(d - 600);
   const [a, b] = SMINE.line,
     ent = U.w(0, 0),
     rb = (p) => pad3(brgOf(p[0] - ent[0], p[1] - ent[1])),
@@ -176,9 +173,18 @@ function smineMission() {
   subRadio(oo);
   subSay(oo, 'CAPTAIN');
 }
-function smineTick() {
-  if (SUBM.id !== 'mines' || SUBM.done) return;
-  /* the patrol boat: back and forth across the approach */
+/* a patrol boat off Port Ugaki: back and forth across the approach, d out from the entrance; it hunts as the escorts do (an escort
+   with no convoy keeps its beat) */
+function smPatrol(d) {
+  const U = smineUgaki(),
+    [px, pz] = U.w(-800, d),
+    pb = SHIPPING.make('jp-ukuru', { x: px, z: pz, yw: Math.atan2(-U.A.z, U.A.x), v: 7 * SUBP.KN, kind: 'escort', name: 'PATROL BOAT' });
+  pb.patrol = { u0: -2500, u1: 2500, d };
+  pb.esc = { mode: 'screen', off: [0, 0], datum: null, pingT: 4, lost: 0, runs: 0, gunT: 0, conv: null };
+  return pb;
+}
+/* each step: the patrol boats turn at the ends of their beat */
+function smPatrolStep() {
   for (const s of SHIPPING.L)
     if (s.patrol && s.t && !s.t.dead) {
       const U = smineUgaki(),
@@ -186,6 +192,10 @@ function smineTick() {
       const along = Math.cos(s.c0) * U.A.x - Math.sin(s.c0) * U.A.z;
       if ((u > s.patrol.u1 && along > 0) || (u < s.patrol.u0 && along < 0)) s.c0 += Math.PI;
     }
+}
+function smineTick() {
+  if (SUBM.id !== 'mines' || SUBM.done) return;
+  smPatrolStep();
   const U = smineUgaki(),
     away = Math.hypot(pos.x - U.O.x, pos.z - U.O.z);
   if (SMINE.left === 0 && away > 15000) {

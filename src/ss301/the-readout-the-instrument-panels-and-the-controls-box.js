@@ -239,7 +239,7 @@ function subHelpBox() {
     bridge: ['<b>W / S</b> bells &middot; <b>A / D</b> course &middot; <b>Z</b> dive (the bridge is cleared)', '<b>1</b> again: the lookout, the binoculars'],
     dive: ['<b>T</b> take the planes &middot; <b>R / F</b> rise / dive, held', '<b>PgDn / PgUp</b> ordered depth &middot; <b>V</b> vents &middot; <b>X</b> surface' + (FM.use('dive') ? ' &middot; Hardcore: open the vents yourself (V)' : '')],
     eng: ['<b>W / S</b> the bells &middot; <b>B</b> engines on propulsion / charge'],
-    scope: ['<b>R</b> up / down scope &middot; <b>Q / E</b> or drag: train it &middot; <b>L</b> low / high power', '<b>Space</b> MARK (bearing, and range on a ship) &middot; <b>F</b> FIRE the salvo', '<b>2</b> again: the conning tower &middot; <b>3</b> the TDC'],
+    scope: ['<b>R</b> up / down scope &middot; <b>Q / E</b> or drag: train it &middot; <b>L</b> low / high power', (SREC.on ? '<b>Space</b> PHOTOGRAPH what is in the field' : '<b>Space</b> MARK (bearing, and range on a ship)') + ' &middot; <b>F</b> FIRE the salvo', '<b>2</b> again: the conning tower &middot; <b>3</b> the TDC'],
     ct: ['<b>F</b> fire &middot; <b>2</b> the periscope &middot; <b>3</b> the TDC &middot; <b>7</b> the torpedo rooms'],
     tdc: ['<b>J</b> you / the operator set it &middot; <b>[ ]</b> speed &middot; <b>; \'</b> course &middot; <b>, .</b> range', '<b>Backspace</b> salvo size &middot; <b>F</b> FIRE'],
     tubes: ['The torpedomen reload by themselves &middot; <b>7</b> again: the after room' + (typeof SMINE !== 'undefined' && SMINE.on ? ' &middot; there <b>F</b> lays a mine' : '')],
