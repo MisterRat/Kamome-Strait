@@ -2,10 +2,12 @@
    THE ANTI-AIRCRAFT GUNS (R5's AA, PLAN_Roncador_SS-301 5.8): station 8 again for the single 40 mm Bofors Mk 3 on the forward gun
    deck, again for the 20 mm Oerlikon on the after one (the model's guns, from her 1945 booklet). Their figures, shells, splashes,
    bursts, tracers and sounds are the PCE's (GSPEC '40s' and '20', the guns' shared parts); the mounts and the Betty are hers.
+   THE MOUNTS are the PCE's own moving ones (PCEM.mounts: the single 40 mm Mk 3 and the 20 mm Mk 4, with their crews), children of her
+   mesh; they turn and elevate as laid, and the player's eye rides the gun (the 40 mm pointer's seat, the 20 mm gunner in its rests).
    THE GUN FOLLOWS THE VIEW: look (drag, the right stick, or the touch drag) and the gun follows at its mount's rates (the 40 mm's
-   handwheels, the free-swinging 20 mm); F, Space, the right trigger or FIRE (held) fires. The ring sight is drawn where the gun
-   points: its rings are the lead for a crossing target at 100, 200 and 300 knots (a Betty attacks at 200), so put a crossing plane
-   on the ring for its speed, ahead of it, and walk the tracer on. Surfaced only; the crews take 15 s to come up.
+   handwheels, the free-swinging 20 mm); F, Space, the right trigger or FIRE (held) fires. The sight is the gun's own cartwheel ring
+   sight (the PCE's): its rings are the lead for a crossing target at 100, 200 and 300 knots (a Betty attacks at 200), so put a
+   crossing plane on the ring for its speed, ahead of it, and walk the tracer on. Surfaced only; the crews take 15 s to come up.
    CUTOUTS: the 40 mm cannot fire aft low over the bridge and the shears, the 20 mm forward low over them.
    AMMUNITION (estimated: a fleet boat's stowage): 40 mm 640 rounds, fed by hand in four-round clips; 20 mm 1,800, in 60-round
    drums (a drum change 7.5 s, game mode half). Refilled at the refit.
@@ -17,8 +19,8 @@
   const F = SUBIN.F,
     yg = 13.75 * 0.3048 /* the gun decks */;
   SUBIN.STN[8].push(
-    { name: 'THE 40 MM (FORWARD GUN DECK)', e: [F(205) - 1.2, yg + 1.55, -0.6], yaw: 0, pitch: 0.3, aa: 0, fov: 65, panel: 'aa' },
-    { name: 'THE 20 MM (AFTER GUN DECK)', e: [F(173) - 0.7, yg + 1.6, 0.35], yaw: Math.PI, pitch: 0.3, aa: 1, fov: 65, panel: 'aa' },
+    { name: 'THE 40 MM (FORWARD GUN DECK)', e: [F(205) - 1.2, yg + 1.55, -0.6], yaw: 0, pitch: 0.3, aa: 0, gm: '40s', fov: 65, panel: 'aa' },
+    { name: 'THE 20 MM (AFTER GUN DECK)', e: [F(173) - 0.7, yg + 1.6, 0.35], yaw: Math.PI, pitch: 0.3, aa: 1, gm: '20', fov: 65, panel: 'aa' },
   );
 }
 const SAA = {
@@ -29,13 +31,13 @@ const SAA = {
   hits: 0,
   down: 0,
   G: [
-    { id: '40s', x: 205, home: 0, cutDir: Math.PI, tr: 0, el: 0.3, ft: 0, al: 8, feedT: 0, mag: 640, cut: false },
+    { id: '40s', x: 205, home: 0, cutDir: Math.PI, tr: 0, el: 0.12, ft: 0, al: 8, feedT: 0, mag: 640, cut: false },
     { id: '20', x: 173, home: Math.PI, cutDir: 0, tr: Math.PI, el: 0.3, ft: 0, rnd: 60, rl: 0, mag: 1800, cut: false },
   ],
 };
 const subAtAA = () => camMode == 1 && !orbitOn && !PHOTO.on && !ROAM.on && STATION.stn === 8 && STATION.sub > 0;
 function saaReset() {
-  for (const g of SAA.G) Object.assign(g, { tr: g.home, el: 0.3, ft: 0, cut: false }, g.id === '20' ? { rnd: 60, rl: 0, mag: 1800 } : { al: 8, feedT: 0, mag: 640 });
+  for (const g of SAA.G) Object.assign(g, { tr: g.home, el: g.id === '20' ? 0.3 : 0.12, ft: 0, cut: false }, g.id === '20' ? { rnd: 60, rl: 0, mag: 1800 } : { al: 8, feedT: 0, mag: 640 });
   SAA.B.length = 0;
   Object.assign(SAA, { man: 0, trig: false, hits: 0, down: 0 });
 }
@@ -106,10 +108,8 @@ function saaStep(h) {
   }
 }
 function saaShot(G, s) {
-  const d = saaDir(G.tr, G.el, new THREE.Vector3()),
-    m = new THREE.Vector3(SUBIN.F(G.x), 13.75 * 0.3048 + 1.2, 0).addScaledVector(d, 1.8),
-    p = SUB.toW(m);
-  SUB.toW(d, true);
+  const d = SUB.toW(saaDir(G.tr, G.el, new THREE.Vector3()), true),
+    p = subMuzzle(G.id);
   d.x += (Math.random() - 0.5) * 2 * s.spread;
   d.y += (Math.random() - 0.5) * 2 * s.spread;
   d.z += (Math.random() - 0.5) * 2 * s.spread;
@@ -133,59 +133,24 @@ function saaHit(a, n) {
 }
 /* each frame: the tracers and the puffs */
 function saaPose(dt) {
+  subGunsPose();
   if (!SAA.trc) SAA.trc = trcMake(300);
   for (const b of SAA.B) trcPut(SAA.trc, b, b.s);
   trcEnd(SAA.trc);
   gunFxStep(dt);
 }
-/* the cartwheel ring sight, drawn where the gun points */
+/* the sight is the gun's own (the PCE's cartwheel ring sights on the mounts: the eye rides them); over the view only the cutout's warning */
 function saaOverlay() {
   let c = document.getElementById('saaOv');
   if (!c) {
-    c = document.createElement('canvas');
+    c = document.createElement('div');
     c.id = 'saaOv';
-    c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;display:none';
+    c.style.cssText = 'position:fixed;left:50%;top:62%;transform:translateX(-50%);pointer-events:none;z-index:4;display:none;font:bold 14px sans-serif;color:#e65a46;text-shadow:0 0 4px #000';
+    c.textContent = 'CUTOUT: THE LINE OF FIRE IS ON THE BRIDGE';
     document.body.appendChild(c);
   }
-  const on = subAtAA() && started && !paused;
-  c.style.display = on ? '' : 'none';
-  if (!on) return;
-  const W = (c.width = innerWidth),
-    H = (c.height = innerHeight),
-    g = c.getContext('2d'),
-    G = SAA.G[STATION.sub - 1],
-    s = GSPEC[G.id],
-    d = SUB.toW(saaDir(G.tr, G.el, new THREE.Vector3()), true),
-    p = cam.position.clone().addScaledVector(d, 1000).project(cam);
-  if (p.z > 1) return;
-  const cx = ((p.x + 1) / 2) * W,
-    cy = ((1 - p.y) / 2) * H,
-    f = H / 2 / Math.tan((cam.fov * Math.PI) / 360),
-    vs = G.id === '20' ? 690 : 760 /* the shell's average speed over the first 1,000 m */;
-  g.strokeStyle = G.cut ? 'rgba(230,90,70,.9)' : 'rgba(250,240,200,.9)';
-  g.lineWidth = 1.6;
-  g.fillStyle = g.strokeStyle;
-  g.font = '11px sans-serif';
-  g.textAlign = 'left';
-  for (const kt of [100, 200, 300]) {
-    const r = Math.tan(Math.asin((kt * 0.5144) / vs)) * f;
-    g.beginPath();
-    g.arc(cx, cy, r, 0, 7);
-    g.stroke();
-    g.fillText(String(kt), cx + r * 0.71 + 3, cy - r * 0.71 - 3);
-  }
-  const R3 = Math.tan(Math.asin((300 * 0.5144) / vs)) * f;
-  g.beginPath();
-  for (let i = 0; i < 4; i++) {
-    const a = (i * Math.PI) / 2;
-    g.moveTo(cx + Math.cos(a) * 6, cy + Math.sin(a) * 6);
-    g.lineTo(cx + Math.cos(a) * R3, cy + Math.sin(a) * R3);
-  }
-  g.stroke();
-  g.beginPath();
-  g.arc(cx, cy, 2.5, 0, 7);
-  g.fill();
-  if (G.cut) (g.textAlign = 'center'), g.fillText('CUTOUT: THE LINE OF FIRE IS ON THE BRIDGE', cx, cy + R3 + 18);
+  const G = subAtAA() && started && !paused ? SAA.G[STATION.sub - 1] : null;
+  c.style.display = G && G.cut ? '' : 'none';
 }
 function saaPanel(g) {
   const G = SAA.G[STATION.sub - 1],

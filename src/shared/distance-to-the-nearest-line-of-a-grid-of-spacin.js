@@ -105,14 +105,15 @@ bool iIs(vec3 c, vec3 k){ return distance(c, k) < 0.012; }
   }
   /* the player's guns as moving parts, children of the ship's mesh (model frame): for each mount an object at its place (o),
      the training carriage (tr, turned by rotation.y from the rest bearing), the elevating guns (el, at the trunnions, rotation.z),
-     the crewman the player replaces (pm) and, where fitted, the pointer's ring sight on its linkage (sg, at the eye) */
-  function mounts(mesh) {
+     the crewman the player replaces (pm) and, where fitted, the pointer's ring sight on its linkage (sg, at the eye). list: another
+     boat's mounts in the same form (Roncador's guns), else hers */
+  function mounts(mesh, list) {
     const mk = (parts) => {
       const a = new GX.Acc();
       a.add(parts, null);
       return new THREE.Mesh(a.geometry(), material);
     };
-    return MNT.map((d) => {
+    return (list || MNT).map((d) => {
       const o = new THREE.Object3D();
       o.matrixAutoUpdate = false;
       o.matrix.copy(d.T);
@@ -160,6 +161,11 @@ bool iIs(vec3 c, vec3 k){ return distance(c, k) < 0.012; }
       }),
     ),
     single40: (k) => single40(k) /* the single 40 mm (Army M1 / Navy Mk 3 type) for small craft */,
+    /* the same guns as moving mounts for another boat (Roncador): their parts split as hers (base, train, elev, pm) and their trunnions */
+    parts40s: () => single40parts(),
+    parts20: (legs) => oer20parts(legs),
+    T40_PIV,
+    O20_PIV,
     oer20pt: () => oer20(true) /* the 20 mm on the four-legged Mk 10 pedestal, for small craft */,
     crew: (x, y, z, yaw, pose, arms) => grab(() => man(x, y, z, yaw, pose, arms)) };
 })();

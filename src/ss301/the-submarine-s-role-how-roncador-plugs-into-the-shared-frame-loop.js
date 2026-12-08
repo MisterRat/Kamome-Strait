@@ -32,8 +32,11 @@ function subBerth() {
 const subFwd = (v) => v.set(-Math.sin(SUB.hdg), 0, -Math.cos(SUB.hdg));
 function subBuild() {
   if (SUB.s) return;
-  SUB.s = SUBS.make('us-roncador', { side: 'us', name: 'USS Roncador', d: 0 });
+  SUB.s = SUBS.make('us-roncador', { side: 'us', name: 'USS Roncador', d: 0, mo: { noGuns: true } });
   SUB.s.player = true /* the player's boat: not one of the world's */;
+  /* her guns as moving mounts (the PCE's way: PCEM.mounts), children of her mesh: SUB.gm by gun ('5in25', '40s', '20') */
+  SUB.gm = {};
+  for (const g of PCEM.mounts(SUB.s.m, MODELS.info('us-roncador').mounts())) SUB.gm[g.id] = g;
 }
 /* each frame: her boat at pos with her heading, depth and trim (SUBS lays her in the sea: its pose runs on HOOKS.tick; s.ext: hers) */
 function subPose() {
@@ -77,6 +80,7 @@ SIMS.add({
       pt = (v.pitch || 0) + viewPitch,
       cp = Math.cos(pt);
     if (v.scope) scopeHead(P);
+    else if (v.gm && SUB.gm && SUB.gm[v.gm]) subGunEye(v.gm, P) /* at a gun: the eye rides the mount */;
     else SUB.toW(P.set(v.e[0], v.e[1], v.e[2]));
     SUB.toW(D.set(cp * Math.cos(yw), Math.sin(pt), -cp * Math.sin(yw)), true);
     /* level the scope's line of sight against her trim: the training handles hold it on the horizon */

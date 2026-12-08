@@ -18,10 +18,10 @@
   /* the radio room, aft of the control room on the starboard side: the receivers' racks and the operator's desk */
   P.push(part(bx(1.6, 1.3, 0.5), 0x4a5650, F(174), DECK + 1.5, 1.7), part(bx(1.6, 0.06, 0.6), 0x6b5a3c, F(174), DECK + 0.85, 1.55));
   for (let i = 0; i < 4; i++) P.push(part(bx(0.34, 0.24, 0.05), 0x22262a, F(174) - 0.6 + i * 0.4, DECK + 1.55, 1.44));
-  SUBIN.STN[8] = [{ name: 'THE 5"/25 DECK GUN', e: [F(150) - 1.2, 7.5 * 0.3048 + 1.65, 0.4], yaw: Math.PI, pitch: 0, gun: true, fov: 50, panel: 'gun' }];
+  SUBIN.STN[8] = [{ name: 'THE 5"/25 DECK GUN', e: [F(150) - 1.2, 7.5 * 0.3048 + 1.65, 0.4], yaw: Math.PI, pitch: 0, gun: true, gm: '5in25', fov: 50, panel: 'gun' }];
   SUBIN.STN[9] = [{ name: 'RADIO ROOM', e: [F(174), DECK + 1.62, 0.2], yaw: -Math.PI / 2, pitch: -0.15, inside: true, fov: 72, panel: 'radio' }];
 }
-const SGUN = { man: 0, rng: 2000, cool: 0, ammo: 120, shells: [], fired: 0, hits: 0 };
+const SGUN = { man: 0, rng: 2000, cool: 0, ammo: 120, shells: [], fired: 0, hits: 0, tr: Math.PI, el: 0.04 };
 const SRAD = { msgs: [] };
 function subRadio(txt) {
   const h = (SUBB.patrolT || SUBP.t) / 3600;
@@ -29,7 +29,7 @@ function subRadio(txt) {
   SRAD.msgs.length = Math.min(SRAD.msgs.length, 12);
 }
 function subGunReset() {
-  Object.assign(SGUN, { man: 0, rng: 2000, cool: 0, ammo: 120, fired: 0, hits: 0 });
+  Object.assign(SGUN, { man: 0, rng: 2000, cool: 0, ammo: 120, fired: 0, hits: 0, tr: Math.PI, el: 0.04 });
   for (const s of SGUN.shells) scene.remove(s.o);
   SGUN.shells.length = 0;
   SRAD.msgs.length = 0;
@@ -43,14 +43,13 @@ function subGunFire() {
   SGUN.cool = FM.on ? S.dt : 3;
   SGUN.ammo--;
   SGUN.fired++;
-  const v = STATION.view(),
-    yw = (v.yaw || 0) - viewYaw,
-    el = gunSE(S, SGUN.rng * 0.9144) + viewPitch * 0.25 /* the pointer's own correction */,
-    spread = S.spread * (FM.on ? 1 : 2 / 3);
-  const D = SUB.toW(new THREE.Vector3(Math.cos(yw), 0, -Math.sin(yw)), true).setY(0).normalize();
+  /* along the gun as it lies (it follows the pointer and trainer at its hand wheels' rates: subGunStep) */
+  const spread = S.spread * (FM.on ? 1 : 2 / 3),
+    p = subMuzzle('5in25'),
+    D = SUB.toW(new THREE.Vector3(Math.cos(SGUN.tr), 0, -Math.sin(SGUN.tr)), true).setY(0).normalize(),
+    el = SGUN.el;
   D.applyAxisAngle(new THREE.Vector3(0, 1, 0), gss() * spread);
-  const p = SUB.toW(new THREE.Vector3(SUBIN.F(150), 7.5 * 0.3048 + 1.4, 0)),
-    vel0 = D.multiplyScalar(Math.cos(el) * S.mv).setY(Math.sin(el + gss() * spread * 0.3) * S.mv);
+  const vel0 = D.multiplyScalar(Math.cos(el) * S.mv).setY(Math.sin(el + gss() * spread * 0.3) * S.mv).add(vel);
   const o = new THREE.Mesh(new THREE.SphereGeometry(0.4, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffd080 }));
   o.position.copy(p);
   scene.add(o);
@@ -62,6 +61,17 @@ function subGunStep(h) {
   if (SGUN.cool > 0) SGUN.cool -= h;
   const want = subAtGun() && !subUnder() && SUBP.d < 1 && SUBP.state === 'surf';
   SGUN.man = want ? Math.min(1, SGUN.man + h / 25) : 0;
+  /* the pointer and trainer lay it where the view looks, at the hand wheels' rates (about 10 degrees a second training, 8 elevating;
+     game mode half as fast again); the elevation is the range's from the table, with the pointer's own correction */
+  if (want) {
+    const v = STATION.view(),
+      k = FM.on ? 1 : 1.5,
+      trT = Math.atan2(Math.sin((v.yaw || 0) - viewYaw), Math.cos((v.yaw || 0) - viewYaw)),
+      elT = Math.max(-0.1, Math.min(0.7, gunSE(GSPEC['5in25'], SGUN.rng * 0.9144) + viewPitch * 0.25)),
+      dtr = Math.atan2(Math.sin(trT - SGUN.tr), Math.cos(trT - SGUN.tr));
+    SGUN.tr += Math.max(-0.175 * k * h, Math.min(0.175 * k * h, dtr));
+    SGUN.el += Math.max(-0.14 * k * h, Math.min(0.14 * k * h, elT - SGUN.el));
+  }
   for (let i = SGUN.shells.length - 1; i >= 0; i--) {
     const s = SGUN.shells[i];
     s.t += h;
@@ -89,6 +99,27 @@ function subGunStep(h) {
       else note('A HIT');
     } else gunSplash(s.p, GSPEC['5in25']);
   }
+}
+/* her guns' mounts: each frame turned to where their guns lie, the crewman the player stands in for hidden while he is there */
+function subGunsPose() {
+  if (!SUB.gm) return;
+  const at = camMode == 1 && !orbitOn && !PHOTO.on && !ROAM.on && STATION.stn === 8 ? STATION.view().gm : null;
+  const lay = { '5in25': [SGUN.tr, SGUN.el], '40s': [SAA.G[0].tr, SAA.G[0].el], 20: [SAA.G[1].tr, SAA.G[1].el] };
+  for (const id in SUB.gm) {
+    const g = SUB.gm[id],
+      [tr, el] = lay[id];
+    g.tr.rotation.y = tr - g.d.ry0;
+    g.el.rotation.z = el;
+    g.pm.visible = at !== id;
+  }
+  SUB.s.m.updateMatrixWorld(true);
+}
+/* a gun's muzzle (world), and the player's eye at it */
+const subMuzzle = (id) => (subGunsPose(), SUB.gm[id].el.localToWorld(new THREE.Vector3(...SUB.gm[id].d.muzzles[0])));
+function subGunEye(id, P) {
+  subGunsPose();
+  const g = SUB.gm[id];
+  return (g.d.eyeEl ? g.el : g.tr).localToWorld(P.set(...g.d.eye));
 }
 function subGunPanel(g) {
   g.textAlign = 'left';

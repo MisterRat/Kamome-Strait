@@ -22,14 +22,14 @@ const SUBS = (() => {
     'jp-i58': { len: 108.7, pd: 11.6, scope: [2.65, 13.7] },
   };
   const geoms = {};
-  const geo = (id, far) => {
-    const k = id + (far ? ':far' : '');
-    return geoms[k] || (geoms[k] = new GX.Acc().add(MODELS.get(id, far ? { far: true } : undefined)).geometry());
+  const geo = (id, far, mo) => {
+    const k = id + (far ? ':far' : '') + (mo ? JSON.stringify(mo) : '');
+    return geoms[k] || (geoms[k] = new GX.Acc().add(MODELS.get(id, far ? { far: true } : mo)).geometry());
   };
-  /* a boat: id the model, o: { side, d, name } */
+  /* a boat: id the model, o: { side, d, name, mo: the model's options near (the player's Roncador: { noGuns: true }, her guns move) } */
   const make = (id, o) => {
     o = o || {};
-    const m = new THREE.Mesh(geo(id), new THREE.MeshLambertMaterial({ vertexColors: true }));
+    const m = new THREE.Mesh(geo(id, false, o.mo), new THREE.MeshLambertMaterial({ vertexColors: true }));
     GX.far(m, 0, 1200, geo(id, true));
     const sp = SPEC[id],
       wk = typeof shipWakeMesh === 'function' ? shipWakeMesh(sp.len / 78, 0.1) : null;
