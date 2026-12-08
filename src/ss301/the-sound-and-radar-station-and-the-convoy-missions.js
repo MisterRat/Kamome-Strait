@@ -170,7 +170,7 @@ function sndPanel(kind, g) {
 SUB_MIS.push(
   ['convoy', 'Attack 3: Convoy by day', 'Four marus in two columns with two Ukuru-class escorts, zigzagging at 8 knots. A submerged approach through the screen; then go deep and survive the counter-attack.', 2],
   ['night', 'Attack 4: Convoy at night, on the surface', 'Night. A convoy of four with two escorts reported by the Fox. Track it on the SJ radar from the surface, get ahead, and attack on the surface with bearings from the bridge and ranges from the radar (station 4).', 4],
-  ['hold', 'Evasion: Held down', 'Two escorts have you in shallow water. Battery 40%, carbon dioxide 2.5%. Survive an hour under them: below the layer, rigged for depth charge, change course and speed as they run in, or lie quiet on the bottom.', 5],
+  ['hold', 'Evasion: Held down', 'Two escorts have you over the Kamome Trench. Battery 40%, carbon dioxide 2.5%. Survive an hour under them: deep below the layer (their charges are set no deeper than 300 ft), rigged for depth charge, changing course and speed as they run in.', 5],
 );
 function subConvoyMission(id) {
   const [x, z] = subOpenSea();
@@ -181,7 +181,7 @@ function subConvoyMission(id) {
   if (id === 'night') Object.assign(SUBP, { state: 'surf', d: 0, mbt: 0, neg: 1, bell: 6, crs: 0, u: 14 * SUBP.KN });
   else Object.assign(SUBP, { mbt: 1, neg: 0, vents: false, bowOut: true, state: 'sub', d: 60 * SUBP.FT - SUBP.DRAUGHT, dOrd: id === 'hold' ? 250 : 60, bell: 4, u: 2 * SUBP.KN, crs: 0, trim: 0 });
   if (id === 'hold') {
-    Object.assign(SUBP, { d: Math.min(150 * SUBP.FT, OCEAN.depthAt(x, z) - 6) - SUBP.DRAUGHT, dOrd: Math.round(Math.min(150, (OCEAN.depthAt(x, z) - 6) / SUBP.FT)), bat: 0.4, co2: 2.5 });
+    Object.assign(SUBP, { d: Math.min(200 * SUBP.FT, OCEAN.depthAt(x, z) - 6) - SUBP.DRAUGHT, dOrd: Math.round(Math.min(250, (OCEAN.depthAt(x, z) - 6) / SUBP.FT)), bat: 0.4, co2: 2.5 });
     const C = convoyMake(x + 3000, z - 3000, Math.PI, 0, 0, 2, 'none');
     for (const s of C.esc) (s.m.position.x = x + gss() * 1200), (s.m.position.z = z + 1500 + gss() * 600), subAswDatum(s, 200), (s.esc.mode = 'attack');
     SASW.alert = 1;

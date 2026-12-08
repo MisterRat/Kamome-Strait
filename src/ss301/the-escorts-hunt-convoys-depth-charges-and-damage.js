@@ -23,7 +23,7 @@ function subAswReset() {
   SASW.alert = SASW.seen = SASW.kills = 0;
   SASW.ping = -99;
   if (typeof SNR !== 'undefined') (SNR.hist.length = 0), (SNR.brg = 0) /* the sound man's picture starts afresh */;
-  SASW.layer = 90 + Math.random() * 60 /* the thermal layer, ft (the strait's shallow sea puts it high) */;
+  SASW.layer = 120 + Math.random() * 120 /* the thermal layer, ft */;
   Object.assign(DMGI, { leak: 0, planes: 0, motor: 0, air: 0 });
   DMGI.list.length = 0;
   SUBP.rig = 0;

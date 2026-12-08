@@ -614,7 +614,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '1.32';
+const VERSION = '1.33';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'pce', name: 'PCE-842', key: 'pce842' };
@@ -2224,6 +2224,42 @@ const FS = (() => {
   const chan = [{ a: [1823, 18476], b: [773, 20634], w: 60, y: -8.15 - 12 }];
   return { list, nav, army, ATOLL, chan, wt, near, ssl, PORT_H: 1.4 };
 })();
+/* THE KAMOME TRENCH (the user's, 2026-12-08: "make a trench"): the far world's sea is 20-60 m deep, too shallow for a fleet submarine
+   (her test depth 400 ft, 122 m). A trench runs from north-east of Submarine Base Lockwood across the open sea in the north and down
+   the channel west of the home waters: its floor 260 m down (about 250 m of water) for 1.5 km either side of its line, rising to the
+   sea's own floor (-64) 5 km out. It only deepens sea: the land is untouched. TRENCH.h(x, z): its floor there (0 far from it);
+   TRENCH.P its line; TRENCH.near(x, z): the distance to the line. */
+const TRENCH = (() => {
+  const P = [
+    [40000, -24000],
+    [26000, -30000],
+    [8000, -40000],
+    [-14000, -40000],
+    [-17500, -20000],
+    [-17500, -6000],
+  ];
+  const near = (x, z) => {
+    let best = 1e9;
+    for (let i = 1; i < P.length; i++) {
+      const [ax, az] = P[i - 1],
+        [bx, bz] = P[i],
+        dx = bx - ax,
+        dz = bz - az,
+        t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+      best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
+    }
+    return best;
+  };
+  const h = (x, z) => {
+    if (x < -24000 || x > 47000 || z < -47000 || z > 1000) return 0;
+    const d = near(x, z);
+    if (d > 5000) return 0;
+    const t = d < 1500 ? 0 : (d - 1500) / 3500,
+      s = t * t * (3 - 2 * t);
+    return -260 + (260 - 64) * s;
+  };
+  return { P, near, h };
+})();
 function WH0(x, z) {
   const ed = Math.max(Math.abs(x), Math.abs(z));
   if (ed > 51000) return -40;
@@ -2249,7 +2285,7 @@ function WH0(x, z) {
     }
     return Math.min(250 + 1150 * Math.pow((n - 0.4) / 0.6, 1.6), 1400);
   }
-  return atollH(x, z, Math.max(n * 280, -64));
+  return atollH(x, z, Math.min(Math.max(n * 280, -64), TRENCH.h(x, z)));
 }
 /* the atoll (FS.ATOLL) raised off the deep sea floor h: the reef ring awash (0.7 m under), its outer face falling to the sea floor over
    700 m and its inner one to the lagoon (-58: 50 m of water) over 350 m; the pass cut 18 m deep; the islets 3 m above the sea (Majuro's are about that) */

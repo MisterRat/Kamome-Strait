@@ -205,6 +205,8 @@ const SUB_MIS = [
    bottom here, as the boats did in the Yellow Sea and off the China coast); found once, from a 4 km grid */
 function subOpenSea() {
   if (SUBM.sea) return SUBM.sea;
+  /* the Kamome Trench (the world's, 2026-12-08): its middle, in the open sea of the north, 250 m of water under her */
+  if (typeof TRENCH !== 'undefined') return (SUBM.sea = TRENCH.P[2].slice());
   let best = null,
     bs = -1;
   for (let x = -60000; x <= 60000; x += 4000)
