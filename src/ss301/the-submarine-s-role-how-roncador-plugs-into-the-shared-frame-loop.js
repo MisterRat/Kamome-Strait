@@ -35,15 +35,21 @@ function subBuild() {
   SUB.s = SUBS.make('us-roncador', { side: 'us', name: 'USS Roncador', d: 0 });
   SUB.s.player = true /* the player's boat: not one of the world's */;
 }
-/* each frame: her boat at pos with her heading (SUBS lays her in the sea: its pose runs on HOOKS.tick) */
+/* each frame: her boat at pos with her heading, depth and trim (SUBS lays her in the sea: its pose runs on HOOKS.tick; s.ext: hers) */
 function subPose() {
   const s = SUB.s;
   if (!s) return;
+  s.ext = true;
   s.p.x = pos.x;
   s.p.z = pos.z;
   s.yw = SUB.hdg + Math.PI / 2 /* the vehicle's yaw (bow -z) into SUBS's (bow +x) */;
-  s.v.set(0, 0, 0);
+  s.d = s.dT = SUBP.d;
+  s.pitch = SUBP.pitch;
+  s.v.copy(vel);
+  if (SUBIN.mesh()) SUBIN.mesh().visible = camMode == 1 && !!(STATION.view() && STATION.view().inside);
 }
+/* the eye at a station's view: the model's point e, looking along the view's own yaw and pitch plus the player's head */
+const subInside = () => camMode == 1 && !PHOTO.on && !ROAM.on && !orbitOn && !!(STATION.view() && STATION.view().inside);
 SIMS.add({
   id: 'ss301',
   name: 'USS Roncador',
@@ -55,23 +61,45 @@ SIMS.add({
   orbitLift: 4,
   docsTab: 'about',
   afloat: true,
-  canStep: () => false /* she lies alongside the tender: no physics until handling (R1) */,
-  pose: () => subPose(),
-  /* first person: the Officer of the Deck on the bridge, looking with the head (the shared look turns right for +viewYaw) */
+  canStep: () => started && !SUBP.lost,
+  step: (h) => (subInput(h), subStep(h)),
+  pose: () => (subPose(), subLost()),
+  below: () => true /* the inside stations are below the waterline */,
+  /* first person: the station's view (the bridge, the control room, maneuvering), looking with the head (+viewYaw turns right) */
   eye: (P, D) => {
     if (!SUB.s) return 65;
-    SUB.toW(P.copy(SUB.EYE));
-    const yw = -viewYaw,
-      cp = Math.cos(viewPitch);
-    SUB.toW(D.set(cp * Math.cos(yw), Math.sin(viewPitch), -cp * Math.sin(yw)), true);
-    return 65;
+    const v = STATION.view() || STN_DEF,
+      yw = (v.yaw || 0) - viewYaw,
+      pt = (v.pitch || 0) + viewPitch,
+      cp = Math.cos(pt);
+    SUB.toW(P.set(v.e[0], v.e[1], v.e[2]));
+    SUB.toW(D.set(cp * Math.cos(yw), Math.sin(pt), -cp * Math.sin(yw)), true);
+    return v.fov || 65;
   },
+  view: (dt, f) => {
+    const want = !PHOTO.on && !ROAM.on && camMode == 1 && !orbitOn && f ? f : 65;
+    if (cam.fov !== want) (cam.fov = want), cam.updateProjectionMatrix();
+  },
+  /* inside: only her insides are drawn (layer 1), as the PCE's sealed engine room */
+  preRender: () => {
+    const sealed = subInside();
+    if (sealed) (hemi.layers.enable(1), sun.layers.enable(1));
+    cam.layers.set(sealed ? 1 : 0);
+  },
+  stations: () => SUBIN.STN,
+  stationTake: () => orbReset(),
+  stationBlock: (n) => (n === 1 && subUnder() ? 'THE BRIDGE IS UNDER WATER' : SUBIN.STN[n] ? null : 'STATION ' + n + ' COMES IN A LATER PHASE'),
+  hud: () => subHud(),
+  hudLate: () => (subPanel(), subHelpBox()),
+  helpBody: () => ((SUBH.ctx = ''), subHelpBox()),
+  hcKeys: ['dive', 'battery'],
+  struck: (p) => !!SUB.s && SUBS.capsule(SUB.s, p) <= 0,
   /* the chase camera: astern of her and above, level */
   chase: (dt, cp, cu, T) => {
-    cp.lerp(subFwd(SC.chase).multiplyScalar(-75 * chaseZ).add(pos).setY(pos.y + 22 * chaseZ), 1 - Math.exp(-3 * dt));
+    cp.lerp(subFwd(SC.chase).multiplyScalar(-75 * chaseZ).add(pos).setY(Math.max(pos.y, OCEAN.Y) + SUBP.d + 22 * chaseZ), 1 - Math.exp(-3 * dt));
     cu.set(0, 1, 0);
     subFwd(T).multiplyScalar(25).add(pos);
-    T.y = pos.y + 4;
+    T.y = pos.y + SUBP.d + 3 /* her waterline's place on the sea: the camera stays above the water when she is down */;
   },
   near: () => 0.1,
   spawn: () => {
@@ -81,6 +109,9 @@ SIMS.add({
     pos.set(b.x, typeof coastSea === 'function' ? coastSea() : OCEAN.Y, b.z);
     q.setFromAxisAngle(SUB.YAX, SUB.hdg);
     vel.set(0, 0, 0);
+    subReset();
+    SUB.s.sinking = SUB.s.sunk = false;
+    SUBIN.build(SUB.s.m);
   },
   ready: () => {
     camMode = 0;
@@ -91,18 +122,18 @@ SIMS.add({
   showSelf: (on) => {
     if (SUB.s) SUB.s.m.visible = on;
   },
-  aimY: () => pos.y + 5,
+  aimY: () => pos.y + SUBP.d + 5,
   bind: [
     /* id, doc word, keyboard codes, controller button (null = none). The boat's own controls arrive with each phase; the shared rows
        (camera, menus, map, sound, graphics, photo) work from the start */
     ['pitchUp', '', [], null],
     ['pitchDn', '', [], null],
-    ['rollL', '', [], null],
-    ['rollR', '', [], null],
+    ['rollL', 'come left (the ordered course)', ['KeyA', 'ArrowLeft'], null],
+    ['rollR', 'come right', ['KeyD', 'ArrowRight'], null],
     ['rudL', '', [], null],
     ['rudR', '', [], null],
-    ['thrUp', '', [], null],
-    ['thrDn', '', [], null],
+    ['thrUp', 'one bell more ahead', ['KeyW', 'ArrowUp'], null],
+    ['thrDn', 'one bell more astern', ['KeyS', 'ArrowDown'], null],
     ['flapDn', '', [], null],
     ['flapUp', '', [], null],
     ['gear', '', [], null],
@@ -134,6 +165,17 @@ SIMS.add({
     ['trimAR', '', [], null],
     ['trimC', '', [], null],
     ['photo', 'photo mode', ['F9'], null],
+    ['dive', 'dive (the diving alarm)', ['KeyZ'], null],
+    ['surface', 'surface', ['KeyX'], null],
+    ['deeper', 'ordered depth 10 ft deeper', ['PageDown'], null],
+    ['shallower', 'ordered depth 10 ft shallower', ['PageUp'], null],
+    ['goDeep', 'take her deep (250 ft)', ['KeyG'], null],
+    ['vents', 'the vents open / shut', ['KeyV'], null],
+    ['split', 'engines: propulsion / battery charge', ['KeyB'], null],
+    ['planes', 'the planes: take them / give them to the diving officer', ['KeyT'], null],
+    ['rise', 'planes to rise, held (diving station)', ['KeyR'], null],
+    ['sink', 'planes to dive, held (diving station)', ['KeyF'], null],
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ['st' + n, ['', 'bridge', 'periscope', 'fire control', 'sound and radar', 'diving station', 'maneuvering', 'torpedo rooms', 'the guns', 'radio'][n], ['Digit' + n, 'Numpad' + n], null]),
   ],
   act: {
     camera: () => {
@@ -142,6 +184,17 @@ SIMS.add({
       if (camMode == 1) orbReset();
     },
     clear: () => (ROAM.on ? roamExit() : roamEnter()),
+    thrUp: () => subOnce('bu') && subBell(1),
+    thrDn: () => subOnce('bd') && subBell(-1),
+    dive: () => (subDive(), camMode == 1 && STATION.stn === 1 && STATION.take(5)),
+    surface: () => subSurface(),
+    deeper: () => subOrdDepth((SUBP.dOrd || 60) + 10),
+    shallower: () => subOrdDepth((SUBP.dOrd || 60) - 10),
+    goDeep: () => subOrdDepth(250),
+    vents: () => ((SUBP.vents = !SUBP.vents), subSay(SUBP.vents ? 'VENTS OPEN' : 'VENTS SHUT', 'DIVING OFFICER')),
+    split: () => subSplit(),
+    planes: () => ((SUBP.manual = !SUBP.manual), subSay(SUBP.manual ? 'YOU HAVE THE PLANES (R RISE, F DIVE)' : 'THE DIVING OFFICER HAS THE PLANES', 'DIVING STATION')),
+    ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ['st' + n, () => STATION.take(n)])),
   },
   uiAct: {
     pause: () => pauseMenu(true),
@@ -179,7 +232,7 @@ SIMS.add({
     { id: 'cmp', label: 'Compass strip', sel: '#cmp', g: 'Instruments', sc: 'none' },
     { id: 'mm', label: 'Minimap (O)', sel: '#mm', g: 'Instruments' },
     { id: 'help', label: 'Controls help (H)', sel: '#help', g: 'Instruments' },
-    { id: 'hud', label: 'Boat readout', sel: '#hud', g: 'Instruments', sc: 'none' },
+    { id: 'hud', label: 'Boat readout', sel: '#hud', g: 'Instruments' },
     { id: 'hz', label: '', sel: '#hz', g: 'Instruments', sc: 'none' },
     { id: 'adf', label: '', sel: '#adf', g: 'Instruments', sc: 'none' },
     { id: 'coach', label: '', sel: '#coach', g: 'Instruments', sc: 'none' },

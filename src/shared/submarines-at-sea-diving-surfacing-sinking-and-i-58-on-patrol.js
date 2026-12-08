@@ -5,7 +5,7 @@
      d, dT  the depth of her waterline now and ordered: 0 surfaced, pd periscope depth (only the periscope above the water),
             deep below about 30 m (the model hidden); she dives at about 0.45 m/s and surfaces at 0.35, bow down or up a few degrees
      the periscope's feather when she runs at periscope depth, her wake when surfaced; sinking: down by the bow, the oil and the
-     wreckage coming up
+     wreckage coming up. ext: the player's own boat (the submarine simulator): her depth, trim and place come from her physics
    I-58 ON PATROL (the role's subsOn: the PCE's Enemy setting Subs): she keeps a circle 2.5 km across in water at least 30 m deep, 6 to 20 km from the US
    base (patrolC), deep (clear of the bottom), coming to periscope depth every few minutes to look. Seeing the player's ship within about 5 km she
    closes and, within 3 km with her bow on, fires a fan of four Type 95s (49 kn, 9 km) on a collision course (her estimate of course and speed
@@ -41,11 +41,14 @@ const SUBS = (() => {
   };
   /* each frame: her depth, trim, place, what shows of her */
   const pose = (s, dt) => {
-    const rate = s.sinking ? 1.2 : s.dT > s.d ? 0.45 : 0.35,
-      dd = Math.max(-rate * dt, Math.min(rate * dt, s.dT - s.d));
-    s.d += dd;
-    const want = s.sinking ? -0.3 : Math.abs(s.dT - s.d) > 1 ? (s.dT > s.d ? -0.07 : 0.06) : 0;
-    s.pitch += (want - s.pitch) * Math.min(1, dt * 0.5);
+    /* a boat the player handles (s.ext: the submarine simulator's own physics) sets her depth and trim herself */
+    if (!s.ext || s.sinking) {
+      const rate = s.sinking ? 1.2 : s.dT > s.d ? 0.45 : 0.35,
+        dd = Math.max(-rate * dt, Math.min(rate * dt, s.dT - s.d));
+      s.d += dd;
+      const want = s.sinking ? -0.3 : Math.abs(s.dT - s.d) > 1 ? (s.dT > s.d ? -0.07 : 0.06) : 0;
+      s.pitch += (want - s.pitch) * Math.min(1, dt * 0.5);
+    }
     const sea = typeof coastSea === 'function' ? coastSea() : OCEAN.Y,
       bob = s.d < 1 ? OCEAN.h(s.p.x, s.p.z, OCEAN.U.uTime.value) - sea : 0;
     s.p.y = sea - s.d;
