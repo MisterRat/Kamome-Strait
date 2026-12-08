@@ -123,7 +123,11 @@ function subAswStep(h) {
       }
     } else if (E.mode !== 'screen') E.lost += h;
     /* ---- moving ---- */
-    if (E.mode === 'screen') {
+    if (E.mode === 'screen' && !E.conv) {
+      /* a patrol boat with no convoy (off a harbour): its own beat, on its base course (its mission turns it at the ends) */
+      s.want = s.c0;
+      s.v = s.v0;
+    } else if (E.mode === 'screen') {
       const g = E.conv.guide,
         cy = g.yw,
         gx = g.m.position.x + Math.cos(cy) * E.off[0] + Math.sin(cy) * E.off[1],

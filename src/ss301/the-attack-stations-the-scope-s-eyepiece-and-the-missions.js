@@ -33,6 +33,7 @@ function subKeyStation(e) {
     if (c === 'KeyF' || c === 'Space') return subGunFire(), true;
     if (c === 'PageUp' || c === 'PageDown') return (SGUN.rng = Math.max(200, Math.min(14000, SGUN.rng + (c === 'PageUp' ? 200 : -200)))), true;
   }
+  if (s === 7 && STATION.sub === 1 && SMINE.on && c === 'KeyF') return smineLay(), true;
   if (s === 9 && c === 'Space') return subContactReport(), true;
   if (s === 4) {
     if (c === 'Space') return sndMark(STATION.sub === 1), true;
@@ -146,6 +147,7 @@ function subPanelAtt(kind, g, dial) {
   if (kind === 'sound' || kind === 'radar') return sndPanel(kind, g);
   if (kind === 'gun') return subGunPanel(g);
   if (kind === 'aa') return saaPanel(g);
+  if (kind === 'tubes' && SMINE.on && STATION.sub === 1) return sminePanel(g);
   if (kind === 'radio') return radioPanel(g);
   const tr = tdcTrack(),
     E = TDC.est ? tdcEnd() : null;
@@ -238,6 +240,7 @@ function subMission(id) {
     return subSay(oo, 'CAPTAIN');
   }
   if (id === 'gun') return subGunMission();
+  if (id === 'mines') return smineMission();
   if (id === 'convoy' || id === 'night' || id === 'hold') return subConvoyMission(id);
   const [x, z] = subOpenSea();
   /* the boat at periscope depth, heading north; the maru crossing ahead from the west, 7,000 yd off, 50 deg on the starboard bow */
@@ -254,11 +257,29 @@ function subMission(id) {
   SCOPE.want = 0;
   subSay('A SHIP BEARING ' + Math.round(subHdgDeg() + 40) + '. BATTLE STATIONS TORPEDO', 'OOD');
 }
+/* a mission's debrief: its grade and what it was graded on, in a box until closed (the drills' verdicts: 85 excellent, 60 satisfactory) */
+function subDebrief(title, score, lines) {
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  const v = score >= 85 ? 'EXCELLENT' : score >= 60 ? 'SATISFACTORY' : 'UNSATISFACTORY';
+  let el = document.getElementById('subDeb');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'subDeb';
+    el.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);width:min(560px,92vw);background:rgba(14,20,26,.94);color:#d8d4c4;border:1px solid #c9a35a;border-radius:8px;padding:14px 18px;z-index:12;font:14px/1.5 sans-serif';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = '<b style="color:#c9a35a;letter-spacing:.06em">' + title.toUpperCase() + ': ' + v + ' (' + score + ')</b><br>' + lines.join('<br>') + '<div style="margin-top:8px;text-align:right"><button>Close</button></div>';
+  el.style.display = '';
+  el.querySelector('button').onclick = () => (el.style.display = 'none');
+  note(title.toUpperCase() + ': ' + v + ' (' + score + ')');
+  SUBM.deb = { title, score, v, lines };
+}
 function subMissionTick(dt) {
   if (SUBM.id === 'free' || SUBM.done) return;
   SUBM.t += dt;
   if (SUBM.id === 'patrol') return;
   if (SUBM.planeT > 0 && (SUBM.planeT -= dt) <= 0) airMake(pos.x, pos.z, 6000, pos.x - 25000, pos.z);
+  if (SUBM.id === 'mines') return smineTick();
   if (SUBM.id !== 'lone' && SUBM.id !== 'zig' && SUBM.id !== 'gun') return subConvoyTick(dt);
   const live = SHIPPING.L.filter((s) => s.t && !s.t.dead);
   if (!live.length) {
@@ -294,6 +315,9 @@ SIMS.add({
     subAswReset();
     subGunReset();
     saaReset();
+    smineReset();
+    if (document.getElementById('subDeb')) document.getElementById('subDeb').style.display = 'none';
+    SUBM.deb = null;
     airReset();
     Object.assign(SUBB, { moored: false, chal: 0, chalOK: false, held: false, log: [], sunk: [], area: null, foxT: 0, patrolT: 0 });
     if (SUBB.refit) subRefit(false);
