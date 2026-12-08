@@ -25,7 +25,7 @@ const SUB = {
    would lie aground there. PLAN_Roncador_SS-301 4.3: a patrol starts and ends alongside the tender. */
 function subBerth() {
   const F = FS.nav.find((f) => f.id === 'navsub'),
-    [x, z] = F.w(10, 650 + 22.35 / 2 + 1.5 + 8.31 / 2) /* the tender's half-beam, the fenders, her half-beam */;
+    [x, z] = F.w(10, 650 + 22.35 / 2 + 3.5 + 8.31 / 2) /* the tender's half-beam, the fenders and the camels between, her half-beam */;
   return { F, x, z, yw: F.ryA /* the tender's own heading (her model's bow, +x, along the shore) */ };
 }
 /* her bow's direction in the world (the shared vehicle's forward), from her heading alone */
