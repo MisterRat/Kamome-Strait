@@ -18,6 +18,8 @@
     BLK = 0x1b1c1d,
     COWL = 0x24282a,
     CYL = 0x4a4c4c /* the cylinders' finned heads */,
+    SOOT = 0x262622,
+    OIL = 0x1f201c,
     RED = 0xb02a22,
     WHT = 0xe8e6de,
     MET = 0x6c6f70,
@@ -30,6 +32,21 @@
   };
   /* a round lathe: [r, x] from the back forward, its axis along y (part turns it onto x) */
   const lathe = (T, n) => new THREE.LatheGeometry(T.map(([r, x]) => new THREE.Vector2(r, x)), n);
+  /* the nacelle's profile, [r, x] from the cowl gills back; a streak lying on it, a hair proud, from x0 back to x1 at angle a round
+     it (from the top, a = 0, towards starboard), w radians wide */
+  const NAC = [[0.75, 4.16], [0.79, 4.0], [0.78, 3.5], [0.75, 2.6], [0.68, 1.4], [0.58, 0.2], [0.45, -0.9], [0.28, -2.0], [0.1, -2.8], [0.02, -3.0]];
+  const nacR = (x) => {
+    for (let i = 1; i < NAC.length; i++) if (x >= NAC[i][1]) return NAC[i][0] + ((NAC[i - 1][0] - NAC[i][0]) * (x - NAC[i][1])) / (NAC[i - 1][1] - NAC[i][1]);
+    return 0.02;
+  };
+  const streak = (x0, x1, a, w) => {
+    const T = [];
+    for (let i = 0; i <= 8; i++) {
+      const x = x1 + ((x0 - x1) * i) / 8;
+      T.push(new THREE.Vector2(nacR(x) * 1.008 + 0.004, x));
+    }
+    return new THREE.LatheGeometry(T, 3, a - Math.PI / 2 - w / 2, w);
+  };
   /* a propeller blade: 0.25 m from the hub out to 1.7 m, widest a third of the way out, its tip rounded; turned to its pitch */
   const BLADE = (() => {
     const sh = new THREE.Shape();
@@ -162,7 +179,7 @@
       /* the Kasei 21 (1.34 m across) in a cowling 1.5 m across: a rounded intake lip, the cowl gills at its back; the nacelle behind it
          one smooth round fairing, fattest just aft of the gills, tapering back past the wing's trailing edge over the wheel well */
       P.push(part(lathe([[0.02, 5.31], [0.6, 5.31], [0.66, 5.34], [0.72, 5.3], [0.755, 5.2], [0.765, 5.0], [0.76, 4.5], [0.75, 4.15]].reverse(), 28), COWL, 0, ny, nz, 0, 0, -Math.PI / 2) /* the cowling */);
-      P.push(part(lathe([[0.75, 4.16], [0.79, 4.0], [0.78, 3.5], [0.75, 2.6], [0.68, 1.4], [0.58, 0.2], [0.45, -0.9], [0.28, -2.0], [0.1, -2.8], [0.02, -3.0]].reverse(), 24), GRN, 0, ny, nz, 0, 0, -Math.PI / 2) /* the nacelle */);
+      P.push(part(lathe(NAC.slice().reverse(), 24), GRN, 0, ny, nz, 0, 0, -Math.PI / 2) /* the nacelle */);
       P.push(part(lathe([[0.0, 5.95], [0.1, 5.9], [0.2, 5.78], [0.29, 5.6], [0.34, 5.42], [0.35, 5.3]].reverse(), 18), MET, 0, ny, nz, 0, 0, -Math.PI / 2) /* the spinner */);
       if (!o.far) {
         /* in the intake: the engine's front row of cylinders round the reduction gear */
@@ -173,6 +190,9 @@
         }
         /* the exhaust stubs just aft of the gills, on both sides and below */
         for (const a of [1.3, 1.75, 2.2, 2.65, -1.3, -1.75, -2.2, -2.65]) P.push(part(cyl(0.045, 0.055, 0.32, 6), BLK, 3.98, ny + Math.cos(a) * 0.79, nz + Math.sin(a) * 0.79, 0, 0, Math.PI / 2));
+        /* the exhaust's soot, a dark streak running back from each stub along the nacelle; the oil streaked back along its belly */
+        for (const a of [1.3, 1.75, 2.2, 2.65, -1.3, -1.75, -2.2, -2.65]) P.push(part(streak(3.85, 1.9 + 0.3 * Math.abs(Math.sin(a * 3)), a, 0.2), SOOT, 0, ny, nz, 0, 0, -Math.PI / 2));
+        P.push(part(streak(4.1, 0.6, Math.PI, 0.32), OIL, 0, ny, nz, 0, 0, -Math.PI / 2));
         /* the carburettor intake on top of the cowling */
         P.push(part(bx(0.55, 0.12, 0.2), COWL, 4.75, ny + 0.8, nz));
         /* four blades, each tapered and twisted to its pitch, 3.4 m across */

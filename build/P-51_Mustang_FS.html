@@ -621,7 +621,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '5.151';
+const VERSION = '5.152';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'p51', name: 'P-51', key: 'p51' };
@@ -3412,7 +3412,7 @@ const GX = (() => {
     Q = THREE.Quaternion,
     E = THREE.Euler,
     cl = new THREE.Color(),
-    WXK = { ground: 11, sea: 12, air: 13 } /* weathering's kinds, as the shader reads them (GX.wx) */;
+    WXK = { ground: 11, sea: 12, air: 13, chip: 14, navy: 15 } /* weathering's kinds, as the shader reads them (GX.wx) */;
   const cyl = (a, b, l, n) => new THREE.CylinderGeometry(a, b, l, n || 12),
     bx = (a, b, c) => new THREE.BoxGeometry(a, b, c),
     sph = (n) => new THREE.SphereGeometry(1, n || 12, 8);
@@ -3663,6 +3663,14 @@ const GX = (() => {
                     patches; pale dust patches higher up;
        sea          rust bleeding down in streaks, grime along the waterline (y = 0), the mottle at a ship's scale;
        air          the mottle and streaks only, lighter.
+       chip         a hard-used Japanese navy aircraft (the Betty): the air's mottle and streaks heavier, the green faded paler on its
+                    upper faces by the sun, and its green paint chipped to the bare aluminium under it, in clusters, most on the upper
+                    faces near the centre line (the wing roots and walkways, where the crew climbed) and thinning out along the wings.
+                    Only the green chips: the glass, the grey belly and the markings keep their colour.
+       navy         a warship long at sea (the submarines and their tender): the paint faded in broad, soft patches; on the upright
+                    faces salt dried in pale runs (more higher up) and rust weeping down in thin streaks of uneven length, from
+                    scattered places, not in rows; rust spots; grime and growth along the waterline (y = 0), the hull darker below it.
+                    The fine work fades out with distance before it is smaller than a pixel.
      Nothing changes for what is not tagged: its corners carry kind 0, and a geometry with no weathered part has no 'wxa' and its
      material is never touched. The PCE-842, the PT boat and the P-51 have their own weathering and are not tagged. */
   const wx = (P, kind, off) => {
@@ -3690,6 +3698,7 @@ if (vWx.w > 10.5) {
      dust lies on the flat ones */
   vec3 wn = normalize(cross(dFdx(p), dFdy(p)));
   float wv = 1.0 - abs(wn.y);
+  float px = length(fwidth(p)) /* metres a pixel: fine detail fades out before it is smaller than a pixel (no shimmer, no squares) */;
   if (vWx.w < 11.5) {
     c *= 0.8 + 0.34 * (wxN(p * 0.9) * 0.6 + wxN(p * 3.1) * 0.4);
     c *= 1.0 - 0.2 * wv * smoothstep(0.55, 0.85, wxN(vec3(p.x * 7.0, p.y * 0.35, p.z * 7.0)));
@@ -3701,9 +3710,37 @@ if (vWx.w > 10.5) {
     c *= 0.84 + 0.3 * (wxN(q * 0.9) * 0.6 + wxN(q * 3.1) * 0.4);
     c = mix(c, vec3(0.42, 0.24, 0.12), 0.5 * wv * smoothstep(0.6, 0.85, wxN(vec3(p.x * 1.6, p.y * 0.12, p.z * 1.6))));
     c = mix(c, vec3(0.2, 0.19, 0.15), 0.5 * smoothstep(2.0, 0.0, abs(p.y)) * (0.5 + 0.5 * wxN(p * 0.7)));
-  } else {
+  } else if (vWx.w < 13.5) {
     c *= 0.88 + 0.22 * (wxN(p * 0.9) * 0.6 + wxN(p * 3.1) * 0.4);
     c *= 1.0 - 0.1 * wv * smoothstep(0.55, 0.85, wxN(vec3(p.x * 7.0, p.y * 0.35, p.z * 7.0)));
+  } else if (vWx.w < 14.5) {
+    bool green = c.g > c.r * 1.08 && c.g > c.b * 1.12;
+    float up = clamp(wn.y, 0.0, 1.0);
+    c *= 0.84 + 0.3 * (wxN(p * 0.9) * 0.6 + wxN(p * 3.1) * 0.4);
+    c *= 1.0 - 0.16 * wv * smoothstep(0.5, 0.85, wxN(vec3(p.x * 7.0, p.y * 0.35, p.z * 7.0)));
+    if (green) {
+      c = mix(c, vec3(dot(c, vec3(0.33))) * vec3(1.05, 1.08, 0.95), 0.3 * up * smoothstep(0.35, 0.75, wxN(p * 0.5 + 11.0))) /* sun-faded */;
+      float root = smoothstep(7.0, 1.5, abs(p.z)) * (0.5 + 0.5 * up) + 0.25 * up;
+      float zone = wxN(p * 0.7 + 3.0);
+      float n = wxN(p * 9.0) * 0.55 + wxN(p * 26.0) * 0.45;
+      float chip = smoothstep(0.85, 0.87, n + 0.24 * zone * root) * (1.0 - smoothstep(0.25, 0.6, px * 9.0));
+      c = mix(c, vec3(0.5, 0.52, 0.52) * (0.85 + 0.2 * wxN(p * 40.0)), chip);
+    }
+  } else {
+    vec3 q = p * 0.25;
+    c *= 0.9 + 0.16 * (wxN(q * 0.9) * 0.7 + wxN(q * 2.0) * 0.3);
+    c *= 1.0 + 0.06 * (wxN(p * 1.3) - 0.5) * (1.0 - smoothstep(0.25, 0.6, px * 1.3));
+    float fade = 1.0 - smoothstep(0.25, 0.6, px * 2.5);
+    float drip = wv * smoothstep(0.6, 0.85, wxN(vec3(p.x * 1.8, p.y * 0.22, p.z * 1.8) + 2.0)) * smoothstep(-0.5, 3.0, p.y);
+    c = mix(c, vec3(0.78, 0.78, 0.74), 0.16 * drip * fade) /* salt dried in runs */;
+    float thin = smoothstep(0.68, 0.84, wxN(vec3(p.x * 2.6, p.y * 0.1, p.z * 2.6)));
+    float len = smoothstep(0.35, 0.62, wxN(vec3(p.x * 0.9, p.y * 0.45, p.z * 0.9) + 9.0));
+    vec3 rc = mix(vec3(0.42, 0.24, 0.12), vec3(0.56, 0.36, 0.2), wxN(p * 3.0));
+    c = mix(c, rc, 0.55 * wv * thin * len * fade) /* rust weeping down */;
+    c = mix(c, vec3(0.38, 0.23, 0.13), 0.55 * smoothstep(0.86, 0.9, wxN(p * 5.0 + 4.0)) * (1.0 - smoothstep(0.25, 0.6, px * 5.0)));
+    float wl = smoothstep(1.0, 0.0, abs(p.y - 0.15)) * (0.45 + 0.55 * wxN(p * 0.8));
+    c = mix(c, vec3(0.19, 0.21, 0.15), 0.55 * wl);
+    c *= mix(1.0, 0.78, smoothstep(0.0, -1.2, p.y));
   }
   diffuseColor.rgb = c;
 }
@@ -4850,8 +4887,9 @@ const MODELS_WX = {
   ...Object.fromEntries(
     ['us-m4a3', 'us-m32b3', 'jp-ha-go', 'jp-ko-hi', 'jp-kurogane', 'jp-type94-cargo', 'jp-type94-fuel', 'jp-type94-supply', 'us-cckw-cargo', 'us-cckw-fuel', 'us-willys-mb', 'us-clarktor6', 'us-m5-trailer', 'us-c10-cart', 'jp-decauville', 'jp-rail-cart'].map((k) => [k, 'ground']),
   ),
-  ...Object.fromEntries(['jp-daihatsu', 'jp-lighter', 'jp-tug', 'jp-t14', 'jp-type2a', 'jp-type2tl', 'us-liberty', 'us-t2', 'us-fulton', 'us-lcm3', 'us-roncador', 'jp-i58', 'jp-ukuru', 'pac-canoe'].map((k) => [k, 'sea'])),
-  'jp-g4m': 'air',
+  ...Object.fromEntries(['jp-daihatsu', 'jp-lighter', 'jp-tug', 'jp-t14', 'jp-type2a', 'jp-type2tl', 'us-liberty', 'us-t2', 'us-lcm3', 'jp-ukuru', 'pac-canoe'].map((k) => [k, 'sea'])),
+  ...Object.fromEntries(['us-roncador', 'jp-i58', 'us-fulton'].map((k) => [k, 'navy'])),
+  'jp-g4m': 'chip',
 };
 const MODELS = (() => {
   const R = {};
