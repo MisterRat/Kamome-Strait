@@ -130,7 +130,6 @@ function gunUpdate(dt) {
   }
   /* the shells */
   const B = GUN.B;
-  let nl = 0;
   for (let i = B.length - 1; i >= 0; i--) {
     const b = B[i],
       s = b.s;
@@ -200,42 +199,8 @@ function gunUpdate(dt) {
       B.splice(i, 1);
       continue;
     }
-    if (s.tracer && b.r < s.trOut && nl < 600) {
-      const o = nl * 6,
-        c = s.tracer,
-        f = Math.min(1, (s.trOut - b.r) / 300);
-      GUN.pos[o] = b.p.x;
-      GUN.pos[o + 1] = b.p.y;
-      GUN.pos[o + 2] = b.p.z;
-      GUN.pos[o + 3] = b.p.x - b.v.x * 0.03;
-      GUN.pos[o + 4] = b.p.y - b.v.y * 0.03;
-      GUN.pos[o + 5] = b.p.z - b.v.z * 0.03;
-      for (let j = 0; j < 2; j++) {
-        GUN.col[o + j * 3] = c[0] * f;
-        GUN.col[o + j * 3 + 1] = c[1] * f * (j ? 0.6 : 1);
-        GUN.col[o + j * 3 + 2] = c[2] * f * (j ? 0.4 : 1);
-      }
-      nl++;
-    }
+    trcPut(GUN.trc, b, s);
   }
-  GUN.geo.setDrawRange(0, nl * 2);
-  GUN.geo.attributes.position.needsUpdate = true;
-  GUN.geo.attributes.color.needsUpdate = true;
-  /* splashes, bursts and smoke */
-  for (let i = GUN.F.length - 1; i >= 0; i--) {
-    const f = GUN.F[i];
-    f.t += dt;
-    const k = f.t / f.life;
-    if (k >= 1) {
-      scene.remove(f.s);
-      f.s.material.dispose();
-      GUN.F.splice(i, 1);
-      continue;
-    }
-    const sz = f.s0 + (f.s1 - f.s0) * Math.sqrt(k);
-    f.s.scale.set(sz, sz, 1);
-    f.s.material.opacity = 1 - k * k;
-    f.s.position.y += f.vy * dt;
-    f.vy *= 1 - Math.min(1, dt * 0.8);
-  }
+  trcEnd(GUN.trc);
+  gunFxStep(dt) /* splashes, bursts and smoke */;
 }

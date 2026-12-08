@@ -3,7 +3,7 @@
    The left thumb has the conn and every FIRE (the user's rule: aiming and firing on different thumbs: the right thumb drags the
    view, which trains the periscope and the gun); the right side has the stations and the station's own buttons.
      left:  AHEAD / ASTERN (a bell), the course arrows (held), DIVE / SURFACE, DEEPER / SHALLOWER; at the periscope, the TDC and the
-            gun: FIRE
+            gun: FIRE; at the 40 mm and the 20 mm: FIRE (held; the right thumb's drag aims), AHEAD, DIVE, ASTERN
      right: the stations 1-9 along the top; below them the station's own: the periscope's MARK, SCOPE, POWER; the TDC's AUTO and
             SALVO; sound's MARK and PING; the gun's RANGE + / -; the diving station's PLANES and RISE / DIVE (held); the radio's REPORT
    ===================================================================================================================== */
@@ -44,6 +44,7 @@ function subTouch() {
   const left = [['AHEAD', 'KeyW'], ['ASTERN', 'KeyS'], ['◀', 'KeyA', 1], ['▶', 'KeyD', 1], ['DIVE', 'KeyZ'], ['SURFACE', 'KeyX'], ['DEEPER', 'PageDown'], ['SHALLOWER', 'PageUp']];
   if (fire) left.splice(0, 2, ['FIRE', 'KeyF'], ['AHEAD', 'KeyW']);
   if (c === 'gun') left.splice(0, 8, ['FIRE', 'KeyF'], ['AHEAD', 'KeyW'], ['RANGE +', 'PageUp'], ['RANGE -', 'PageDown'], ['◀', 'KeyQ', 1], ['▶', 'KeyE', 1]);
+  if (c === 'aa') left.splice(0, 8, ['FIRE', 'KeyF', 1], ['AHEAD', 'KeyW'], ['DIVE', 'KeyZ'], ['ASTERN', 'KeyS']);
   for (const [t, k, h] of left) L.appendChild(subTouchBtn(t, k, !!h));
   const right = {
     scope: [['MARK', 'Space'], ['SCOPE', 'KeyR'], ['POWER', 'KeyL'], ['CAMERA', 'KeyC']],

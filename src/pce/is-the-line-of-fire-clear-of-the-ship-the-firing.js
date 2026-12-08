@@ -21,17 +21,3 @@ function gunClear(G) {
   for (let r = 0.5; r < 70; r += 0.7) if (PCEM.solid(ox + dx * r, oy + dy * r, oz + dz * r)) return false;
   return true;
 }
-function gunFx(p, col, s0, s1, life, vy, add) {
-  if (GUN.F.length > 220) {
-    const o = GUN.F.shift();
-    scene.remove(o.s);
-    o.s.material.dispose();
-  }
-  const s = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: glowTex, color: col, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }),
-  );
-  s.position.copy(p);
-  s.scale.set(s0, s0, 1);
-  scene.add(s);
-  GUN.F.push({ s, t: 0, life, s0, s1, vy });
-}

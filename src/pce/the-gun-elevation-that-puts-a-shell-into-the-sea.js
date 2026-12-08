@@ -1,11 +1,3 @@
-/* the gun elevation that puts a shell into the sea at range R (m) */
-function gunSE(s, R) {
-  const T = s.tab || (s.tab = gunTable(s));
-  if (R <= T[1][1]) return (T[1][0] * R) / T[1][1];
-  for (let i = 2; i < T.length; i++)
-    if (R <= T[i][1]) return T[i - 1][0] + ((T[i][0] - T[i - 1][0]) * (R - T[i - 1][1])) / (T[i][1] - T[i - 1][1]);
-  return T[T.length - 1][0];
-}
 function gunInit() {
   if (GUN.M.length || !SHIPM.mesh) return;
   const fm = new THREE.SpriteMaterial({ map: glowTex, color: 0xffb050, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
@@ -42,20 +34,6 @@ function gunInit() {
     }
     return G;
   });
-  /* tracers: a line per shell, from the shell back along its path */
-  const N = 600;
-  GUN.pos = new Float32Array(N * 6);
-  GUN.col = new Float32Array(N * 6);
-  GUN.geo = new THREE.BufferGeometry();
-  GUN.geo.setAttribute('position', new THREE.BufferAttribute(GUN.pos, 3).setUsage(THREE.DynamicDrawUsage));
-  GUN.geo.setAttribute('color', new THREE.BufferAttribute(GUN.col, 3).setUsage(THREE.DynamicDrawUsage));
-  GUN.geo.setDrawRange(0, 0);
-  const L = new THREE.LineSegments(
-    GUN.geo,
-    new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }),
-  );
-  L.frustumCulled = false;
-  L.userData.cs = 1;
-  scene.add(L);
+  GUN.trc = trcMake(600) /* tracers: a line per shell (the shared pool) */;
 }
 const gunOf = (id) => GUN.M.find((g) => g.id === id) || null;

@@ -1,27 +1,3 @@
-/* the guns' sounds, made in the moment (Web Audio, like the P-51's): near ones loud and at once, far ones late */
-function gunSnd(what, p, k) {
-  if (!SND.ctx) return;
-  const d = p ? p.distanceTo(cam.position) : 0,
-    dl = Math.min(4, d / 340),
-    v = 1 / (1 + d / 250);
-  if (what === '3in') {
-    SND.burst(2400, 70, 0.9, 0.95, 0.7);
-    SND.tone(80, 28, 0.6, 0.6, 'sine');
-    SND.burst(5000, 1500, 0.08, 0.4, 1, 'bandpass');
-  } else if (what === '40') {
-    SND.burst(1300, 90, 0.32, 0.6, 0.8);
-    SND.tone(120, 45, 0.22, 0.35, 'sine');
-  } else if (what === '20') {
-    SND.burst(3000, 300, 0.08, 0.38, 1.2, 'bandpass');
-    SND.burst(700, 90, 0.11, 0.3);
-  } else if (what === 'splash') {
-    if (v * k < 0.004) return;
-    SND.burst(900, 120, 0.35 + k * 0.6, Math.min(0.5, v * k), 0.8, 'lowpass', dl);
-  } else if (what === 'burst') {
-    if (v * k < 0.004) return;
-    SND.burst(1100, 60, 0.4 + k, Math.min(0.8, v * k * 1.4), 0.7, 'lowpass', dl);
-  }
-}
 function gunFire(G, i) {
   const s = G.s,
     mz = G.m.d.muzzles[i],

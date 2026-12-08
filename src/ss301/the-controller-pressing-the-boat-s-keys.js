@@ -14,7 +14,7 @@ const SPAD = { ctx: '' };
 function subPadCtx() {
   if (camMode != 1) return 'chase';
   const s = STATION.stn;
-  return s === 2 ? (STATION.sub ? 'ct' : 'scope') : s === 3 ? 'tdc' : s === 4 ? 'sound' : s === 5 ? 'dive' : s === 8 ? 'gun' : s === 9 ? 'radio' : 'any';
+  return s === 2 ? (STATION.sub ? 'ct' : 'scope') : s === 3 ? 'tdc' : s === 4 ? 'sound' : s === 5 ? 'dive' : s === 8 ? (STATION.sub ? 'aa' : 'gun') : s === 9 ? 'radio' : 'any';
 }
 /* [button, key, hold?] for each place; anything not listed falls back to 'all' */
 const SPAD_ROWS = {
@@ -23,6 +23,7 @@ const SPAD_ROWS = {
   tdc: [[0, 'KeyJ'], [2, 'Backspace'], [7, 'KeyF'], [14, 'BracketLeft'], [15, 'BracketRight'], [12, 'KeyW'], [13, 'KeyS']],
   sound: [[0, 'Space'], [2, 'KeyR'], [1, 'KeyX'], [12, 'KeyW'], [13, 'KeyS']],
   gun: [[7, 'KeyF'], [14, 'PageDown'], [15, 'PageUp'], [0, 'KeyZ'], [12, 'KeyW'], [13, 'KeyS']],
+  aa: [[7, 'KeyF'], [0, 'KeyZ'], [12, 'KeyW'], [13, 'KeyS']],
   dive: [[2, 'KeyT'], [0, 'KeyZ'], [1, 'KeyX'], [12, 'KeyW'], [13, 'KeyS'], [14, 'PageUp'], [15, 'PageDown']],
   radio: [[0, 'Space'], [12, 'KeyW'], [13, 'KeyS']],
 };
@@ -61,6 +62,7 @@ SIMS.add({
     ['TDC', 'A the operator / you &middot; X salvo size &middot; D-pad left / right target speed &middot; right trigger FIRES', '', 0],
     ['Sound and radar', 'A to the TDC &middot; X one ping &middot; left stick trains', '', 0],
     ['Deck gun', 'right trigger fires &middot; D-pad left / right range &middot; left stick trains', '', 0],
+    ['40 mm and 20 mm (8 again)', 'right stick aims (the gun follows the view) &middot; right trigger fires (held) &middot; A dive', '', 0],
     ['Diving station', 'X the planes &middot; left stick up / down: rise / dive', '', 0],
     ['Look round', 'Right stick: the view stays where you leave it; click the stick (R3) to centre it', '', 0],
     ['Camera', ['camera'], 'chase / station', 0],

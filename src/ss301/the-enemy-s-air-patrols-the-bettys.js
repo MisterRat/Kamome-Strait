@@ -36,8 +36,13 @@ function airStep(h) {
     surf = SUBP.d < 2.5,
     showing = SCOPE.up > 0.3 && SUBP.d - scopeH() < -0.3,
     k = gmK();
-  for (const a of SAIR.L) {
+  for (const a of SAIR.L.slice() /* a copy: one shot down leaves the list */) {
     a.t += h;
+    if (a.mode === 'down') {
+      airFall(a, h);
+      continue;
+    }
+    if (a.smoke && (a.smT = (a.smT || 0) - h) <= 0) (a.smT = 0.25), gunFx(a.p.clone(), 0x2a2a2a, 3, 12, 4, 1, false) /* a smoking engine */;
     const dx = pos.x - a.p.x,
       dz = pos.z - a.p.z,
       r = Math.hypot(dx, dz);
@@ -85,8 +90,10 @@ function airStep(h) {
     /* the drop: over the datum, two bombs set shallow, 36 m apart along its track */
     if (a.mode === 'attack' && Math.hypot(a.dat.x - a.p.x, a.dat.z - a.p.z) < 70 && a.p.y < OCEAN.Y + 120) {
       if (a.bombs > 0) {
+        const off = (a.dmg || 0) >= 3 ? 40 + Math.random() * 60 : 0 /* hit on its run in: the bomb-aimer spoiled */,
+          oa = Math.random() * Math.PI * 2;
         for (const al of [-18, 18])
-          SASW.charges.push({ x: a.dat.x + Math.cos(a.yw) * al, z: a.dat.z - Math.sin(a.yw) * al, y: OCEAN.Y, set: OCEAN.Y - 10, k: 1.36 });
+          SASW.charges.push({ x: a.dat.x + Math.cos(a.yw) * al + Math.cos(oa) * off, z: a.dat.z - Math.sin(a.yw) * al + Math.sin(oa) * off, y: OCEAN.Y, set: OCEAN.Y - 10, k: 1.36 });
         a.bombs -= 2;
         subSay('BOMBS! THE PLANE HAS DROPPED ON US', 'LOOKOUT');
         subAswAlarm(a.dat.x, a.dat.z, 'THE PLANE IS CALLING THE ESCORTS');
@@ -94,6 +101,24 @@ function airStep(h) {
       a.mode = 'circle';
       a.circT = 600;
     }
+  }
+}
+/* shot down: it rolls over, burning, and goes into the sea */
+function airFall(a, h) {
+  a.vy = (a.vy || 0) + 6 * h;
+  a.roll += 0.6 * h;
+  a.p.x += Math.cos(a.yw) * a.v * h;
+  a.p.z -= Math.sin(a.yw) * a.v * h;
+  a.p.y -= (10 + a.vy) * h;
+  a.m.position.copy(a.p);
+  a.m.rotation.set(0, a.yw, 0);
+  a.m.rotateX(a.roll);
+  a.m.rotateZ(-Math.min(0.6, a.vy * 0.03));
+  if ((a.smT = (a.smT || 0) - h) <= 0) (a.smT = 0.12), gunFx(a.p.clone(), 0xff8030, 3, 6, 0.4, 0, true), gunFx(a.p.clone(), 0x1c1c1c, 4, 16, 6, 1, false);
+  if (a.p.y <= OCEAN.Y) {
+    gunSplash(a.p, { splash: 2.5, blast: null });
+    scene.remove(a.m);
+    SAIR.L.splice(SAIR.L.indexOf(a), 1);
   }
 }
 /* a burst from its guns on a surfaced boat */
@@ -107,6 +132,6 @@ function airStrafe(say) {
 function airSD() {
   if (SUBP.d > 2.6) return '';
   let best = 1e9;
-  for (const a of SAIR.L) best = Math.min(best, Math.hypot(pos.x - a.p.x, pos.z - a.p.z));
+  for (const a of SAIR.L) if (a.mode !== 'down') best = Math.min(best, Math.hypot(pos.x - a.p.x, pos.z - a.p.z));
   return best < 22000 ? 'SD: A PLANE AT ' + (best / 1852).toFixed(0) + ' MILES' : 'SD: NOTHING';
 }

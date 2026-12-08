@@ -4,7 +4,8 @@
    about 120 rounds stowed. Battle surface only (Current Doctrine 5602: small craft, and only when worth the risk). At the gun: the crew
    takes 25 s to man it after she surfaces; the view is the pointer's; Q / E or drag trains, the mouse's pitch with the set range
    (PgUp / PgDn, 200 yd a step) lays it; F or Space fires. The shells fly by the world's one drag law (BAL), its factor fitted here
-   to the range at 40 degrees. A hit does 14 hit points (a 54 lb shell): a picket boat or lugger takes three or four.
+   to the range at 40 degrees (its figures in GSPEC['5in25'], the guns' shared parts). A hit does 14 hit points (a 54 lb shell): a
+   picket boat or lugger takes three or four.
    THE RADIO: the messages from the shore (the Fox) and her own; Space at the radio sends a contact report on the TDC's target
    (War Instructions 506-512: presence, position, composition, course first, facts only); the enemy's direction finders hear it, and
    the escorts are sharper for half an hour after (War Instructions 916).
@@ -20,73 +21,51 @@
   SUBIN.STN[8] = [{ name: 'THE 5"/25 DECK GUN', e: [F(150) - 1.2, 7.5 * 0.3048 + 1.65, 0.4], yaw: Math.PI, pitch: 0, gun: true, fov: 50, panel: 'gun' }];
   SUBIN.STN[9] = [{ name: 'RADIO ROOM', e: [F(174), DECK + 1.62, 0.2], yaw: -Math.PI / 2, pitch: -0.15, inside: true, fov: 72, panel: 'radio' }];
 }
-const SGUN = { man: 0, rng: 2000, cool: 0, ammo: 120, shells: [], k: null, tab: null, fired: 0, hits: 0 };
+const SGUN = { man: 0, rng: 2000, cool: 0, ammo: 120, shells: [], fired: 0, hits: 0 };
 const SRAD = { msgs: [] };
 function subRadio(txt) {
   const h = (SUBB.patrolT || SUBP.t) / 3600;
   SRAD.msgs.unshift([h.toFixed(1) + ' h', txt]);
   SRAD.msgs.length = Math.min(SRAD.msgs.length, 12);
 }
-function gunReset() {
+function subGunReset() {
   Object.assign(SGUN, { man: 0, rng: 2000, cool: 0, ammo: 120, fired: 0, hits: 0 });
   for (const s of SGUN.shells) scene.remove(s.o);
   SGUN.shells.length = 0;
   SRAD.msgs.length = 0;
 }
-/* the drag factor, fitted once so that 40 degrees reaches 14,500 yd; and the range table: elevation for a range */
-function gunTable() {
-  if (SGUN.tab) return SGUN.tab;
-  const MV = 655,
-    want = 14500 * 0.9144;
-  let lo = 0,
-    hi = 0.01;
-  for (let i = 0; i < 40; i++) {
-    const k = (lo + hi) / 2,
-      r = BAL.fly(MV, k, (40 * Math.PI) / 180, 3, 0, 0.05, 120).x;
-    if (r > want) lo = k;
-    else hi = k;
-  }
-  SGUN.k = (lo + hi) / 2;
-  const T = [];
-  for (let e = 0; e <= 40; e += 0.5) T.push([BAL.fly(MV, SGUN.k, (e * Math.PI) / 180, 3, 0, 0.05, 120).x, (e * Math.PI) / 180]);
-  return (SGUN.tab = T);
-}
-function gunElev(r) {
-  const T = gunTable();
-  for (let i = 1; i < T.length; i++) if (T[i][0] >= r) return T[i - 1][1] + ((T[i][1] - T[i - 1][1]) * (r - T[i - 1][0])) / (T[i][0] - T[i - 1][0]);
-  return T[T.length - 1][1];
-}
-const atGun = () => camMode == 1 && !orbitOn && STATION.stn === 8;
-function gunFire() {
+const subAtGun = () => camMode == 1 && !orbitOn && STATION.stn === 8 && STATION.sub === 0;
+function subGunFire() {
   if (subUnder() || SUBP.d > 1) return note('SHE IS DOWN: NO GUN ACTION');
   if (SGUN.man < 1) return note('THE GUN CREW IS STILL COMING UP');
   if (SGUN.cool > 0 || SGUN.ammo <= 0) return SGUN.ammo <= 0 && note('NO MORE 5-INCH');
-  SGUN.cool = FM.on ? 4 : 3;
+  const S = GSPEC['5in25'];
+  SGUN.cool = FM.on ? S.dt : 3;
   SGUN.ammo--;
   SGUN.fired++;
   const v = STATION.view(),
     yw = (v.yaw || 0) - viewYaw,
-    el = gunElev(SGUN.rng * 0.9144) + viewPitch * 0.25 /* the pointer's own correction */,
-    spread = FM.on ? 0.0009 : 0.0006 /* the mount's dispersion, about half a per cent of the range */;
+    el = gunSE(S, SGUN.rng * 0.9144) + viewPitch * 0.25 /* the pointer's own correction */,
+    spread = S.spread * (FM.on ? 1 : 2 / 3);
   const D = SUB.toW(new THREE.Vector3(Math.cos(yw), 0, -Math.sin(yw)), true).setY(0).normalize();
   D.applyAxisAngle(new THREE.Vector3(0, 1, 0), gss() * spread);
   const p = SUB.toW(new THREE.Vector3(SUBIN.F(150), 7.5 * 0.3048 + 1.4, 0)),
-    vel0 = D.multiplyScalar(Math.cos(el) * 655).setY(Math.sin(el + gss() * spread * 0.3) * 655);
+    vel0 = D.multiplyScalar(Math.cos(el) * S.mv).setY(Math.sin(el + gss() * spread * 0.3) * S.mv);
   const o = new THREE.Mesh(new THREE.SphereGeometry(0.4, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffd080 }));
   o.position.copy(p);
   scene.add(o);
   SGUN.shells.push({ p, v: vel0, o, t: 0 });
-  fxAdd(p.clone(), 0xfff0c0, 1.5, 6, 0.3, 0, false) /* the flash */;
-  if (typeof SND !== 'undefined' && SND.boom) SND.boom(p, 3);
+  gunFx(p, 0xffb050, S.flash * 0.6, S.flash * 2, 0.12, 0, true) /* the flash */;
+  gunSnd(S.snd, null, 1);
 }
-function gunStep(h) {
+function subGunStep(h) {
   if (SGUN.cool > 0) SGUN.cool -= h;
-  const want = atGun() && !subUnder() && SUBP.d < 1 && SUBP.state === 'surf';
+  const want = subAtGun() && !subUnder() && SUBP.d < 1 && SUBP.state === 'surf';
   SGUN.man = want ? Math.min(1, SGUN.man + h / 25) : 0;
   for (let i = SGUN.shells.length - 1; i >= 0; i--) {
     const s = SGUN.shells[i];
     s.t += h;
-    BAL.step(s.p, s.v, SGUN.k, h);
+    BAL.step(s.p, s.v, GSPEC['5in25'].k, h);
     s.o.position.copy(s.p);
     if (s.p.y > OCEAN.Y && s.t < 60) continue;
     SGUN.shells.splice(i, 1);
@@ -105,19 +84,19 @@ function gunStep(h) {
     if (hit) {
       hit.hp -= 14;
       SGUN.hits++;
-      fxAdd(s.p.clone().setY(OCEAN.Y + 2), 0x302a26, 3, 10, 1.6, 3, false);
+      gunBurst(s.p.clone().setY(OCEAN.Y + 2), GSPEC['5in25'], false);
       if (hit.hp <= 0 && !hit.dead) killT(hit), subSunk(hit), subSay('SHE IS GOING DOWN', 'GUN CAPTAIN');
       else note('A HIT');
-    } else fxAdd(s.p.clone().setY(OCEAN.Y + 3), 0xe9eef0, 2, 8, 1.4, 6, false) /* the splash */;
+    } else gunSplash(s.p, GSPEC['5in25']);
   }
 }
-function gunPanel(g) {
+function subGunPanel(g) {
   g.textAlign = 'left';
   g.font = '14px sans-serif';
   g.fillStyle = '#d8d4c4';
   const L = [
     subUnder() || SUBP.d > 1 ? 'SHE IS DOWN: THE GUN IS UNDER WATER' : SGUN.man < 1 ? 'THE GUN CREW IS COMING UP (' + Math.round((1 - SGUN.man) * 25) + ' s)' : 'GUN MANNED',
-    'Range set ' + Math.round(SGUN.rng) + ' yd (PgUp / PgDn) · elevation ' + ((gunElev(SGUN.rng * 0.9144) * 180) / Math.PI).toFixed(1) + '°',
+    'Range set ' + Math.round(SGUN.rng) + ' yd (PgUp / PgDn) · elevation ' + ((gunSE(GSPEC['5in25'], SGUN.rng * 0.9144) * 180) / Math.PI).toFixed(1) + '°',
     'Train: Q / E or drag · F or Space fires',
     SGUN.ammo + ' rounds left · ' + SGUN.fired + ' fired, ' + SGUN.hits + ' hits',
   ];
@@ -154,7 +133,7 @@ function subContactReport() {
   SASW.df = SUBP.t;
 }
 /* the gun mission's picket boats */
-SUB_MIS.push(['gun', 'Gun action: the picket line', 'Surfaced by day near three enemy picket boats (armed trawlers on a patrol line). Battle surface: man the 5"/25 (station 8) and sink them. Dive if anything bigger comes.', 8]);
+SUB_MIS.push(['gun', 'Gun action: the picket line', 'Surfaced by day near three enemy picket boats (armed trawlers on a patrol line). Battle surface: man the 5"/25 (station 8) and sink them. The pickets will call a Betty: dive, or fight it with the 40 mm and 20 mm (8 again).', 8]);
 function subGunMission() {
   const [x, z] = subOpenSea();
   pos.set(x, OCEAN.Y, z);

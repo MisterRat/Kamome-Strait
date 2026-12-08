@@ -30,7 +30,6 @@ pce/the-ship-and-her-practice-targets-join-collision-avoidance.js
 pce/the-player-s-ship-mesh-and-her-start-line-filled.js
 pce/how-she-sits-on-the-waves-heave-pitch-roll-and-r.js
 pce/the-player-s-ship-state-see-the-player-s-ship-ab.js
-pce/the-gunner-s-state-station-4-see-the-gunner-abov.js
 pce/the-stations-state-see-the-stations-at-work-abov.js
 pce/the-torpedoman-walking-the-deck-hardcore-the-hed.js
 pce/wave-motion-setting-saved-on-guns-off-while-the.js
@@ -186,6 +185,7 @@ shared/close-up-the-far-world-is-drawn-in-4-km-tiles-at.js
 shared/the-far-world-s-hamlets-farms-and-the-tracks-tha.js
 shared/graphics-quality-low-medium-high-tiers-or-auto-p.js
 shared/phone-tablet-responsive-layout-touch-controls-ti.js
+shared/the-guns-shared-parts-the-figures-shells-splashes-and-tracers.js
 shared/buttons.js
 shared/throttle-slider.js
 shared/touching-the-3d-view-virtual-stick-right-side-wh.js
@@ -239,10 +239,8 @@ pce/battle-damage-her-hull-flooding-fires-and-engines.js
 pce/collisions-she-strikes-something-solid.js
 pce/the-ship-s-attitude-she-rides-ocean-s-waves-her.js
 pce/the-gunner-station-4-the-player-becomes-the-man.js
-pce/a-gun-s-range-table-at-sea-level-elevation-range.js
 pce/the-gun-elevation-that-puts-a-shell-into-the-sea.js
 pce/take-or-leave-the-gun-as-the-station-changes.js
-pce/reload-times-hardcore-the-real-average-game-mode.js
 pce/the-easter-egg-whichever-gun-the-player-takes-is.js
 pce/the-player-lays-the-gun-d-train-to-port-rad-e-el.js
 pce/where-the-handwheel-drag-began-a-small-ring-at-t.js
@@ -250,7 +248,6 @@ pce/r-at-a-gun-the-20-mm-s-loader-changes-the-drum-n.js
 pce/the-range-along-the-gun-s-line-of-sight-to-the-g.js
 pce/capture-the-mouse-pointer-while-the-player-is-on.js
 pce/is-the-line-of-fire-clear-of-the-ship-the-firing.js
-pce/a-shell-into-the-sea-a-column-of-water-and-a-bur.js
 pce/the-guns-sounds-made-in-the-moment-web-audio-lik.js
 pce/per-frame-lay-the-guns-fire-the-player-s-fly-the.js
 pce/sight-rings-game-mode-settings-aids-at-a-gun-an.js

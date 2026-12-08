@@ -64,9 +64,9 @@ SIMS.add({
   canStep: () => started && !SUBP.lost,
   step: (h) => {
     subInput(h);
-    for (let k = 0; k < (SUBP.tc || 1); k++) subStep(h), attackStep(h), subAswStep(h), sndStep(h), subBaseStep(h), gunStep(h), airStep(h) /* time compression: her own systems run faster */;
+    for (let k = 0; k < (SUBP.tc || 1); k++) subStep(h), attackStep(h), subAswStep(h), sndStep(h), subBaseStep(h), subGunStep(h), saaStep(h), airStep(h) /* time compression: her own systems run faster */;
   },
-  pose: (dt) => (subPose(), subLost(), drillStep(dt || 0, camMode == 1 && started), sndTick(dt || 0)),
+  pose: (dt) => (subPose(), subLost(), drillStep(dt || 0, camMode == 1 && started), sndTick(dt || 0), saaPose(dt || 0)),
   below: () => true /* the inside stations are below the waterline */,
   /* first person: the station's view (the bridge, the control room, maneuvering), looking with the head (+viewYaw turns right) */
   eye: (P, D) => {
@@ -97,7 +97,7 @@ SIMS.add({
   stationTake: () => orbReset(),
   stationBlock: (n) => (n === 1 && subUnder() ? 'THE BRIDGE IS UNDER WATER' : SUBIN.STN[n] ? null : 'STATION ' + n + ' COMES IN A LATER PHASE'),
   hud: () => subHud(),
-  hudLate: () => (subPanel(), scopeOverlay(), subHelpBox(), subTouch()),
+  hudLate: () => (subPanel(), scopeOverlay(), saaOverlay(), subHelpBox(), subTouch()),
   helpBody: () => ((SUBH.ctx = ''), subHelpBox()),
   hcKeys: ['dive', 'battery'],
   struck: (p) => !!SUB.s && SUBP.d < 6 && SUBS.capsule(SUB.s, p) <= 0 /* a torpedo runs shallow: deep she is under it */,

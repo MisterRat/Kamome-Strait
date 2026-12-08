@@ -118,6 +118,21 @@ function combined(id, sims) {
   const js = res.filter((p) => typeof p === 'string' && p.endsWith('.js')),
     twice = js.filter((p, i) => js.indexOf(p) !== i);
   if (twice.length) throw new Error(`${id}: the simulators' manifests order these shared pieces differently: ${twice.join(', ')}`);
+  /* every simulator shares one page: a top-level name declared in two pieces would silently replace the first (it happened: the PCE's
+     and Roncador's gunFire, gunTable and gunReset). Stop the build and name both pieces. */
+  const seen = {},
+    clash = [];
+  for (const p of js) {
+    const t = fs.readFileSync(path.join(ROOT, 'src', p), 'utf8'),
+      re = /^(?:async\s+)?(?:function\*?\s+([A-Za-z_$][\w$]*)|(?:const|let|var|class)\s+([A-Za-z_$][\w$]*))/gm;
+    let m;
+    while ((m = re.exec(t))) {
+      const n = m[1] || m[2];
+      if (seen[n] && seen[n] !== p) clash.push(`${n} (src/${seen[n]} and src/${p})`);
+      else seen[n] = p;
+    }
+  }
+  if (clash.length) throw new Error(`${id}: the same top-level name in two pieces: ${clash.join('; ')}`);
   const end = res.lastIndexOf('shared/script-close.html');
   res.splice(end, 0, ...((GAMES[id] && GAMES[id].cross) || []), id + '/the-start-screen-s-way-back-to-the-main-menu.js');
   return res;

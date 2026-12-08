@@ -230,7 +230,7 @@ function subPanel() {
 /* ---- the controls box (H) ---- */
 function subHelpBox() {
   const v = camMode == 1 ? STATION.view() : null,
-    c = !v ? 'chase' : STATION.stn === 5 ? 'dive' : STATION.stn === 6 ? 'eng' : STATION.stn === 2 ? (STATION.sub === 0 ? 'scope' : 'ct') : STATION.stn === 3 ? 'tdc' : STATION.stn === 7 ? 'tubes' : STATION.stn === 4 ? (STATION.sub ? 'radar' : 'sound') : STATION.stn === 8 ? 'gun' : STATION.stn === 9 ? 'radio' : 'bridge',
+    c = !v ? 'chase' : STATION.stn === 5 ? 'dive' : STATION.stn === 6 ? 'eng' : STATION.stn === 2 ? (STATION.sub === 0 ? 'scope' : 'ct') : STATION.stn === 3 ? 'tdc' : STATION.stn === 7 ? 'tubes' : STATION.stn === 4 ? (STATION.sub ? 'radar' : 'sound') : STATION.stn === 8 ? (STATION.sub ? 'aa' : 'gun') : STATION.stn === 9 ? 'radio' : 'bridge',
     key = c + (FM.on ? 'h' : '');
   if (key === SUBH.ctx) return;
   SUBH.ctx = key;
@@ -244,7 +244,8 @@ function subHelpBox() {
     tdc: ['<b>J</b> you / the operator set it &middot; <b>[ ]</b> speed &middot; <b>; \'</b> course &middot; <b>, .</b> range', '<b>Backspace</b> salvo size &middot; <b>F</b> FIRE'],
     tubes: ['The torpedomen reload by themselves &middot; <b>7</b> again: the after room'],
     sound: ['<b>Q / E</b> train &middot; <b>Space</b> sound bearing to the TDC &middot; <b>R</b> one ping (they hear it)', '<b>M</b> rig for depth charge &middot; <b>4</b> again: the radar'],
-    gun: ['<b>Q / E</b> or drag: train &middot; <b>PgUp / PgDn</b> range &middot; <b>F / Space</b> fire', 'Surfaced only; the crew takes 25 s to man the gun'],
+    gun: ['<b>Q / E</b> or drag: train &middot; <b>PgUp / PgDn</b> range &middot; <b>F / Space</b> fire &middot; <b>8</b> again: the 40 mm', 'Surfaced only; the crew takes 25 s to man the gun'],
+    aa: ['Drag to aim: the gun follows your view &middot; <b>F / Space</b> (held) fires &middot; put a crossing plane on the ring for its speed &middot; <b>8</b> again: the next gun', 'Surfaced only; the crews take 15 s to come up'],
     radio: ['<b>Space</b> send a contact report on the TDC\'s target (the enemy hears it)'],
     radar: ['<b>Q / E</b> train &middot; <b>Space</b> range and bearing to the TDC (surfaced or at radar depth)'],
   }[c];
@@ -263,6 +264,7 @@ SIMS.add({
     ['Sound and radar (4)', 'Q / E train &middot; Space the bearing (radar: and range) to the TDC &middot; R one ping (sound)', '4 again: the radar', 0],
     ['Depth charges', ['rig'], 'a minute to rig; she is quieter and the harm spreads less', 0],
     ['The deck gun (8)', 'Q / E or drag train &middot; PgUp / PgDn the range &middot; F or Space fires', 'surfaced only', 0],
+    ['The 40 mm and 20 mm (8 again)', 'drag to aim (the gun follows the view) &middot; F or Space (held) fires &middot; the rings lead 100, 200, 300 kt', 'surfaced only', 0],
     ['Radio (9)', 'Space sends a contact report on the TDC\'s target', 'the enemy\'s direction finders hear it', 0],
     ['The pass', ['reply'], 'the signal station challenges her at the pass', 0],
     ['Diving station (5)', ['planes', 'rise', 'sink', 'vents'], 'the diving officer has the planes unless you take them', 0],

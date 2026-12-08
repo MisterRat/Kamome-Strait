@@ -134,6 +134,8 @@ function subReload(kind) {
     STUBE.rack.a = STUBE.rack.a.map(() => ty);
   }
   Object.assign(SUBP, { dmg: 0, bat: 1, air: 3000, co2: 0.04 });
+  saaReset() /* the 40 mm and 20 mm magazines refilled */;
+  SGUN.ammo = 120;
   for (const k of ['leak', 'planes', 'motor', 'air']) DMGI[k] = 0;
   SUBB.sunk = [];
   SUBB.log = [];

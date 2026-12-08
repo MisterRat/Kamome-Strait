@@ -28,8 +28,9 @@ function subKeyStation(e) {
   if (s === 2 || s === 3) {
     if (c === 'KeyF') return tdcFire(), true;
   }
+  if (s === 8 && STATION.sub > 0 && (c === 'KeyF' || c === 'Space')) return (SAA.trig = true), true /* the 40 mm, the 20 mm: held */;
   if (s === 8) {
-    if (c === 'KeyF' || c === 'Space') return gunFire(), true;
+    if (c === 'KeyF' || c === 'Space') return subGunFire(), true;
     if (c === 'PageUp' || c === 'PageDown') return (SGUN.rng = Math.max(200, Math.min(14000, SGUN.rng + (c === 'PageUp' ? 200 : -200)))), true;
   }
   if (s === 9 && c === 'Space') return subContactReport(), true;
@@ -143,7 +144,8 @@ function scopeOverlay() {
 /* the attack panels: the TDC (3), the conning tower's summary (2), the tubes (7) */
 function subPanelAtt(kind, g, dial) {
   if (kind === 'sound' || kind === 'radar') return sndPanel(kind, g);
-  if (kind === 'gun') return gunPanel(g);
+  if (kind === 'gun') return subGunPanel(g);
+  if (kind === 'aa') return saaPanel(g);
   if (kind === 'radio') return radioPanel(g);
   const tr = tdcTrack(),
     E = TDC.est ? tdcEnd() : null;
@@ -290,7 +292,8 @@ SIMS.add({
     tubesReset();
     SHIPPING.clear();
     subAswReset();
-    gunReset();
+    subGunReset();
+    saaReset();
     airReset();
     Object.assign(SUBB, { moored: false, chal: 0, chalOK: false, held: false, log: [], sunk: [], area: null, foxT: 0, patrolT: 0 });
     if (SUBB.refit) subRefit(false);
