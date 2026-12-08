@@ -14,51 +14,71 @@
     BOOT = 0x232527,
     DECK = 0x5b5f5c;
   /* the half-beam along her (t: 0 the stern, 1 the bow) and the deck's height (the sheer) */
-  const hb = (t) => B * (t < 0.12 ? 0.62 + (t / 0.12) * 0.38 : t > 0.6 ? Math.max(0.04, 1 - ((t - 0.6) / 0.4) ** 1.7) : 1),
+  const hb = (t) => B * (t < 0.12 ? 0.62 + (t / 0.12) * 0.38 : t > 0.6 ? Math.max(0, 1 - ((t - 0.6) / 0.4) ** 1.7) : 1),
     dh = (t) => 2.3 + 1.6 * Math.max(0, (t - 0.65) / 0.35) ** 2 + 0.3 * Math.max(0, (0.15 - t) / 0.15);
-  /* the hull: sections from the deck edge down round the bilge to the keel, both sides, as one surface */
-  const hull = () => {
-    const NS = 30,
-      NM = 12,
-      pos = [],
-      idx = [];
-    for (let i = 0; i <= NS; i++) {
-      const t = i / NS,
-        x = (t - 0.5) * L,
-        b = hb(t),
-        d = dh(t),
-        k = -T * (t > 0.9 ? 1 - (t - 0.9) * 6 : 1);
-      for (let j = 0; j <= NM; j++) {
-        const a = (j / NM) * Math.PI /* port deck edge, round the keel, to the starboard deck edge */,
-          s = Math.cos(a),
-          c = Math.sin(a);
-        pos.push(x, d + (k - d) * Math.pow(c, 0.45), -s * b * (1 - 0.15 * Math.pow(c, 3)));
-      }
+  /* the hull: sections from the deck edge down round the bilge to the keel, both sides, as one surface; its transom closed with a fan
+     of the stern section; the deck lofted between the deck edges along the sheer */
+  const NS = 30,
+    NM = 12;
+  const sect = (i) => {
+    const t = i / NS,
+      x = (t - 0.5) * L,
+      b = hb(t),
+      d = dh(t),
+      k = -T * (t > 0.9 ? 1 - (t - 0.9) * 6 : 1),
+      P = [];
+    for (let j = 0; j <= NM; j++) {
+      const a = (j / NM) * Math.PI /* port deck edge, round the keel, to the starboard deck edge */,
+        s = Math.cos(a),
+        c = Math.sin(a);
+      P.push([x, d + (k - d) * Math.pow(c, 0.45), -s * b * (1 - 0.15 * Math.pow(c, 3))]);
     }
+    return P;
+  };
+  const geo = (pos, idx) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos.flat(), 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  };
+  const hull = () => {
+    const pos = [],
+      idx = [];
+    for (let i = 0; i <= NS; i++) pos.push(...sect(i));
     for (let i = 0; i < NS; i++)
       for (let j = 0; j < NM; j++) {
         const a = i * (NM + 1) + j,
           b2 = a + NM + 1;
         idx.push(a, b2, a + 1, a + 1, b2, b2 + 1);
       }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setIndex(idx);
-    g.computeVertexNormals();
-    return g;
+    return geo(pos, idx);
+  };
+  const transom = () => {
+    const S = sect(0),
+      c = [S[0][0], (S[0][1] + S[NM / 2][1]) / 2, 0],
+      idx = [];
+    for (let j = 0; j < NM; j++) idx.push(0, j + 2, j + 1);
+    return geo([c, ...S], idx);
+  };
+  const deck = () => {
+    const pos = [],
+      idx = [];
+    for (let i = 0; i <= NS; i++) {
+      const S = sect(i);
+      pos.push(S[0], S[NM]);
+      if (i < NS) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+    }
+    return geo(pos, idx);
   };
   MODELS.add(
     'us-an-aloe',
     (o) => {
       o = o || {};
-      const P = [part(hull(), GRY, 0, 0, 0)];
-      P.push(part(hull(), BOOT, 0, -0.01, 0, 0, 0, 0, 1.004, 0.36, 1.01) /* the boot-top and bottom, below the waterline */);
-      /* the deck: the plan's outline at the deck's height, in strips along her */
-      for (let i = 0; i < 20; i++) {
-        const t = (i + 0.5) / 20,
-          w = hb(t) * 2 - 0.2;
-        if (w > 0.3) P.push(part(bx(L / 20 + 0.05, 0.08, w), DECK, (t - 0.5) * L, dh(t) - 0.02, 0));
-      }
+      /* the hull grey above the boot-top (0.3 m up), black below it */
+      const H = [part(hull(), GRY, 0, 0, 0), part(transom(), GRY, 0, 0, 0)];
+      for (const q of H) (q.cf = (x, y) => (y < 0.3 ? BOOT : GRY)), (q.cfE = 0.2) /* fine enough that the boot-top's edge runs straight */;
+      const P = [...H, part(deck(), DECK, 0, 0, 0)];
       /* the deckhouse and bridge amidships, the pilothouse on it */
       P.push(part(bx(13, 2.4, 6.6), GRY, -1.5, dh(0.47) + 1.2, 0));
       P.push(part(bx(5.2, 2.2, 5.4), GRY, 1.8, dh(0.5) + 3.5, 0));
