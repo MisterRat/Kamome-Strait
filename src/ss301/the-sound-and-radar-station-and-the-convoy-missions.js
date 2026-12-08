@@ -16,7 +16,7 @@
     { name: 'RADAR (SJ)', e: [F(193), CTD + 1.6, 0.1], yaw: -Math.PI / 2, pitch: -0.2, inside: true, fov: 72, panel: 'radar' },
   ];
 }
-const SNR = { brg: 0, hist: [], histT: 0, pingT: 0 };
+const SNR = { brg: 0, hist: [], histT: 0, pingT: 0, marks: [] };
 /* what she hears: [ship, bearing, range, rpm] */
 function sndContacts() {
   const self = Math.abs(SUBP.u) / SUBP.KN,
@@ -67,6 +67,7 @@ function sndMark(radar) {
   if (!best) return note(radar ? 'NO RADAR CONTACT NEAR ' + Math.round(SNR.brg) : 'NOTHING HEARD NEAR ' + Math.round(SNR.brg));
   const s = best[0],
     hc = FM.on ? 1 : 0.5;
+  SNR.marks.push([s, Math.abs(angN(SNR.brg - best[1]))]) /* for the sound drill */;
   if (TDC.tgt !== s) (TDC.tgt = s), (TDC.obs = []), (TDC.est = null), (TDC.len = s.len), (TDC.ok = false), (TDC.aobGuess = null);
   if (radar) {
     const b = best[1] + gss() * 0.25 * hc,

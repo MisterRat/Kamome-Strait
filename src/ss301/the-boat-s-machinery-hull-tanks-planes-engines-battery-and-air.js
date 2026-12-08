@@ -88,6 +88,7 @@ function subBell(k) {
   const b = Math.max(0, Math.min(SUBP.BELLS.length - 1, SUBP.bell + k));
   if (b === SUBP.bell) return;
   SUBP.bell = b;
+  if (typeof sndBell === 'function') sndBell();
   subSay(SUBP.BELLS[b][0], 'MANEUVERING ANSWERS');
 }
 /* the diving alarm: rig for dive and take her down to the ordered depth (periscope depth if none was ordered) */
@@ -96,6 +97,7 @@ function subDive(ft) {
   SUBP.dOrd = ft || 60;
   SUBP.state = 'dive';
   SUBP.alarm = 1.6;
+  if (typeof sndAlarm === 'function') sndAlarm();
   SUBP.blow = SUBP.lpBlow = false;
   if (!FM.use('dive')) SUBP.vents = true /* game mode: the diving officer opens the vents himself */;
   SUBP.bowOut = true;

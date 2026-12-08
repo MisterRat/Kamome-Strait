@@ -66,7 +66,7 @@ SIMS.add({
     subInput(h);
     for (let k = 0; k < (SUBP.tc || 1); k++) subStep(h), attackStep(h), subAswStep(h), sndStep(h), subBaseStep(h), gunStep(h) /* time compression: her own systems run faster */;
   },
-  pose: () => (subPose(), subLost()),
+  pose: (dt) => (subPose(), subLost(), drillStep(dt || 0, camMode == 1 && started), sndTick(dt || 0)),
   below: () => true /* the inside stations are below the waterline */,
   /* first person: the station's view (the bridge, the control room, maneuvering), looking with the head (+viewYaw turns right) */
   eye: (P, D) => {
@@ -187,6 +187,7 @@ SIMS.add({
     ['tcUp', 'time faster (x2 to x16)', ['Home'], null],
     ['rig', 'rig for depth charge and silent running', ['KeyM'], null],
     ['reply', 'answer the challenge (at the pass)', ['KeyJ'], null],
+    ['targets', '', [], null] /* the shared drills' box names it; her drills come from the Training tab */,
     ['tcDn', 'time normal', ['End'], null],
     ['rise', 'planes to rise, held (diving station)', ['KeyR'], null],
     ['sink', 'planes to dive, held (diving station)', ['KeyF'], null],

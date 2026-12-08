@@ -21,6 +21,8 @@ const atScope = () => camMode == 1 && !orbitOn && !PHOTO.on && !ROAM.on && STATI
 /* the keys that mean something at one station only (before the bindings; true: taken) */
 function subKeyStation(e) {
   if (camMode != 1 || e.repeat) return false;
+  /* a drill running (or its debrief up): its keys first (T is the planes here: the drills are picked from the Training tab) */
+  if ((DRILL.on || DRILL.deb) && e.code !== 'KeyT' && drillKey(e.code, e.repeat)) return e.preventDefault(), true;
   const s = STATION.stn,
     c = e.code;
   if (s === 2 || s === 3) {
@@ -262,6 +264,14 @@ SIMS.add({
   id: 'ss301',
   missions: SUB_MIS,
   missionPick: (it) => {
+    if (it[0].startsWith('drill:')) {
+      /* a training drill: free play out in the exercise area, then the drill at its station */
+      reset();
+      paused = false;
+      subMission('free');
+      camMode = 1;
+      return drillStart(it[0].slice(6));
+    }
     reset();
     paused = false;
     subMission(it[0]);

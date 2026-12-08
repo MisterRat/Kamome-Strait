@@ -246,6 +246,7 @@ function tubeShot(off, end) {
   STUBE.RUN[STUBE.RUN.length - 1].fx = pos.x /* where she fired from: the wake leads back to it */;
   STUBE.RUN[STUBE.RUN.length - 1].fz = pos.z;
   STUBE.fired++;
+  sndTube();
   subSay('TUBE ' + (k + 1) + ' FIRED (' + ty.name + '), GYRO ' + Math.round(s.gyro), 'TORPEDO ROOM');
   /* the boat gets light by the torpedo's weight: the diving officer floods to hold her (in Hardcore at the planes, you) */
   SUBP.trim -= 1.0;
