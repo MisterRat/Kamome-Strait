@@ -1,81 +1,124 @@
 /* ---------- MITSUBISHI G4M2 "BETTY" (Navy Type 1 Attack Bomber, Model 22), the enemy's sea patrol over the convoys ----------
-   The user's choice, 2026-12-08 ("Betty"): the patrol aircraft that hunts a surfaced submarine. Real size: span 24.89 m, length
-   19.63 m, height 4.90 m level (airpages.ru G4M2 Model 22 table; all-aero.com; Pacific Wrecks gives 19.97 m for the G4M1). The
-   cigar fuselage (about 2.2 m across at its widest), the glazed nose, the dorsal 20 mm turret aft of the wing, the tail cone's
-   cannon; the wing mid-set, tapered, its root chord about 5 m; two Kasei 21 radials in long nacelles 4.1 m out, four-bladed
-   propellers 3.4 m across; the tall fin. Paint (1944-45): dark green above, grey below, the hinomaru on the upper wings and the
-   fuselage sides. Nose along +x, the thrust line at y = 0, starboard +z. o.far: the distant form (no small parts). */
+   The user's choice, 2026-12-08 ("Betty"); rebuilt the same day from the user's References/Mitsubishi G4M: the G4M1 Model 11
+   three-view with its 10 m scale, the G4M1 / G4M2e / G4M3 three-views, the G4M2a profile of the 762nd Air Group, and the G4M2e
+   Model 24 Tei annotated profile. Real size: span 24.89 m, length 19.63 m, height 4.90 m level (airpages.ru G4M2 Model 22 table).
+   Measured off the scaled three-view: the fuselage a deep oval, about 2.7 m deep and 2.0 m wide at the wing, the nose a framed
+   glazed dome, the long stepped cockpit greenhouse, the dorsal 20 mm turret's dome over the wing's trailing edge, flat waist windows,
+   the glazed tail cone with its 20 mm; the wing's root chord about 5.6 m tapering to about 2 m at the rounded tips; the Kasei
+   nacelles long and slung under the wing 3.2 m out, reaching 2.5 m ahead of it, four-bladed propellers 3.4 m across; the tailplane
+   about 9 m across; the tall fin, its leading edge straight and swept, its top rounded. Paint: dark green above, grey below, the
+   hinomaru (white surround) on the fuselage behind the wing, the upper wings near the tips. Nose +x, the thrust line at y = 0,
+   starboard +z. o.far: the distant form (no small parts). */
 (() => {
   const { part, bx, cyl } = GX,
     GRN = 0x34422f,
-    GRY = 0xa9aca2,
-    GLZ = 0x9fb6c2,
+    GRY = 0xa3a69c,
+    GLZ = 0x5d7a8c /* the glazing, seen from outside: dark, sky-tinted */,
+    FRM = 0x2c3428,
     BLK = 0x1b1c1d,
+    COWL = 0x24282a,
     RED = 0xb02a22,
     WHT = 0xe8e6de,
-    MET = 0x6c6f70;
-  /* the fuselage's radius along it (x from the nose back), as the G4M2's drawings show it */
-  const FUS = [[9.82, 0.05], [9.4, 0.55], [8.6, 0.85], [7.4, 1.05], [5.5, 1.1], [1, 1.1], [-3, 1.02], [-6, 0.8], [-8.2, 0.52], [-9.4, 0.3], [-9.81, 0.16]];
-  const lathe = (T, hex, n) =>
-    part(new THREE.LatheGeometry(T.map(([x, r]) => new THREE.Vector2(r, x)).reverse(), n || 18), hex, 0, 0, 0, 0, 0, -Math.PI / 2);
-  /* a flat tapered panel (a wing or a tailplane half) in the x-z plane: its outline [[x, z], ...] and thickness, at height y */
+    MET = 0x6c6f70,
+    WR = 0.74 /* the fuselage's width over its depth */;
+  /* the fuselage's half-depth along it (x, from the nose back), from the three-view */
+  const FUS = [[9.82, 0.12], [9.6, 0.62], [9.1, 0.95], [8.3, 1.15], [7.2, 1.28], [5.2, 1.35], [1.0, 1.36], [-2.5, 1.26], [-5.0, 1.06], [-7.0, 0.82], [-8.6, 0.56], [-9.5, 0.36], [-9.81, 0.2]];
+  const R = (x) => {
+    for (let i = 1; i < FUS.length; i++) if (x >= FUS[i][0]) return FUS[i][1] + ((FUS[i - 1][1] - FUS[i][1]) * (x - FUS[i][0])) / (FUS[i - 1][0] - FUS[i][0]);
+    return 0.2;
+  };
+  /* an oval lathe along x: its half-depth profile, its width WR times it */
+  const body = (T, hex, n, dy, k) => {
+    const p = part(new THREE.LatheGeometry(T.map(([x, r]) => new THREE.Vector2(r * (k || 1), x)).reverse(), n || 20), hex, 0, dy || 0, 0, 0, 0, -Math.PI / 2, 1, 1, WR);
+    return p;
+  };
+  /* a decal on the fuselage's side, bent onto its oval (a flat disc would stand off its curve) */
+  const sideDisc = (xc, yc, r, hex, s, lift) => {
+    const g = new THREE.CircleGeometry(r, 24),
+      a = g.attributes.position;
+    for (let i = 0; i < a.count; i++) {
+      const x = xc + a.getX(i),
+        y = yc + a.getY(i),
+        h = R(x);
+      a.setXYZ(i, x, y, s * (WR * h * Math.sqrt(Math.max(0, 1 - (y / h) ** 2)) + lift));
+    }
+    if (s < 0 && g.index) g.setIndex([...g.index.array].reverse()) /* the port side's faces turned outward */;
+    g.computeVertexNormals();
+    return part(g, hex, 0, 0, 0);
+  };
+  /* a flat panel (a wing or tailplane half) in the x-z plane from its outline, th thick, at height y */
   const panel = (pts, th, y, hex) => {
     const sh = new THREE.Shape();
     pts.forEach(([x, z], i) => (i ? sh.lineTo(x, z) : sh.moveTo(x, z)));
-    const g = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false });
-    return part(g, hex, 0, y + th / 2, 0, Math.PI / 2, 0, 0);
+    return part(new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false, curveSegments: 6 }), hex, 0, y + th / 2, 0, Math.PI / 2, 0, 0);
+  };
+  /* a rounded tip: points round a quarter-ellipse from (x0, z0) at the leading edge to (x1, z1) at the trailing edge */
+  const tip = (x0, x1, z, rz, s) => {
+    const P = [];
+    for (let i = 0; i <= 6; i++) {
+      const a = (i / 6) * Math.PI;
+      P.push([(x0 + x1) / 2 + ((x0 - x1) / 2) * Math.cos(a), (z + rz * Math.sin(a)) * s]);
+    }
+    return P;
   };
   const build = (o) => {
     o = o || {};
-    const P = [];
-    P.push(lathe(FUS, GRN, o.far ? 10 : 18));
-    /* the grey belly: a slightly narrower lathe a hair lower, showing below */
-    const belly = lathe(FUS.map(([x, r]) => [x, r * 0.985]), GRY, o.far ? 10 : 18);
-    belly.m.premultiply(new THREE.Matrix4().makeTranslation(0, -0.06, 0));
-    P.push(belly);
-    /* the wing, mid-set: each half from the root (chord 5.0 m) to the tip (1.6 m) at 12.45 m, a little dihedral */
+    const P = [],
+      n = o.far ? 10 : 28;
+    P.push(body(FUS, GRN, n));
+    P.push(body(FUS, GRY, n, -0.08, 0.98) /* the grey belly showing below the green */);
+    /* the wing: mid-set, the root chord 5.6 m, tapering to 2 m at the rounded tips (12.45 m out), a little dihedral */
+    const WY = -0.35;
     for (const s of [-1, 1]) {
-      const pts = [[2.6, 0.9 * s], [0.75, 12.45 * s], [-0.85, 12.45 * s], [-2.4, 0.9 * s]];
-      const w = panel(pts, 0.34, -0.35, GRN),
-        u = panel(pts, 0.02, -0.55, GRY);
-      const dih = new THREE.Matrix4().makeRotationX(s * -0.07);
+      const pts = [[2.8, 0.9 * s], [1.0, 11.9 * s], ...tip(1.0, -1.0, 11.9, 0.55, s).slice(1, -1), [-1.0, 11.9 * s], [-2.8, 0.9 * s]],
+        dih = new THREE.Matrix4().makeRotationX(s * -0.06);
+      const w = panel(pts, 0.5, WY, GRN),
+        u = panel(pts, 0.02, WY - 0.27, GRY);
       w.m.premultiply(dih);
       u.m.premultiply(dih);
       P.push(w, u);
-      /* the hinomaru on the upper wing, near the tip */
       if (!o.far) {
-        const d = GX.disc(0, -0.35 + 0.17 + 0.012, 9.5 * s, 0.95, RED, 0, -Math.PI / 2) /* on the wing's top, turned with its dihedral */;
+        const d = GX.disc(-0.1, WY + 0.25 + 0.012, 9.4 * s, 0.85, RED, 0, -Math.PI / 2);
         d.m.premultiply(dih);
         P.push(d);
       }
-      /* the engine nacelle: the Kasei's cowling, the long nacelle aft over the wing */
-      const nz = 4.1 * s,
-        ny = -0.1 + 4.1 * 0.07;
-      P.push(part(cyl(0.78, 0.72, 1.5, 16), BLK, 4.0, ny, nz, 0, 0, Math.PI / 2));
-      P.push(part(cyl(0.72, 0.3, 5.2, 14), GRN, 0.6, ny, nz, 0, 0, Math.PI / 2));
-      P.push(part(cyl(0.3, 0.3, 0.5, 10), MET, 4.95, ny, nz, 0, 0, Math.PI / 2) /* the spinner */);
-      if (!o.far) for (let k = 0; k < 2; k++) P.push(part(bx(0.06, 3.4, 0.24), BLK, 5.1, ny, nz, (k * Math.PI) / 2 + 0.3, 0, 0) /* the propeller's four blades: two bars across the hub */);
+      /* the nacelle, slung under the wing 3.2 m out: the cowling well ahead of it, the long fairing back past its trailing edge */
+      const nz = 3.2 * s,
+        ny = WY - 0.32 + 3.2 * 0.06;
+      P.push(part(cyl(0.8, 0.82, 1.3, 18), COWL, 4.55, ny, nz, 0, 0, Math.PI / 2) /* the Kasei's cowling */);
+      P.push(part(cyl(0.82, 0.62, 3.6, 16), GRN, 2.1, ny, nz, 0, 0, Math.PI / 2));
+      P.push(part(cyl(0.62, 0.12, 3.4, 14), GRN, -1.4, ny + 0.05, nz, 0, 0, Math.PI / 2) /* the fairing over the wheel well, tapering aft */);
+      P.push(part(cyl(0.6, 0.6, 0.08, 16), BLK, 5.2, ny, nz, 0, 0, Math.PI / 2) /* the cowl's face */);
+      P.push(part(cyl(0.32, 0.18, 0.55, 12), MET, 5.45, ny, nz, 0, 0, -Math.PI / 2) /* the spinner */);
+      if (!o.far) for (let k = 0; k < 2; k++) P.push(part(bx(0.06, 3.4, 0.26), BLK, 5.55, ny, nz, (k * Math.PI) / 2 + 0.3, 0, 0) /* four blades */);
     }
-    /* the tailplane (8 m across) and the fin (to 4.9 m over the belly's lowest) */
-    for (const s of [-1, 1]) P.push(panel([[-7.4, 0.3 * s], [-8.6, 4.0 * s], [-9.5, 4.0 * s], [-9.6, 0.3 * s]], 0.16, 0.25, GRN));
+    /* the tailplane, 9 m across, rounded tips, on the fuselage's centre line */
+    for (const s of [-1, 1]) P.push(panel([[-6.6, 0.6 * s], [-7.7, 4.0 * s], ...tip(-7.7, -9.0, 4.0, 0.5, s).slice(1, -1), [-9.0, 4.0 * s], [-9.2, 0.5 * s]], 0.16, 0.15, GRN));
+    /* the fin: its leading edge straight and swept from the fuselage's back, its top rounded, to 3.7 m above the thrust line */
     {
-      const sh = new THREE.Shape();
-      [[-7.0, 0.6], [-8.9, 3.75], [-9.75, 3.75], [-9.75, 0.3]].forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y)));
-      P.push(part(new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: false }), GRN, 0, 0, -0.08));
+      const sh = new THREE.Shape(),
+        pts = [[-5.2, 0.95], [-8.15, 3.55]];
+      for (let i = 1; i <= 5; i++) {
+        const a = (i / 5) * (Math.PI / 2);
+        pts.push([-8.15 - 0.9 * Math.sin(a), 3.55 + 0.17 * Math.cos(a) - 0.17 + 0.17 * Math.sin(a) * 0]);
+      }
+      pts.push([-9.6, 3.3], [-9.75, 0.25], [-6.0, 0.5]);
+      pts.forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y)));
+      P.push(part(new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: false }), GRN, 0, 0, -0.1));
     }
     if (!o.far) {
-      /* the glazing: the nose, the cockpit, the dorsal turret's dome, the waist blisters, the tail cone */
-      P.push(part(new THREE.SphereGeometry(0.7, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), GLZ, 9.15, 0.05, 0, 0, 0, -Math.PI / 2, 1.1, 1, 1));
-      P.push(part(new THREE.CylinderGeometry(0.6, 0.6, 2.6, 12, 1, false, 0, Math.PI), GLZ, 6.8, 0.72, 0, 0, 0, Math.PI / 2) /* the cockpit's glazed roof */);
-      P.push(part(new THREE.SphereGeometry(0.55, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), GLZ, -2.2, 1.0, 0));
-      for (const s of [-1, 1]) P.push(part(new THREE.SphereGeometry(0.4, 10, 6, 0, Math.PI), GLZ, -4.6, 0.25, 0.93 * s, 0, s > 0 ? 0 : Math.PI, 0, 1.4, 1, 0.6));
-      P.push(part(cyl(0.2, 0.3, 0.6, 10), GLZ, -9.55, 0.1, 0, 0, 0, Math.PI / 2));
-      P.push(part(cyl(0.035, 0.035, 0.5, 6), BLK, -9.8, 0.1, 0, 0, 0, Math.PI / 2) /* the tail cannon's barrel */);
-      /* the hinomaru on the fuselage sides, with its white surround, ahead of the tail */
-      for (const s of [-1, 1]) {
-        P.push(GX.disc(-6.4, 0.05, 0.79 * s, 0.46, WHT, s > 0 ? 0 : Math.PI) /* clear of the curved side (radius 0.75 there) */);
-        P.push(GX.disc(-6.4, 0.05, 0.797 * s, 0.38, RED, s > 0 ? 0 : Math.PI));
-      }
+      /* the glazing: the nose's framed dome, the long cockpit greenhouse, the dorsal turret, the waist windows, the tail cone */
+      P.push(part(new THREE.SphereGeometry(0.92, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), GLZ, 9.0, 0.02, 0, 0, 0, -Math.PI / 2, 1, 0.98, WR * 1.0));
+      for (let i = 0; i < 4; i++) P.push(part(new THREE.TorusGeometry(0.6 + i * 0.08, 0.02, 4, 18), FRM, 9.25 - i * 0.12, 0.02, 0, 0, Math.PI / 2, 0, 1, 1, WR) /* the nose's frames */);
+      P.push(part(new THREE.CylinderGeometry(0.55, 0.62, 3.4, 14, 1, false, 0, Math.PI), GLZ, 6.3, 1.18, 0, 0, 0, Math.PI / 2, 1, 1, 1.1) /* the cockpit greenhouse */);
+      for (let i = 0; i < 6; i++) P.push(part(bx(0.04, 0.05, 1.32), FRM, 4.75 + i * 0.6, 1.62 - Math.abs(i - 2.5) * 0.02, 0) /* its frames */);
+      P.push(part(new THREE.SphereGeometry(0.58, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), GLZ, -2.0, 1.2, 0) /* the dorsal turret's dome */);
+      P.push(part(cyl(0.04, 0.04, 1.3, 6), BLK, -1.3, 1.55, 0, 0, 0, Math.PI / 2 + 0.15) /* its 20 mm */);
+      for (const s of [-1, 1]) P.push(part(bx(0.8, 0.55, 0.05), GLZ, -1.9, 0.4, s * (WR * R(-1.9) * Math.sqrt(1 - (0.4 / R(-1.9)) ** 2) + 0.02)) /* the waist window, between the wing and the hinomaru (the G4M2e profile) */);
+      P.push(part(new THREE.SphereGeometry(0.38, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), GLZ, -9.55, 0.05, 0, 0, 0, Math.PI / 2, 1, 1, 1) /* the tail cone */);
+      P.push(part(cyl(0.035, 0.035, 0.6, 6), BLK, -10.0, 0.05, 0, 0, 0, Math.PI / 2) /* the tail 20 mm */);
+      /* the hinomaru on the fuselage sides behind the wing, bent onto the oval */
+      for (const s of [-1, 1]) P.push(sideDisc(-3.6, 0.05, 1.0, WHT, s, 0.035), sideDisc(-3.6, 0.05, 0.86, RED, s, 0.05)) /* lifted clear of the lathe's flat facets */;
     }
     return P;
   };
