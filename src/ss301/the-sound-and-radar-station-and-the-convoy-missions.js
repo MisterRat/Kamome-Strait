@@ -30,7 +30,7 @@ function sndContacts() {
       reach = (s.kind === 'escort' ? 8000 : 10000) * deaf * (0.6 + 0.4 * Math.min(1, s.v / 5));
     if (r < reach) L.push([s, brgOf(dx, dz), r, Math.round((s.v / SUBP.KN) * (s.kind === 'escort' ? 14.5 : 10))]);
   }
-  return L;
+  return L.concat(shuntContacts(false)) /* I-58, in her hunt */;
 }
 function subRadarContacts() {
   if (SUBP.d > 2.6) return [];
@@ -43,7 +43,7 @@ function subRadarContacts() {
       reach = (s.kind === 'escort' ? 16500 : 22500) * 0.9144;
     if (r < reach && r > 330) L.push([s, brgOf(dx, dz), r]);
   }
-  return L;
+  return L.concat(shuntContacts(true));
 }
 function sndStep(h) {
   SNR.histT += h;
@@ -76,7 +76,7 @@ function sndMark(radar) {
     note('RADAR: BEARING ' + b.toFixed(1) + ', RANGE ' + Math.round(r / 0.9144) + ' YD - MARK');
   } else {
     tdcObserve(best[1] + gss() * 1.5 * hc, null);
-    note('SOUND BEARING ' + best[1].toFixed(0) + ' - MARK (' + best[3] + ' TURNS: ' + (s.kind === 'escort' ? 'A WARSHIP, FAST SCREWS' : 'A MERCHANT, SLOW HEAVY SCREWS') + ')');
+    note('SOUND BEARING ' + best[1].toFixed(0) + ' - MARK (' + best[3] + ' TURNS: ' + (s.kind === 'sub' ? 'A SUBMARINE: QUIET, TWIN SCREWS' : s.kind === 'escort' ? 'A WARSHIP, FAST SCREWS' : 'A MERCHANT, SLOW HEAVY SCREWS') + ')');
   }
   void b0;
 }

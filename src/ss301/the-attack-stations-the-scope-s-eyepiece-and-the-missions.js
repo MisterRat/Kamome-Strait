@@ -246,6 +246,7 @@ function subMission(id) {
   if (id === 'lifeguard') return slgMission();
   if (id === 'recon') return srecMission();
   if (id === 'landing') return slpMission();
+  if (id === 'hunt') return shuntMission();
   if (id === 'convoy' || id === 'night' || id === 'hold') return subConvoyMission(id);
   const [x, z] = subOpenSea();
   /* the boat at periscope depth, heading north; the maru crossing ahead from the west, 7,000 yd off, 50 deg on the starboard bow */
@@ -289,6 +290,7 @@ function subMissionTick(dt) {
   if (SUBM.id === 'lifeguard') return slgTick(dt);
   if (SUBM.id === 'recon') return srecTick();
   if (SUBM.id === 'landing') return slpTick(dt);
+  if (SUBM.id === 'hunt') return shuntTick(dt);
   if (SUBM.id !== 'lone' && SUBM.id !== 'zig' && SUBM.id !== 'gun') return subConvoyTick(dt);
   const live = SHIPPING.L.filter((s) => s.t && !s.t.dead);
   if (!live.length) {
@@ -317,6 +319,7 @@ SIMS.add({
     note(it[1].toUpperCase());
   },
   keyStation: (e) => subKeyStation(e),
+  subsOn: () => SUBM.id === 'hunt' || (typeof ENEMY !== 'undefined' && ENEMY.has('subs')) /* I-58: out for her hunt, or by the Enemy setting */,
   live: (dt) => (SHIPPING.step(dt * (SUBP.tc || 1)), subMissionTick(dt * (SUBP.tc || 1)), subTCguard()),
   resetBegin: () => {
     tubesReset();
@@ -329,6 +332,7 @@ SIMS.add({
     slgReset();
     srecReset();
     slpReset();
+    shuntReset();
     if (document.getElementById('subDeb')) document.getElementById('subDeb').style.display = 'none';
     SUBM.deb = null;
     airReset();
