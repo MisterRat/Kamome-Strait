@@ -2549,5 +2549,35 @@
    "The user's choice of patrol aircraft for the submarine simulator (2026-12-08).",
    "Dark green above, grey below; the hinomaru on the upper wings and the fuselage sides (white surround); four-bladed propellers; the dorsal 20 mm turret's dome, the waist blisters and the tail cone glazed."
   ]
+ },
+ {
+  "id": "us-raft",
+  "file": "US_AN-R-2_one-man_life_raft",
+  "title": "One-man life raft (AN-R-2 type) with a downed pilot: the submarine's lifeguard mission",
+  "kind": "boat",
+  "game": "ss301",
+  "fwd": "+x",
+  "make": "return __bake(MODELS.get('us-raft'));",
+  "type": "AAF one-man pneumatic life raft (AN-R-2 type)",
+  "ref": [
+   [
+    "Length",
+    1.8,
+    "about 6 ft inflated (one-man raft, single tube with a floor; Navy Aviation training manual on the one-man raft)"
+   ],
+   [
+    "Beam",
+    0.95,
+    "about 3 ft 1 in (estimated from photographs)"
+   ],
+   [
+    "Height",
+    null,
+    "a man seated in it: not compared"
+   ]
+  ],
+  "notes": [
+   "Yellow, a single flotation tube round a fabric floor, the CO2 bottle on its side, the sea anchor's line; the pilot sitting in it."
+  ]
  }
 ]

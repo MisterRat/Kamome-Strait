@@ -67,6 +67,7 @@ shared/models-japanese-waterfront-daihatsu-lighter-derrick-mole-godown.js
 shared/models-us-landing-craft-lcm-3.js
 shared/models-us-submarine-roncador-ss-301.js
 shared/models-japanese-g4m2-betty-patrol-bomber.js
+shared/models-us-one-man-life-raft-with-a-downed-pilot.js
 shared/models-us-submarine-tender-fulton-class.js
 shared/models-us-army-camp-tent-revetment-range-targets-positions.js
 shared/models-us-army-m4a3-75w-sherman.js
@@ -179,6 +180,7 @@ ss301/the-enemy-s-air-patrols-the-bettys.js
 ss301/the-anti-aircraft-guns-the-40-mm-and-the-20-mm.js
 ss301/mines-the-enemy-s-field-and-her-own-minelaying.js
 ss301/the-wolf-pack-two-boats-and-roncador-on-one-convoy.js
+ss301/lifeguard-a-downed-pilot-off-the-enemy-s-coast.js
 ss301/the-boat-s-sounds.js
 ss301/the-controller-pressing-the-boat-s-keys.js
 ss301/collisions-she-strikes-something-solid.js
