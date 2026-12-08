@@ -613,6 +613,12 @@ const SITES = [],
   };
   /* her real draught (3.06 m) below the waterline; the model is otherwise built to her plans */
   const ukuruR = () => GX.fit(ukuru(), { D: 3.06 }, new THREE.Matrix4());
+  /* the whole Ukuru (her gun houses on, trained fore and aft) in MODELS, for ships under way elsewhere (the submarine's convoy escorts):
+     the same builder, so the same exterior everywhere */
+  MODELS.add('jp-ukuru', () => {
+    const P = ukuru();
+    return GX.fit([...P, ...UK.TUR[0].map((q) => Object.assign({}, q, { m: q.m.clone() })), ...UK.TUR[1].map((q) => Object.assign({}, q, { m: q.m.clone() }))], { D: 3.06 }, new THREE.Matrix4());
+  }, { L: 78, W: 9.1, D: 3.06, name: 'Ukuru-class kaibokan' });
   /* her two 12 cm gun houses as moving parts on the hull e (built by target from ukuruR): each trains about its base ring's centre
      (forward x 27, aft x -22, on the centreline); ROE turns them to what their guns fire at (e.m.userData.tur) */
   const UK_TP = [27, -22];
@@ -820,7 +826,9 @@ const SITES = [],
     o.position.set(x, coastSea(), z);
     o.rotation.y = yw;
     scene.add(o);
-    RUN.push({ o, x, z, dx: Math.cos(yw), dz: -Math.sin(yw), r: 0, spd: (ty && ty.spd) || TSP, run: (ty && ty.run) || TRUN });
+    if (ty && ty.wakeless) wk.visible = false /* an electric torpedo (the Mk 18): no bubble track */;
+    RUN.push(Object.assign({ o, x, z, dx: Math.cos(yw), dz: -Math.sin(yw), r: 0, spd: (ty && ty.spd) || TSP, run: (ty && ty.run) || TRUN }, ty && ty.foe ? { foe: true, tyw: ty.tyw, reach: ty.reach, arm: ty.arm, dud: ty.dud, dmg: ty.dmg, onEnd: ty.onEnd } : {}));
+    if (ty && ty.foe) return RUN[RUN.length - 1] /* the player's own: no warning, no tally of the enemy's */;
     T14W.fired++;
     (T14W.log || (T14W.log = [])).push([Math.round(x), Math.round(z), +yw.toFixed(3), Math.round(pos.x), Math.round(pos.z)]) > 20 &&
       T14W.log.shift(); /* for the tests */
@@ -834,9 +842,40 @@ const SITES = [],
       k = 0.6 + DIFF.spread * 8;
     return { eC: g() * 0.17 * k, eS: g() * 0.24 * k };
   };
+  /* a torpedo against the ships (a submarine's: t.foe): does it strike a ship target in T (any but the boat that fired it)? Her hull is
+     taken as a box along her heading (the models' bow +x), her length from her model and her beam an eighth of it. */
+  const torpShip = (t) => {
+    for (const s of T) {
+      if (s.dead || s.type !== 'ship' || !s.m.visible || Math.abs(s.c.x - t.x) > 120 || Math.abs(s.c.z - t.z) > 120) continue;
+      if (!s.hullL) {
+        const g = s.m.geometry;
+        if (g && !g.boundingBox) g.computeBoundingBox();
+        s.hullL = g && g.boundingBox ? (g.boundingBox.max.x - g.boundingBox.min.x) * (s.m.scale.x || 1) : s.r * 2;
+      }
+      const yw = s.m.rotation.y,
+        dx = t.x - s.c.x,
+        dz = t.z - s.c.z,
+        al = dx * Math.cos(yw) - dz * Math.sin(yw),
+        ac = dx * Math.sin(yw) + dz * Math.cos(yw);
+      if (Math.abs(al) < s.hullL / 2 && Math.abs(ac) < Math.max(2.5, s.hullL / 16)) return s;
+    }
+    return null;
+  };
   const t14Torps = (RUN, dt) => {
     for (let i = RUN.length - 1; i >= 0; i--) {
       const t = RUN[i];
+      /* a gyro angle: past its reach the torpedo turns to its set course (t.tyw) on a radius of about 45 m */
+      if (t.tyw !== undefined && t.r > (t.reach || 30)) {
+        let yw = Math.atan2(-t.dz, t.dx),
+          e = t.tyw - yw;
+        e = Math.atan2(Math.sin(e), Math.cos(e));
+        const k = Math.max(-(t.spd / 45) * dt, Math.min((t.spd / 45) * dt, e));
+        yw += k;
+        t.dx = Math.cos(yw);
+        t.dz = -Math.sin(yw);
+        t.o.rotation.y = yw;
+        if (Math.abs(e) < 1e-3) t.tyw = undefined;
+      }
       t.x += t.dx * t.spd * dt;
       t.z += t.dz * t.spd * dt;
       t.r += t.spd * dt;
@@ -845,29 +884,46 @@ const SITES = [],
       const p = new THREE.Vector3(t.x, coastSea() + 0.2, t.z); /* at her waterline (the hull test's frame starts at the sea) */
       let end = t.r > t.run,
         boom = false;
-      if (SIMS.cur.afloat && Math.abs(pos.x - t.x) < 60 && Math.abs(pos.z - t.z) < 60 && SIMS.cur.struck(p)) {
+      if (t.foe) {
+        /* armed only past its arming run (about 450 yd for the Mk 14's and Mk 18's exploders); a dud strikes and does nothing */
+        const s = t.r > (t.arm || 400) ? torpShip(t) : null;
+        if (s) {
+          end = true;
+          if (Math.random() < (t.dud || 0)) {
+            if (t.onEnd) t.onEnd(t, 'dud', s);
+          } else {
+            boom = true;
+            s.hp -= t.dmg || 160;
+            if (s.hp <= 0 && !s.dead) killT(s);
+            if (t.onEnd) t.onEnd(t, 'hit', s);
+          }
+        }
+      } else if (SIMS.cur.afloat && Math.abs(pos.x - t.x) < 60 && Math.abs(pos.z - t.z) < 60 && SIMS.cur.struck(p)) {
         boom = end = true;
         T14W.hits++;
         SIMS.cur.torpedoed();
         note('TORPEDO HIT! (' + T14W.hits + ')');
-      } else if (HR(t.x, t.z) > coastSea() - 1.5) boom = end = true; /* into the shallows: it hits the bottom */
+      } else if (OCEAN.depthAt(t.x, t.z) < 1.5 /* the far world's water too (WH) */) boom = end = true; /* into the shallows: it hits the bottom */
       if (boom) {
         const c = p.clone().setY(coastSea());
         for (let k = 0; k < 6; k++)
           fxAdd(c.clone().add(new V((Math.random() - 0.5) * 5, 2 + k * 3, (Math.random() - 0.5) * 5)), 0xe9eef0, 4, 14, 2.4, 6, false); /* the water column */
         SND.boom(c, 8);
       }
+      if (end && !boom && t.onEnd && t.r > t.run) t.onEnd(t, 'run out');
       if (end)
         (scene.remove(t.o),
           RUN.splice(i, 1),
           (T14W.ends || (T14W.ends = [])).push([
             Math.round(t.r),
-            boom ? (t.r > t.run ? 'x' : HR(t.x, t.z) > coastSea() - 1.5 ? 'bottom' : 'hit') : 'run out',
+            boom ? (t.r > t.run ? 'x' : OCEAN.depthAt(t.x, t.z) < 1.5 /* the far world's water too (WH) */ ? 'bottom' : 'hit') : 'run out',
             Math.round(Math.hypot(pos.x - t.x, pos.z - t.z)),
           ]) > 20 && T14W.ends.shift());
     }
   };
-  /* the torpedoes for other boats to fire (I-58: SUBS): fire(RUN, x, z, yaw, { spd, run }), step(RUN, dt) */
+  /* the torpedoes for other boats to fire (I-58: SUBS; the player's submarine): fire(RUN, x, z, yaw, { spd, run, wakeless, and for a
+     torpedo at the ships: foe, tyw the course its gyro turns it to, reach, arm, dud (its chance), dmg, onEnd(t, 'hit' | 'dud' |
+     'run out', ship) }), step(RUN, dt) */
   SITE.torps = { fire: t14Fish, step: t14Torps };
   /* n boats in loose line ahead (gap m apart, staggered 12 m to seaward) round a racetrack at sp m/s; returns the per-frame update */
   /* o.home: the group lies at its base (the start of its track, each boat her own berth) until a sighting report (SIGHT) puts the area

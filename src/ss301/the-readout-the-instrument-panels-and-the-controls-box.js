@@ -19,6 +19,10 @@ function subOnce(k) {
 function subInput(h) {
   const tu = kb('rollR') - kb('rollL');
   if (tu) SUBP.crs = (((SUBP.crs + tu * 6 * h) % 360) + 360) % 360;
+  if (atScope()) {
+    const tr = kb('sTrR') - kb('sTrL');
+    if (tr) (viewYaw += (tr * (SCOPE.hi ? 8 : 30) * h * Math.PI) / 180), (viewHold = true) /* the scope stays where it is trained */;
+  }
   if (SUBP.manual) {
     const pl = kb('rise') - kb('sink');
     if (pl) {
@@ -166,7 +170,8 @@ function subPanel() {
     g.fillText('ORDERED ' + (P.dOrd ? P.dOrd + ' FT' : 'SURFACE'), 525, 160);
     g.font = '12px sans-serif';
     g.fillText(P.manual ? 'YOU HAVE THE PLANES: R RISE, F DIVE' : 'THE DIVING OFFICER HAS THE PLANES (T TAKES THEM)', 310, 184);
-  } else if (kind === 'eng') {
+  } else if (kind !== 'eng') subPanelAtt(kind, g, dial);
+  else if (kind === 'eng') {
     /* the telegraph repeater: the bells round a half dial */
     const bells = SUBP.BELLS;
     g.fillStyle = '#e8e4d4';
@@ -213,15 +218,19 @@ function subPanel() {
 /* ---- the controls box (H) ---- */
 function subHelpBox() {
   const v = camMode == 1 ? STATION.view() : null,
-    c = !v ? 'chase' : STATION.stn === 5 ? 'dive' : STATION.stn === 6 ? 'eng' : 'bridge',
+    c = !v ? 'chase' : STATION.stn === 5 ? 'dive' : STATION.stn === 6 ? 'eng' : STATION.stn === 2 ? (STATION.sub === 0 ? 'scope' : 'ct') : STATION.stn === 3 ? 'tdc' : STATION.stn === 7 ? 'tubes' : 'bridge',
     key = c + (FM.on ? 'h' : '');
   if (key === SUBH.ctx) return;
   SUBH.ctx = key;
   const kb = {
-    chase: ['<b>W / S</b> one bell ahead / astern &middot; <b>A / D</b> come left / right', '<b>Z</b> dive &middot; <b>X</b> surface &middot; <b>PgDn / PgUp</b> ordered depth &middot; <b>G</b> go deep', '<b>1, 5, 6</b> stations: bridge, diving, maneuvering'],
+    chase: ['<b>W / S</b> one bell ahead / astern &middot; <b>A / D</b> come left / right', '<b>Z</b> dive &middot; <b>X</b> surface &middot; <b>PgDn / PgUp</b> ordered depth &middot; <b>G</b> go deep', '<b>1-7</b> stations &middot; <b>Home / End</b> time faster / normal'],
     bridge: ['<b>W / S</b> bells &middot; <b>A / D</b> course &middot; <b>Z</b> dive (the bridge is cleared)', '<b>1</b> again: the lookout, the binoculars'],
     dive: ['<b>T</b> take the planes &middot; <b>R / F</b> rise / dive, held', '<b>PgDn / PgUp</b> ordered depth &middot; <b>V</b> vents &middot; <b>X</b> surface' + (FM.use('dive') ? ' &middot; Hardcore: open the vents yourself (V)' : '')],
     eng: ['<b>W / S</b> the bells &middot; <b>B</b> engines on propulsion / charge'],
+    scope: ['<b>R</b> up / down scope &middot; <b>Q / E</b> or drag: train it &middot; <b>L</b> low / high power', '<b>Space</b> MARK (bearing, and range on a ship) &middot; <b>F</b> FIRE the salvo', '<b>2</b> again: the conning tower &middot; <b>3</b> the TDC'],
+    ct: ['<b>F</b> fire &middot; <b>2</b> the periscope &middot; <b>3</b> the TDC &middot; <b>7</b> the torpedo rooms'],
+    tdc: ['<b>J</b> you / the operator set it &middot; <b>[ ]</b> speed &middot; <b>; \'</b> course &middot; <b>, .</b> range', '<b>Backspace</b> salvo size &middot; <b>F</b> FIRE'],
+    tubes: ['The torpedomen reload by themselves &middot; <b>7</b> again: the after room'],
   }[c];
   const tail = '<b>' + kbText('camera') + '</b> ' + (camMode == 1 ? 'chase view' : 'to the station') + ' &middot; <b>' + kbText('pause') + '</b> menu';
   $$('hkBody').innerHTML = '<b style="color:var(--acc)">CONTROLS</b> (' + kbText('help') + ' hides)<br>' + [...kb, tail].join('<br>');
@@ -231,7 +240,10 @@ SIMS.add({
   kbDoc: [
     ['Conn', ['thrUp', 'thrDn', 'rollL', 'rollR'], 'the bells, and the ordered course the helmsman steers', 0],
     ['Dive and surface', ['dive', 'surface', 'deeper', 'shallower', 'goDeep'], 'the diving alarm takes her to the ordered depth (periscope depth, 60 ft, unless ordered)', 0],
-    ['Stations', ['st1', 'st5', 'st6'], 'press again for the next view; the others come in later phases', 0],
+    ['Stations', ['st1', 'st2', 'st3', 'st5', 'st6', 'st7'], 'press again for the next view', 0],
+    ['Periscope (2)', 'R up / down scope &middot; Q / E (held) or drag: train it &middot; L low / high power &middot; Space MARK &middot; F FIRE', 'every second up is counted', 0],
+    ['TDC (3)', 'J the operator / you &middot; [ ] target speed &middot; ; \' course &middot; , . range &middot; Backspace salvo size &middot; F FIRE', '', 0],
+    ['Time', ['tcUp', 'tcDn'], 'back to normal by itself near a contact', 0],
     ['Diving station (5)', ['planes', 'rise', 'sink', 'vents'], 'the diving officer has the planes unless you take them', 0],
     ['Maneuvering (6)', ['split'], 'surfaced: the engines on propulsion or charging the battery', 0],
     ['Camera', ['camera', 'clear'], '', 0],

@@ -25,6 +25,7 @@ shared/stations-the-crew-s-places-each-simulator-hands-in-its-own-list.js
 ss301/the-submarine-s-role-how-roncador-plugs-into-the-shared-frame-loop.js
 ss301/the-boat-s-machinery-hull-tanks-planes-engines-battery-and-air.js
 ss301/the-readout-the-instrument-panels-and-the-controls-box.js
+ss301/the-attack-periscopes-the-tdc-and-the-torpedoes.js
 shared/mission-and-replay-state-what-every-simulator-reads.js
 shared/sea-the-world-s-sea-levels-in-one-place.js
 shared/hardcore-simulation-mode-fm-the-switch-the-options-and-their-state.js
@@ -167,6 +168,8 @@ shared/waypoint-navigation-the-player-s-route-for-whoever-is-at-the-helm.js
 shared/the-chart-the-player-lays-the-route-with-the-mouse-and-the-keys.js
 shared/submarines-at-sea-diving-surfacing-sinking-and-i-58-on-patrol.js
 ss301/the-boat-s-insides-the-compartments-and-the-stations.js
+ss301/the-enemy-s-shipping-marus-tankers-and-their-escorts.js
+ss301/the-attack-stations-the-scope-s-eyepiece-and-the-missions.js
 shared/aftermath-burning-wrecks-smoke-columns-craters-a.js
 shared/convoy-one-at-a-time-timed.js
 shared/the-mission-coach-box-and-the-mission-clock.js

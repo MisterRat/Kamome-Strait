@@ -85,5 +85,6 @@ var VEH = (() => {
     }
   };
   HOOKS.tick.push(tick);
-  return { init, sideAt, sinkStart };
+  /* add(m, o, f): make any vehicle a target (a simulator's own ships: the submarine's convoys); f(L) gives its facts from its length */
+  return { init, sideAt, sinkStart, add };
 })();

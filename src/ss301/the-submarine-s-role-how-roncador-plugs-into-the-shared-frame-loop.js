@@ -62,19 +62,26 @@ SIMS.add({
   docsTab: 'about',
   afloat: true,
   canStep: () => started && !SUBP.lost,
-  step: (h) => (subInput(h), subStep(h)),
+  step: (h) => {
+    subInput(h);
+    for (let k = 0; k < (SUBP.tc || 1); k++) subStep(h), attackStep(h) /* time compression: her own systems run faster */;
+  },
   pose: () => (subPose(), subLost()),
   below: () => true /* the inside stations are below the waterline */,
   /* first person: the station's view (the bridge, the control room, maneuvering), looking with the head (+viewYaw turns right) */
   eye: (P, D) => {
     if (!SUB.s) return 65;
-    const v = STATION.view() || STN_DEF,
-      yw = (v.yaw || 0) - viewYaw,
+    const v = STATION.view() || STN_DEF;
+    if (v.scope) viewPitch = Math.max(-0.15, Math.min(0.25, viewPitch)) /* the scope's head tilts a little */;
+    const yw = (v.yaw || 0) - viewYaw,
       pt = (v.pitch || 0) + viewPitch,
       cp = Math.cos(pt);
-    SUB.toW(P.set(v.e[0], v.e[1], v.e[2]));
+    if (v.scope) scopeHead(P);
+    else SUB.toW(P.set(v.e[0], v.e[1], v.e[2]));
     SUB.toW(D.set(cp * Math.cos(yw), Math.sin(pt), -cp * Math.sin(yw)), true);
-    return v.fov || 65;
+    /* level the scope's line of sight against her trim: the training handles hold it on the horizon */
+    if (v.scope) (D.y = Math.sin(pt)), D.normalize();
+    return v.scope ? (SCOPE.hi ? 8 : 32) : v.fov || 65;
   },
   view: (dt, f) => {
     const want = !PHOTO.on && !ROAM.on && camMode == 1 && !orbitOn && f ? f : 65;
@@ -90,7 +97,7 @@ SIMS.add({
   stationTake: () => orbReset(),
   stationBlock: (n) => (n === 1 && subUnder() ? 'THE BRIDGE IS UNDER WATER' : SUBIN.STN[n] ? null : 'STATION ' + n + ' COMES IN A LATER PHASE'),
   hud: () => subHud(),
-  hudLate: () => (subPanel(), subHelpBox()),
+  hudLate: () => (subPanel(), scopeOverlay(), subHelpBox()),
   helpBody: () => ((SUBH.ctx = ''), subHelpBox()),
   hcKeys: ['dive', 'battery'],
   struck: (p) => !!SUB.s && SUBS.capsule(SUB.s, p) <= 0,
@@ -112,6 +119,7 @@ SIMS.add({
     subReset();
     SUB.s.sinking = SUB.s.sunk = false;
     SUBIN.build(SUB.s.m);
+    SUB.s.m.userData.player = true /* her near form always (her own deck from the bridge) */;
   },
   ready: () => {
     camMode = 0;
@@ -173,6 +181,10 @@ SIMS.add({
     ['vents', 'the vents open / shut', ['KeyV'], null],
     ['split', 'engines: propulsion / battery charge', ['KeyB'], null],
     ['planes', 'the planes: take them / give them to the diving officer', ['KeyT'], null],
+    ['sTrL', 'train the periscope left, held', ['KeyQ'], null],
+    ['sTrR', 'train the periscope right, held', ['KeyE'], null],
+    ['tcUp', 'time faster (x2 to x16)', ['Home'], null],
+    ['tcDn', 'time normal', ['End'], null],
     ['rise', 'planes to rise, held (diving station)', ['KeyR'], null],
     ['sink', 'planes to dive, held (diving station)', ['KeyF'], null],
     ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ['st' + n, ['', 'bridge', 'periscope', 'fire control', 'sound and radar', 'diving station', 'maneuvering', 'torpedo rooms', 'the guns', 'radio'][n], ['Digit' + n, 'Numpad' + n], null]),
@@ -193,6 +205,8 @@ SIMS.add({
     goDeep: () => subOrdDepth(250),
     vents: () => ((SUBP.vents = !SUBP.vents), subSay(SUBP.vents ? 'VENTS OPEN' : 'VENTS SHUT', 'DIVING OFFICER')),
     split: () => subSplit(),
+    tcUp: () => subTC(1),
+    tcDn: () => subTC(-1),
     planes: () => ((SUBP.manual = !SUBP.manual), subSay(SUBP.manual ? 'YOU HAVE THE PLANES (R RISE, F DIVE)' : 'THE DIVING OFFICER HAS THE PLANES', 'DIVING STATION')),
     ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ['st' + n, () => STATION.take(n)])),
   },
