@@ -3,7 +3,7 @@
    three-view with its 10 m scale, the G4M1 / G4M2e / G4M3 three-views, the G4M2a profile of the 762nd Air Group, and the G4M2e
    Model 24 Tei annotated profile. Real size: span 24.89 m, length 19.63 m, height 4.90 m level (airpages.ru G4M2 Model 22 table).
    Measured off the scaled three-view: the fuselage a deep oval, about 2.7 m deep and 2.0 m wide at the wing, the nose a framed
-   glazed dome, the long stepped cockpit greenhouse, the dorsal 20 mm turret's dome over the wing's trailing edge, flat waist windows,
+   glazed dome, the long stepped cockpit greenhouse (lofted onto the fuselage, as the P-51's canopy), the dorsal 20 mm turret's dome over the wing's trailing edge, flat waist windows,
    the glazed tail cone with its 20 mm; the wing's root chord about 5.6 m tapering to about 2 m at the rounded tips; the Kasei
    nacelles long and slung under the wing 3.2 m out, reaching 2.5 m ahead of it, four-bladed propellers 3.4 m across; the tailplane
    about 9 m across; the fin (2.9 m above the thrust line), its leading edge straight and swept, its top rounded. Paint: dark green above, grey below, the
@@ -53,6 +53,55 @@
       nn.setXYZ(i, v.x, v.y, v.z);
     }
     return part(g, hex, 0, 0, 0);
+  };
+  /* THE CANOPY, lofted onto the fuselage as the P-51's is (one teardrop sitting on the cockpit's sill): at each station its base
+     stands on the oval's own surface 55% of the way up, and its top follows CANT (x, rise above the fuselage's top), measured off
+     the G4M2a profile (the greenhouse from 3.0 to 5.8 m behind the nose, about 0.37 m proud at its highest); the cross-section a
+     squared ellipse. off: pushed out (the frames lie on the glass). */
+  const CANT = [[7.25, 0], [6.95, 0.18], [6.6, 0.33], [6.1, 0.38], [5.2, 0.37], [4.6, 0.3], [4.15, 0.16], [3.8, 0]];
+  const canTop = (x) => {
+    for (let i = 1; i < CANT.length; i++)
+      if (x >= CANT[i][0]) {
+        const [a, va] = CANT[i],
+          [b, vb] = CANT[i - 1],
+          t = (x - a) / (b - a);
+        return va + (vb - va) * (t * t * (3 - 2 * t));
+      }
+    return 0;
+  };
+  const SILL = 0.55;
+  const canLoft = (x0, x1, nx, off) => {
+    const NM = 16,
+      pos = [],
+      idx = [];
+    for (let i = 0; i <= nx; i++) {
+      const x = x1 - ((x1 - x0) * i) / nx,
+        h = R(x),
+        sill = 1 - (1 - SILL) * Math.min(1, canTop(x) / 0.3) /* the glass's lower edge sweeps up to a point at both ends: a teardrop */,
+        ys = h * sill,
+        hw = WR * h * Math.sqrt(Math.max(0, 1 - sill * sill)),
+        top = h + canTop(x);
+      for (let j = 0; j <= NM; j++) {
+        const a = (j / NM) * Math.PI,
+          c = Math.cos(a),
+          sn = Math.sin(a),
+          k = 0.6 /* squareness: under 1 squares the section's shoulders */,
+          z = Math.sign(c) * Math.abs(c) ** k * (hw + off),
+          y = ys + sn ** k * (top - ys + off);
+        pos.push(x, y, z);
+      }
+    }
+    for (let i = 0; i < nx; i++)
+      for (let j = 0; j < NM; j++) {
+        const a = i * (NM + 1) + j,
+          b = a + NM + 1;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
   };
   /* a flat panel (a wing or tailplane half) in the x-z plane from its outline, th thick, at height y */
   const panel = (pts, th, y, hex) => {
@@ -117,10 +166,12 @@
     }
     if (!o.far) {
       /* the glazing: the nose's framed dome, the long cockpit greenhouse, the dorsal turret, the waist windows, the tail cone */
-      P.push(part(new THREE.SphereGeometry(0.92, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), GLZ, 8.9, 0.02, 0, 0, 0, -Math.PI / 2, 1, 0.98, WR * 1.0));
-      for (let i = 0; i < 4; i++) P.push(part(new THREE.TorusGeometry(0.6 + i * 0.08, 0.02, 4, 18), FRM, 9.25 - i * 0.12, 0.02, 0, 0, Math.PI / 2, 0, 1, 1, WR) /* the nose's frames */);
-      P.push(part(new THREE.CylinderGeometry(0.55, 0.62, 3.4, 14, 1, false, 0, Math.PI), GLZ, 6.3, 1.18, 0, 0, 0, Math.PI / 2, 1, 1, 1.1) /* the cockpit greenhouse */);
-      for (let i = 0; i < 6; i++) P.push(part(bx(0.04, 0.05, 1.32), FRM, 4.75 + i * 0.6, 1.62 - Math.abs(i - 2.5) * 0.02, 0) /* its frames */);
+      /* the glazed nose: the fuselage's own oval from 8.35 m forward, in glass a hair proud of it, with its frames on it */
+      P.push(body(FUS.filter(([x]) => x >= 8.3), GLZ, 28, 0, 1.012));
+      for (const xf of [9.55, 9.25, 8.9, 8.55]) P.push(body([[xf + 0.035, R(xf + 0.035)], [xf - 0.035, R(xf - 0.035)]], FRM, 28, 0, 1.025));
+      P.push(part(canLoft(3.8, 7.25, 30, 0), GLZ, 0, 0, 0) /* the cockpit greenhouse, lofted onto the fuselage */);
+      /* its frames: hoops across it (the windscreen's, the sliding hatch's) lying on the glass */
+      for (const xf of [6.85, 6.45, 6.0, 5.55, 5.1, 4.65, 4.25]) P.push(part(canLoft(xf - 0.03, xf + 0.03, 1, 0.012), FRM, 0, 0, 0));
       P.push(part(new THREE.SphereGeometry(0.58, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), GLZ, -2.0, 1.2, 0) /* the dorsal turret's dome */);
       P.push(part(cyl(0.04, 0.04, 1.3, 6), BLK, -1.3, 1.55, 0, 0, 0, Math.PI / 2 + 0.15) /* its 20 mm */);
       for (const s of [-1, 1]) P.push(part(bx(0.8, 0.55, 0.05), GLZ, -1.9, 0.4, s * (WR * R(-1.9) * Math.sqrt(1 - (0.4 / R(-1.9)) ** 2) + 0.02)) /* the waist window, between the wing and the hinomaru (the G4M2e profile) */);
