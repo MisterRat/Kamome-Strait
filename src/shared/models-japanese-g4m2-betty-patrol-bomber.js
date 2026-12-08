@@ -34,7 +34,7 @@
   };
   /* a decal on the fuselage's side, bent onto its oval (a flat disc would stand off its curve) */
   const sideDisc = (xc, yc, r, hex, s, lift) => {
-    const g = new THREE.CircleGeometry(r, 24),
+    const g = new THREE.RingGeometry(0.001, r, 32, 8) /* rings, so it can follow the curve between its centre and its rim */,
       a = g.attributes.position;
     for (let i = 0; i < a.count; i++) {
       const x = xc + a.getX(i),
