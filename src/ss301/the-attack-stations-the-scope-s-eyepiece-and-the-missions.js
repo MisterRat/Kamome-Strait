@@ -241,6 +241,7 @@ function subMission(id) {
   }
   if (id === 'gun') return subGunMission();
   if (id === 'mines') return smineMission();
+  if (id === 'wolf') return swpMission();
   if (id === 'convoy' || id === 'night' || id === 'hold') return subConvoyMission(id);
   const [x, z] = subOpenSea();
   /* the boat at periscope depth, heading north; the maru crossing ahead from the west, 7,000 yd off, 50 deg on the starboard bow */
@@ -280,6 +281,7 @@ function subMissionTick(dt) {
   if (SUBM.id === 'patrol') return;
   if (SUBM.planeT > 0 && (SUBM.planeT -= dt) <= 0) airMake(pos.x, pos.z, 6000, pos.x - 25000, pos.z);
   if (SUBM.id === 'mines') return smineTick();
+  if (SUBM.id === 'wolf') return swpTick(dt);
   if (SUBM.id !== 'lone' && SUBM.id !== 'zig' && SUBM.id !== 'gun') return subConvoyTick(dt);
   const live = SHIPPING.L.filter((s) => s.t && !s.t.dead);
   if (!live.length) {
@@ -316,6 +318,7 @@ SIMS.add({
     subGunReset();
     saaReset();
     smineReset();
+    swpReset();
     if (document.getElementById('subDeb')) document.getElementById('subDeb').style.display = 'none';
     SUBM.deb = null;
     airReset();
