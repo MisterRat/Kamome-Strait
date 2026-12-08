@@ -51,6 +51,8 @@ function subPose() {
   s.v.copy(vel);
   if (SUBIN.mesh()) SUBIN.mesh().visible = camMode == 1 && !!(STATION.view() && STATION.view().inside);
 }
+/* a station's key (not a drill's or a mission's taking it): Hardcore, he may have to walk there (HARDCORE: WALKING THE BOAT) */
+const subStKey = (n) => ((SWALK.key = true), STATION.take(n), (SWALK.key = false));
 /* the eye at a station's view: the model's point e, looking along the view's own yaw and pitch plus the player's head */
 const subInside = () => camMode == 1 && !PHOTO.on && !ROAM.on && !orbitOn && !!(STATION.view() && STATION.view().inside);
 SIMS.add({
@@ -69,7 +71,7 @@ SIMS.add({
     subInput(h);
     for (let k = 0; k < (SUBP.tc || 1); k++) subStep(h), attackStep(h), subAswStep(h), sndStep(h), subBaseStep(h), subGunStep(h), saaStep(h), smineStep(h), snetStep(h), airStep(h) /* time compression: her own systems run faster */;
   },
-  pose: (dt) => (subPose(), subLost(), drillStep(dt || 0, camMode == 1 && started), sndTick(dt || 0), saaPose(dt || 0)),
+  pose: (dt) => (swalkStep(dt || 0), subPose(), subLost(), drillStep(dt || 0, camMode == 1 && started), sndTick(dt || 0), saaPose(dt || 0)),
   below: () => true /* the inside stations are below the waterline */,
   /* first person: the station's view (the bridge, the control room, maneuvering), looking with the head (+viewYaw turns right) */
   eye: (P, D) => {
@@ -98,12 +100,12 @@ SIMS.add({
     cam.layers.set(sealed ? 1 : 0);
   },
   stations: () => SUBIN.STN,
-  stationTake: () => orbReset(),
-  stationBlock: (n) => (n === 1 && subUnder() ? 'THE BRIDGE IS UNDER WATER' : SUBIN.STN[n] ? null : 'STATION ' + n + ' COMES IN A LATER PHASE'),
+  stationTake: (n) => (orbReset(), n && (SWALK.to = null)),
+  stationBlock: (n) => (n === 1 && subUnder() ? 'THE BRIDGE IS UNDER WATER' : SUBIN.STN[n] ? swalkBlock(n) : 'STATION ' + n + ' COMES IN A LATER PHASE'),
   hud: () => subHud(),
   hudLate: () => (subPanel(), scopeOverlay(), saaOverlay(), subHelpBox(), subTouch()),
   helpBody: () => ((SUBH.ctx = ''), subHelpBox()),
-  hcKeys: ['dive', 'battery'],
+  hcKeys: ['dive', 'battery', 'walk'],
   struck: (p) => !!SUB.s && SUBP.d < 6 && SUBS.capsule(SUB.s, p) <= 0 /* a torpedo runs shallow: deep she is under it */,
   /* an enemy torpedo (I-58's Type 95, a T-14's Type 91) has struck her: a fleet boat seldom lived through one */
   torpedoed: () => {
@@ -130,6 +132,7 @@ SIMS.add({
     subReset();
     SUB.s.sinking = SUB.s.sunk = false;
     SUBIN.build(SUB.s.m);
+    swalkReset();
     SUBB.moored = true /* her lines out to the tender */;
     SUB.s.m.userData.player = true /* her near form always (her own deck from the bridge) */;
   },
@@ -211,9 +214,9 @@ SIMS.add({
       if (camMode == 1) orbReset();
     },
     clear: () => (ROAM.on ? roamExit() : roamEnter()),
-    thrUp: () => subOnce('bu') && subBell(1),
-    thrDn: () => subOnce('bd') && subBell(-1),
-    dive: () => (subDive(), camMode == 1 && STATION.stn === 1 && STATION.take(5)),
+    thrUp: () => !swalkFeet() && subOnce('bu') && subBell(1) /* on foot (Hardcore): W / S walk */,
+    thrDn: () => !swalkFeet() && subOnce('bd') && subBell(-1),
+    dive: () => (subDive(), camMode == 1 && STATION.stn === 1 && subStKey(5)) /* the OOD goes below: Hardcore, down the hatch on foot */,
     surface: () => subSurface(),
     deeper: () => subOrdDepth((SUBP.dOrd || 60) + 10),
     shallower: () => subOrdDepth((SUBP.dOrd || 60) - 10),
@@ -225,7 +228,7 @@ SIMS.add({
     reply: () => subChallengeReply(),
     tcDn: () => subTC(-1),
     planes: () => ((SUBP.manual = !SUBP.manual), subSay(SUBP.manual ? 'YOU HAVE THE PLANES (R RISE, F DIVE)' : 'THE DIVING OFFICER HAS THE PLANES', 'DIVING STATION')),
-    ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ['st' + n, () => STATION.take(n)])),
+    ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ['st' + n, () => subStKey(n)])),
   },
   uiAct: {
     pause: () => pauseMenu(true),

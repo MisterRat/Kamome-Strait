@@ -44,6 +44,7 @@ function subTouch() {
   const left = [['AHEAD', 'KeyW'], ['ASTERN', 'KeyS'], ['◀', 'KeyA', 1], ['▶', 'KeyD', 1], ['DIVE', 'KeyZ'], ['SURFACE', 'KeyX'], ['DEEPER', 'PageDown'], ['SHALLOWER', 'PageUp']];
   if (fire) left.splice(0, 2, ['FIRE', 'KeyF'], ['AHEAD', 'KeyW']);
   if (c === 'gun') left.splice(0, 8, ['FIRE', 'KeyF'], ['AHEAD', 'KeyW'], ['RANGE +', 'PageUp'], ['RANGE -', 'PageDown'], ['◀', 'KeyQ', 1], ['▶', 'KeyE', 1]);
+  if (c === 'walk') left.splice(0, 8, ['FORWARD', 'KeyW', 1], ['BACK', 'KeyS', 1], ['◀', 'KeyA', 1], ['▶', 'KeyD', 1], ['RUN', 'ShiftLeft', 1]);
   if (c === 'aa') left.splice(0, 8, ['FIRE', 'KeyF', 1], ['AHEAD', 'KeyW'], ['DIVE', 'KeyZ'], ['ASTERN', 'KeyS']);
   for (const [t, k, h] of left) L.appendChild(subTouchBtn(t, k, !!h));
   const right = {

@@ -22,6 +22,7 @@ shared/saved-settings-and-warnings-store-logwarn.js
 shared/hooks-how-a-game-s-own-modules-plug-into-the-world.js
 shared/sims-every-simulator-plugs-into-the-world-through-one-role.js
 shared/stations-the-crew-s-places-each-simulator-hands-in-its-own-list.js
+shared/walking-aboard-a-man-on-foot-along-the-lanes-and-up-the-ladders.js
 shared/mission-and-replay-state-what-every-simulator-reads.js
 pce/the-pce-842-s-role-how-the-ship-plugs-into-the-shared-frame-loop.js
 shared/sea-the-world-s-sea-levels-in-one-place.js

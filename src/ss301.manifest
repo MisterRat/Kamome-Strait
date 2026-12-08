@@ -22,6 +22,7 @@ shared/saved-settings-and-warnings-store-logwarn.js
 shared/hooks-how-a-game-s-own-modules-plug-into-the-world.js
 shared/sims-every-simulator-plugs-into-the-world-through-one-role.js
 shared/stations-the-crew-s-places-each-simulator-hands-in-its-own-list.js
+shared/walking-aboard-a-man-on-foot-along-the-lanes-and-up-the-ladders.js
 ss301/the-submarine-s-role-how-roncador-plugs-into-the-shared-frame-loop.js
 ss301/the-boat-s-machinery-hull-tanks-planes-engines-battery-and-air.js
 ss301/the-readout-the-instrument-panels-and-the-controls-box.js
@@ -180,6 +181,7 @@ ss301/the-base-sortie-return-refit-and-the-war-patrol.js
 ss301/the-guns-and-the-radio.js
 ss301/the-enemy-s-air-patrols-the-bettys.js
 ss301/the-anti-aircraft-guns-the-40-mm-and-the-20-mm.js
+ss301/hardcore-walking-the-boat-through-her-compartments-and-up-the-ladders.js
 ss301/mines-the-enemy-s-field-and-her-own-minelaying.js
 ss301/the-wolf-pack-two-boats-and-roncador-on-one-convoy.js
 ss301/lifeguard-a-downed-pilot-off-the-enemy-s-coast.js

@@ -14,7 +14,7 @@ const SPAD = { ctx: '' };
 function subPadCtx() {
   if (camMode != 1) return 'chase';
   const s = STATION.stn;
-  return s === 2 ? (STATION.sub ? 'ct' : 'scope') : s === 3 ? 'tdc' : s === 4 ? 'sound' : s === 5 ? 'dive' : s === 8 ? (STATION.sub ? 'aa' : 'gun') : s === 9 ? 'radio' : 'any';
+  return s === 0 ? 'walk' : s === 2 ? (STATION.sub ? 'ct' : 'scope') : s === 3 ? 'tdc' : s === 4 ? 'sound' : s === 5 ? 'dive' : s === 8 ? (STATION.sub ? 'aa' : 'gun') : s === 9 ? 'radio' : 'any';
 }
 /* [button, key, hold?] for each place; anything not listed falls back to 'all' */
 const SPAD_ROWS = {
@@ -26,6 +26,7 @@ const SPAD_ROWS = {
   aa: [[7, 'KeyF'], [0, 'KeyZ'], [12, 'KeyW'], [13, 'KeyS']],
   dive: [[2, 'KeyT'], [0, 'KeyZ'], [1, 'KeyX'], [12, 'KeyW'], [13, 'KeyS'], [14, 'PageUp'], [15, 'PageDown']],
   radio: [[0, 'Space'], [12, 'KeyW'], [13, 'KeyS']],
+  walk: [[0, 'KeyZ'], [1, 'KeyX'], [14, 'PageUp'], [15, 'PageDown']] /* on foot: the left stick walks */,
 };
 function subPad(gp, edge, held) {
   if (PHOTO.on || ROAM.on || SUBB.refit) return pxRelease('s');
@@ -36,7 +37,7 @@ function subPad(gp, edge, held) {
   if (c !== SPAD.ctx) (pxRelease('s'), (SPAD.ctx = c));
   /* LB / RB: the station before / after, among those she has */
   if (edge(4) || edge(5)) {
-    const L = Object.keys(SUBIN.STN).map(Number).sort((x, y) => x - y),
+    const L = Object.keys(SUBIN.STN).map(Number).filter((x) => x > 0).sort((x, y) => x - y),
       i = L.indexOf(STATION.stn),
       n = camMode == 1 ? L[(i + (edge(5) ? 1 : -1) + L.length) % L.length] : STATION.stn;
     pxTap('Digit' + n);
@@ -50,8 +51,8 @@ function subPad(gp, edge, held) {
   const train = c === 'scope' || c === 'sound' || c === 'gun';
   pxHold('sL', train ? 'KeyQ' : 'KeyA', lx < 0);
   pxHold('sR', train ? 'KeyE' : 'KeyD', lx > 0);
-  pxHold('sU', 'KeyR', c === 'dive' && ly < 0);
-  pxHold('sD', 'KeyF', c === 'dive' && ly > 0);
+  pxHold('sU', c === 'walk' ? 'KeyW' : 'KeyR', (c === 'dive' || c === 'walk') && ly < 0);
+  pxHold('sD', c === 'walk' ? 'KeyS' : 'KeyF', (c === 'dive' || c === 'walk') && ly > 0);
 }
 SIMS.add({
   id: 'ss301',

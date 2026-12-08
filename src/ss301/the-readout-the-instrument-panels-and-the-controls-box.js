@@ -17,7 +17,7 @@ function subOnce(k) {
 }
 /* the held keys each physics sub-step: A / D move the ordered course (6 deg a second); R / F the planes when the player has them */
 function subInput(h) {
-  const tu = kb('rollR') - kb('rollL');
+  const tu = swalkFeet() ? 0 : kb('rollR') - kb('rollL') /* on foot, A / D are his */;
   if (tu) SUBP.crs = (((SUBP.crs + tu * 6 * h) % 360) + 360) % 360;
   if (camMode == 1 && STATION.stn === 8) {
     const tr = kb('sTrR') - kb('sTrL');
@@ -230,11 +230,12 @@ function subPanel() {
 /* ---- the controls box (H) ---- */
 function subHelpBox() {
   const v = camMode == 1 ? STATION.view() : null,
-    c = !v ? 'chase' : STATION.stn === 5 ? 'dive' : STATION.stn === 6 ? 'eng' : STATION.stn === 2 ? (STATION.sub === 0 ? 'scope' : 'ct') : STATION.stn === 3 ? 'tdc' : STATION.stn === 7 ? 'tubes' : STATION.stn === 4 ? (STATION.sub ? 'radar' : 'sound') : STATION.stn === 8 ? (STATION.sub ? 'aa' : 'gun') : STATION.stn === 9 ? 'radio' : 'bridge',
+    c = !v ? 'chase' : STATION.stn === 0 ? 'walk' : STATION.stn === 5 ? 'dive' : STATION.stn === 6 ? 'eng' : STATION.stn === 2 ? (STATION.sub === 0 ? 'scope' : 'ct') : STATION.stn === 3 ? 'tdc' : STATION.stn === 7 ? 'tubes' : STATION.stn === 4 ? (STATION.sub ? 'radar' : 'sound') : STATION.stn === 8 ? (STATION.sub ? 'aa' : 'gun') : STATION.stn === 9 ? 'radio' : 'bridge',
     key = c + (FM.on ? 'h' : '');
   if (key === SUBH.ctx) return;
   SUBH.ctx = key;
   const kb = {
+    walk: ['<b>W / S</b> walk &middot; <b>A / D</b> step aside &middot; <b>Shift</b> runs &middot; drag to look', 'You take the station when you reach it &middot; <b>1-9</b> walk to another &middot; the doors: you stoop &middot; the hatch to the bridge: surfaced only'],
     chase: ['<b>W / S</b> one bell ahead / astern &middot; <b>A / D</b> come left / right', '<b>Z</b> dive &middot; <b>X</b> surface &middot; <b>PgDn / PgUp</b> ordered depth &middot; <b>G</b> go deep', '<b>1-7</b> stations &middot; <b>Home / End</b> time faster / normal'],
     bridge: ['<b>W / S</b> bells &middot; <b>A / D</b> course &middot; <b>Z</b> dive (the bridge is cleared)' + (SUBM.id === 'landing' ? ' &middot; <b>Space</b> launch the boat' : ''), '<b>1</b> again: the lookout, the binoculars'],
     dive: ['<b>T</b> take the planes &middot; <b>R / F</b> rise / dive, held', '<b>PgDn / PgUp</b> ordered depth &middot; <b>V</b> vents &middot; <b>X</b> surface' + (FM.use('dive') ? ' &middot; Hardcore: open the vents yourself (V)' : '')],
@@ -258,6 +259,7 @@ SIMS.add({
     ['Conn', ['thrUp', 'thrDn', 'rollL', 'rollR'], 'the bells, and the ordered course the helmsman steers', 0],
     ['Dive and surface', ['dive', 'surface', 'deeper', 'shallower', 'goDeep'], 'the diving alarm takes her to the ordered depth (periscope depth, 60 ft, unless ordered)', 0],
     ['Stations', ['st1', 'st2', 'st3', 'st4', 'st5', 'st6', 'st7', 'st8', 'st9'], 'press again for the next view', 0],
+    ['On foot (Hardcore)', 'W / S walk &middot; A / D step aside &middot; Shift runs &middot; drag to look', 'a station key walks you there; you take it when you reach it', 0],
     ['Periscope (2)', 'R up / down scope &middot; Q / E (held) or drag: train it &middot; L low / high power &middot; Space MARK &middot; F FIRE', 'every second up is counted', 0],
     ['TDC (3)', 'J the operator / you &middot; [ ] target speed &middot; ; \' course &middot; , . range &middot; Backspace salvo size &middot; F FIRE', '', 0],
     ['Time', ['tcUp', 'tcDn'], 'back to normal by itself near a contact', 0],

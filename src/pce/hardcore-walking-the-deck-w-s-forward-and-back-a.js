@@ -4,17 +4,13 @@ function tpWalk(dt) {
   SHIP.look[1] = Math.max(-1.2, Math.min(1.0, SHIP.look[1] + viewPitch));
   viewYaw = viewPitch = 0;
   const a = SHIP.look[0],
-    fw = kb('thrUp') - kb('thrDn') + (pad.ly ? -pad.ly : 0) - TC.oP /* the touch stick too */,
-    sd = kb('rollR') - kb('rollL') + TC.oR,
+    { fw, sd, run } = WALKER.input() /* the shared man on foot (WALKER) */,
     p = TPW.p;
   if (fw || sd) {
-    const n = Math.hypot(fw, sd),
-      sp = (keys.ShiftLeft || keys.ShiftRight ? 3.6 : 1.5) * (1 - 0.4 * Math.min(1, Math.abs(SHIPW.ro * SHIPW.k) * 5)) /* the roll slows him */,
-      dx = ((Math.cos(a) * fw - Math.sin(a) * sd) / n) * sp * dt,
-      dz = ((Math.sin(a) * fw + Math.cos(a) * sd) / n) * sp * dt;
-    if (tpFree(p.x + dx, p.y + dz)) p.set(p.x + dx, p.y + dz);
-    else if (tpFree(p.x + dx, p.y)) p.x += dx;
-    else if (tpFree(p.x, p.y + dz)) p.y += dz;
+    const sp = (run ? 3.6 : 1.5) * (1 - 0.4 * Math.min(1, Math.abs(SHIPW.ro * SHIPW.k) * 5)) /* the roll slows him */,
+      P = { x: p.x, y: 0, z: p.y };
+    WALKER.step(tpLanes(), P, Math.cos(a), Math.sin(a), fw, sd, sp, dt, 0.5);
+    p.set(P.x, P.z);
     TPW.bob += sp * dt * 2.2;
   }
   const f = tpFX(p.x);

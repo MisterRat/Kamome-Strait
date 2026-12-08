@@ -614,7 +614,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '1.40';
+const VERSION = '1.41';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'pce', name: 'PCE-842', key: 'pce842' };
@@ -871,7 +871,7 @@ const SIMS = {
      stationBlock(n)            optional: a message instead of taking it (the key does nothing else), else null
      stationFirst(n, list)      optional: the view a station taken afresh starts at (default the first)
    STATION.take(n): what the key does: false if the simulator has no station n. Taking one puts the camera in first person with the
-   head straight ahead. STATION.stn, STATION.sub: where the player is (the station, its view); STATION.view(): that view. */
+   head straight ahead (STATION.put(n, j): there, without the key's rules). STATION.stn, STATION.sub: where the player is (the station, its view); STATION.view(): that view. */
 const STATION = {
   stn: 1,
   sub: 0,
@@ -889,14 +889,84 @@ const STATION = {
     if (!list || !list.length) return false;
     const msg = R.stationBlock(n);
     if (msg) return note(msg), true;
-    STATION.sub = camMode == 1 && STATION.stn === n ? (STATION.sub + 1) % list.length : R.stationFirst(n, list);
+    STATION.put(n, camMode == 1 && STATION.stn === n ? (STATION.sub + 1) % list.length : R.stationFirst(n, list));
+    return true;
+  },
+  /* the player is at station n's view j (the key's work, or a walk's end): first person, the head straight ahead */
+  put(n, j) {
+    const st = STATION.list(n)[j];
     STATION.stn = n;
-    const st = list[STATION.sub];
+    STATION.sub = j;
     viewYaw = viewPitch = 0;
     camMode = 1;
-    R.stationTake(n, st, STATION.sub);
+    SIMS.cur.stationTake(n, st, j);
     note(st.name);
-    return true;
+  },
+};
+/* WALKER: a man on foot aboard, for Hardcore walking (the PCE-842's torpedoman along her deck, Roncador's crew through her compartments
+   and up her ladders). Where he can stand is a list of lanes, each a segment [[x, y, z], [x, y, z]] in the vessel's own frame, y the
+   deck under his feet: he may be within r of a lane's line seen from above, on a lane whose deck at that point is within a step of his
+   feet (decks one over another, the conning tower over the control room, never mix). A steep lane is a ladder: he climbs it at about
+   0.6 m a second, whichever way he is facing along it.
+     WALKER.input()                              {fw, sd, run}: W / S, A / D (the controller's stick and the touch stick too), Shift
+     WALKER.on(L, x, y, z, r, ok)                the lane he would stand on there ({y, s (its slope), i}) or null; ok(lane, yLane, y):
+                                                 optional, false shuts a lane to him (a hatch shut when she is down)
+     WALKER.step(L, P, fx, fz, fw, sd, sp, dt, r, ok)
+                                                 moves P {x, y, z} at sp m/s, forward (fx, fz) a unit vector: along a wall he slides;
+                                                 returns the distance he went
+     WALKER.snap(L, x, y, z)                     the nearest point on any lane at his deck's height, [x, y, z] */
+const WALKER = {
+  STEP: 0.6,
+  input() {
+    return {
+      fw: kb('thrUp') - kb('thrDn') + (pad.ly ? -pad.ly : 0) - TC.oP,
+      sd: kb('rollR') - kb('rollL') + TC.oR,
+      run: !!(keys.ShiftLeft || keys.ShiftRight),
+    };
+  },
+  /* the foot of (x, z) on lane i: [t, the squared distance across, the lane's deck there] */
+  foot(A, B, x, z) {
+    const dx = B[0] - A[0],
+      dz = B[2] - A[2],
+      L2 = dx * dx + dz * dz,
+      t = L2 > 1e-9 ? Math.max(0, Math.min(1, ((x - A[0]) * dx + (z - A[2]) * dz) / L2)) : 0,
+      ex = x - (A[0] + dx * t),
+      ez = z - (A[2] + dz * t);
+    return [t, ex * ex + ez * ez, A[1] + (B[1] - A[1]) * t, L2];
+  },
+  on(L, x, y, z, r, ok) {
+    let best = null,
+      bd = r * r;
+    for (let i = 0; i < L.length; i++) {
+      const [A, B] = L[i],
+        [, e2, yl, L2] = WALKER.foot(A, B, x, z);
+      if (e2 < bd && Math.abs(yl - y) < WALKER.STEP && (!ok || ok(L[i], yl, y))) (bd = e2), (best = { y: yl, s: L2 > 1e-9 ? Math.abs(B[1] - A[1]) / Math.sqrt(L2) : 99, i });
+    }
+    return best;
+  },
+  step(L, P, fx, fz, fw, sd, sp, dt, r, ok) {
+    const n = Math.hypot(fw, sd);
+    if (!n) return 0;
+    const h = WALKER.on(L, P.x, P.y, P.z, r, ok),
+      k = h && h.s > 1 ? 0.4 / h.s : 1 /* on a ladder: the rungs, slowly */,
+      d = sp * dt * k,
+      dx = ((fx * fw - fz * sd) / n) * d,
+      dz = ((fz * fw + fx * sd) / n) * d;
+    for (const [mx, mz] of [[dx, dz], [dx, 0], [0, dz]]) {
+      if (!mx && !mz) continue;
+      const g = WALKER.on(L, P.x + mx, P.y, P.z + mz, r, ok);
+      if (g) return (P.x += mx), (P.z += mz), (P.y = g.y), Math.hypot(mx, mz) / k;
+    }
+    return 0;
+  },
+  snap(L, x, y, z) {
+    let best = null,
+      bd = 1e9;
+    for (const [A, B] of L) {
+      const [t, e2, yl] = WALKER.foot(A, B, x, z);
+      if (Math.abs(yl - y) < WALKER.STEP && e2 < bd) (bd = e2), (best = [A[0] + (B[0] - A[0]) * t, yl, A[2] + (B[2] - A[2]) * t]);
+    }
+    return best;
   },
 };
 /* the mission and replay state every simulator reads: which mission (trn.mode, 'free' for free play), and whether a replay is on.
@@ -36060,21 +36130,9 @@ const TPLANE = [
   [[79.5, 3.0], [79.8, 0]],
   [[79.8, 0], [83.6, 0]] /* between the racks */,
 ];
-function tpFree(x, z) {
-  const r = 0.5;
-  for (const [[f0, z0], [f1, z1]] of TPLANE) {
-    const ax = tpXF(f0),
-      bx = tpXF(f1),
-      dx = bx - ax,
-      dz = z1 - z0,
-      L2 = dx * dx + dz * dz,
-      t = L2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - z0) * dz) / L2)) : 0,
-      ex = x - (ax + dx * t),
-      ez = z - (z0 + dz * t);
-    if (ex * ex + ez * ez < r * r) return true;
-  }
-  return false;
-}
+/* the lanes in the model's frame for the shared WALKER (a flat deck: y 0), made when first walked */
+let TPL3 = null;
+const tpLanes = () => TPL3 || (TPL3 = TPLANE.map(([[f0, z0], [f1, z1]]) => [[tpXF(f0), 0, z0], [tpXF(f1), 0, z1]]));
 /* which weapon is he at (an index into the station's positions), or -1 on the way between them */
 function tpNear() {
   const x = TPW.p.x,
@@ -36126,17 +36184,13 @@ function tpWalk(dt) {
   SHIP.look[1] = Math.max(-1.2, Math.min(1.0, SHIP.look[1] + viewPitch));
   viewYaw = viewPitch = 0;
   const a = SHIP.look[0],
-    fw = kb('thrUp') - kb('thrDn') + (pad.ly ? -pad.ly : 0) - TC.oP /* the touch stick too */,
-    sd = kb('rollR') - kb('rollL') + TC.oR,
+    { fw, sd, run } = WALKER.input() /* the shared man on foot (WALKER) */,
     p = TPW.p;
   if (fw || sd) {
-    const n = Math.hypot(fw, sd),
-      sp = (keys.ShiftLeft || keys.ShiftRight ? 3.6 : 1.5) * (1 - 0.4 * Math.min(1, Math.abs(SHIPW.ro * SHIPW.k) * 5)) /* the roll slows him */,
-      dx = ((Math.cos(a) * fw - Math.sin(a) * sd) / n) * sp * dt,
-      dz = ((Math.sin(a) * fw + Math.cos(a) * sd) / n) * sp * dt;
-    if (tpFree(p.x + dx, p.y + dz)) p.set(p.x + dx, p.y + dz);
-    else if (tpFree(p.x + dx, p.y)) p.x += dx;
-    else if (tpFree(p.x, p.y + dz)) p.y += dz;
+    const sp = (run ? 3.6 : 1.5) * (1 - 0.4 * Math.min(1, Math.abs(SHIPW.ro * SHIPW.k) * 5)) /* the roll slows him */,
+      P = { x: p.x, y: 0, z: p.y };
+    WALKER.step(tpLanes(), P, Math.cos(a), Math.sin(a), fw, sd, sp, dt, 0.5);
+    p.set(P.x, P.z);
     TPW.bob += sp * dt * 2.2;
   }
   const f = tpFX(p.x);

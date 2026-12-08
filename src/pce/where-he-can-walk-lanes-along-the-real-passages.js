@@ -26,18 +26,6 @@ const TPLANE = [
   [[79.5, 3.0], [79.8, 0]],
   [[79.8, 0], [83.6, 0]] /* between the racks */,
 ];
-function tpFree(x, z) {
-  const r = 0.5;
-  for (const [[f0, z0], [f1, z1]] of TPLANE) {
-    const ax = tpXF(f0),
-      bx = tpXF(f1),
-      dx = bx - ax,
-      dz = z1 - z0,
-      L2 = dx * dx + dz * dz,
-      t = L2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - z0) * dz) / L2)) : 0,
-      ex = x - (ax + dx * t),
-      ez = z - (z0 + dz * t);
-    if (ex * ex + ez * ez < r * r) return true;
-  }
-  return false;
-}
+/* the lanes in the model's frame for the shared WALKER (a flat deck: y 0), made when first walked */
+let TPL3 = null;
+const tpLanes = () => TPL3 || (TPL3 = TPLANE.map(([[f0, z0], [f1, z1]]) => [[tpXF(f0), 0, z0], [tpXF(f1), 0, z1]]));
