@@ -614,7 +614,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '1.35';
+const VERSION = '1.36';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'pce', name: 'PCE-842', key: 'pce842' };
@@ -6673,16 +6673,23 @@ const MODELS = (() => {
    deck at 205 ft, a 20 mm on the after one at 173 ft. The stem meets the waterline at 305 ft (the bow overhangs it); the stern
    tapers to a round tail at the waterline with the screws, the stern planes and the rudder under it.
    The hull: the sections' shape, an egg of the outer hull round the pressure hull, widest a little below the waterline, with the
-   narrow free-flooding casing on top (about 58% of the beam, from the deck plan); the limber holes along her sides. Paint from the
-   builder's photograph (Delaware River, 1945): light grey sides, dark deck and fairing top, black below the waterline.
+   narrow free-flooding casing on top (about 58% of the beam, from the deck plan); the limber holes along her sides.
+   PAINT: Measure 32/3SS-B, the "light grey job" (BuShips-2 supplement 2, mid-1944; NavSource's camouflage page, shipcamouflage.com,
+   the measure's painting instructions), which fits her builder's photograph (Delaware River, 1945: light grey sides): the vertical
+   faces Haze Gray (5-H) from the bow to just abaft the conning tower, blending into Ocean Gray (5-O) and that into Dull Black
+   aft; the conning tower's rounded forward end and the periscope shears Ocean Gray; the deck gloss black and the other flat faces
+   Dull Black; black below the waterline.
    Bow toward +x, the waterline at y = 0. o.far: the distant form (fewer stations, no small fittings). */
 (() => {
   const { part, bx, cyl } = GX,
     FT = 0.3048,
     LOA = 311.67,
     F = (ft) => (ft - LOA / 2) * FT /* feet from her stern to x */,
-    SIDE = 0x8d9397,
-    DECK = 0x3f4447,
+    SIDE = 0x7f878c /* Haze Gray 5-H: where the grading below does not reach */,
+    HAZE = 0x7f878c,
+    OCEAN = 0x596166 /* Ocean Gray 5-O */,
+    DULL = 0x232527 /* Dull Black #82 */,
+    DECK = 0x1e2022 /* the deck's gloss black */,
     BOOT = 0x26292b,
     GUN = 0x4a5054,
     DARK = 0x1c1e20;
@@ -6823,6 +6830,23 @@ const MODELS = (() => {
          from 3.4 ft above the waterline to 5 ft below it (the profile's rectangle) */
       P.push(part(bx(2.4, 0.12, 5.0), BOOT, F(11), -2.5, 0));
       P.push(part(bx(2.4, 2.55, 0.16), BOOT, F(5), -0.25, 0));
+      /* Measure 32/3SS-B on her grey faces: graded by place along her (feet from the stern); the conning tower's rounded forward end and
+         the shears Ocean Gray */
+      const mix = (a, b, k) => {
+          k = Math.max(0, Math.min(1, k));
+          const c = (h, s) => (h >> s) & 255;
+          return (Math.round(c(a, 16) + (c(b, 16) - c(a, 16)) * k) << 16) | (Math.round(c(a, 8) + (c(b, 8) - c(a, 8)) * k) << 8) | Math.round(c(a, 0) + (c(b, 0) - c(a, 0)) * k);
+        },
+        grade = (x, y) => {
+          const ft = x / FT + LOA / 2;
+          if (y > 18.3 * FT + 0.05 || (ft > 203 && ft < 211 && y > 2.5)) return OCEAN;
+          if (ft > 160) return HAZE;
+          if (ft > 135) return mix(OCEAN, HAZE, (ft - 135) / 25);
+          if (ft > 100) return OCEAN;
+          if (ft > 60) return mix(DULL, OCEAN, (ft - 60) / 40);
+          return DULL;
+        };
+      P.forEach((q) => q && q.hex === SIDE && ((q.cf = (x, y) => grade(x, y)), (q.cfE = 2.0)));
       return P;
     },
     { kind: 'ship', title: 'USS Roncador (SS-301), Balao class, 1945' },
