@@ -41,7 +41,7 @@ DRILLS.push(
       if (D.a.mode === 'circle' && D.dropT === undefined) D.dropT = D.t;
       if ((D.dropT !== undefined && D.t - D.dropT > 15) || D.t > 240) {
         const hurt = SUBP.dmg - D.dmg0;
-        drillEnd(D, (D.deep ? drillMark(D.deep, D.hc ? 60 : 75, D.hc ? 110 : 140, 70) : 0) + (hurt < 0.01 ? 30 : 0), [D.deep ? 'From the lookout\'s call to 100 feet: ' + D.deep.toFixed(0) + ' s' : 'She was not below 100 feet when it dropped', hurt < 0.01 ? 'The bombs did her no harm' : 'The bombs hurt her: hull damage ' + Math.round(hurt * 100) + '%']);
+        drillEnd(D, (D.deep ? drillMark(D.deep, D.hc ? 60 : 75, D.hc ? 110 : 140, 70) : 0) + (hurt < 0.01 ? 30 : 0), [D.deep ? 'From the lookout\'s call to 100 feet: ' + D.deep.toFixed(0) + ' s' : 'She was not below 100 feet when it dropped', hurt < 0.01 ? 'The plane did her no harm' : 'The plane hurt her (bombs and guns): hull damage ' + Math.round(hurt * 100) + '%']);
       }
     },
     stop: () => airReset(),

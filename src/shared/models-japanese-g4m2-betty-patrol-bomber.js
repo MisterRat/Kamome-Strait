@@ -17,6 +17,7 @@
     FRM = 0x2c3428,
     BLK = 0x1b1c1d,
     COWL = 0x24282a,
+    CYL = 0x4a4c4c /* the cylinders' finned heads */,
     RED = 0xb02a22,
     WHT = 0xe8e6de,
     MET = 0x6c6f70,
@@ -27,6 +28,22 @@
     for (let i = 1; i < FUS.length; i++) if (x >= FUS[i][0]) return FUS[i][1] + ((FUS[i - 1][1] - FUS[i][1]) * (x - FUS[i][0])) / (FUS[i - 1][0] - FUS[i][0]);
     return 0.2;
   };
+  /* a round lathe: [r, x] from the back forward, its axis along y (part turns it onto x) */
+  const lathe = (T, n) => new THREE.LatheGeometry(T.map(([r, x]) => new THREE.Vector2(r, x)), n);
+  /* a propeller blade: 0.25 m from the hub out to 1.7 m, widest a third of the way out, its tip rounded; turned to its pitch */
+  const BLADE = (() => {
+    const sh = new THREE.Shape();
+    sh.moveTo(-0.09, 0.25);
+    sh.lineTo(-0.14, 0.7);
+    sh.quadraticCurveTo(-0.13, 1.6, 0, 1.7);
+    sh.quadraticCurveTo(0.1, 1.6, 0.1, 0.7);
+    sh.lineTo(0.08, 0.25);
+    sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: false, curveSegments: 4 });
+    g.translate(0, 0, -0.0175);
+    g.rotateY(Math.PI / 2 - 0.45) /* its chord turned from the thrust line into the disc, at about 25 degrees of pitch */;
+    return g;
+  })();
   /* an oval lathe along x: its half-depth profile, its width WR times it */
   const body = (T, hex, n, dy, k) => {
     const p = part(new THREE.LatheGeometry(T.map(([x, r]) => new THREE.Vector2(r * (k || 1), x)).reverse(), n || 20), hex, 0, dy || 0, 0, 0, 0, -Math.PI / 2, 1, 1, WR);
@@ -142,12 +159,25 @@
       /* the nacelle, slung under the wing 3.2 m out: the cowling well ahead of it, the long fairing back past its trailing edge */
       const nz = 3.2 * s,
         ny = WY - 0.32 + 3.2 * 0.06;
-      P.push(part(cyl(0.8, 0.82, 1.3, 18), COWL, 4.55, ny, nz, 0, 0, Math.PI / 2) /* the Kasei's cowling */);
-      P.push(part(cyl(0.82, 0.62, 3.6, 16), GRN, 2.1, ny, nz, 0, 0, Math.PI / 2));
-      P.push(part(cyl(0.62, 0.12, 3.4, 14), GRN, -1.4, ny + 0.05, nz, 0, 0, Math.PI / 2) /* the fairing over the wheel well, tapering aft */);
-      P.push(part(cyl(0.6, 0.6, 0.08, 16), BLK, 5.2, ny, nz, 0, 0, Math.PI / 2) /* the cowl's face */);
-      P.push(part(cyl(0.32, 0.18, 0.55, 12), MET, 5.45, ny, nz, 0, 0, -Math.PI / 2) /* the spinner */);
-      if (!o.far) for (let k = 0; k < 2; k++) P.push(part(bx(0.06, 3.4, 0.26), BLK, 5.55, ny, nz, (k * Math.PI) / 2 + 0.3, 0, 0) /* four blades */);
+      /* the Kasei 21 (1.34 m across) in a cowling 1.5 m across: a rounded intake lip, the cowl gills at its back; the nacelle behind it
+         one smooth round fairing, fattest just aft of the gills, tapering back past the wing's trailing edge over the wheel well */
+      P.push(part(lathe([[0.02, 5.31], [0.6, 5.31], [0.66, 5.34], [0.72, 5.3], [0.755, 5.2], [0.765, 5.0], [0.76, 4.5], [0.75, 4.15]].reverse(), 28), COWL, 0, ny, nz, 0, 0, -Math.PI / 2) /* the cowling */);
+      P.push(part(lathe([[0.75, 4.16], [0.79, 4.0], [0.78, 3.5], [0.75, 2.6], [0.68, 1.4], [0.58, 0.2], [0.45, -0.9], [0.28, -2.0], [0.1, -2.8], [0.02, -3.0]].reverse(), 24), GRN, 0, ny, nz, 0, 0, -Math.PI / 2) /* the nacelle */);
+      P.push(part(lathe([[0.0, 5.95], [0.1, 5.9], [0.2, 5.78], [0.29, 5.6], [0.34, 5.42], [0.35, 5.3]].reverse(), 18), MET, 0, ny, nz, 0, 0, -Math.PI / 2) /* the spinner */);
+      if (!o.far) {
+        /* in the intake: the engine's front row of cylinders round the reduction gear */
+        P.push(part(cyl(0.62, 0.62, 0.04, 20), BLK, 5.2, ny, nz, 0, 0, Math.PI / 2));
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 7) * Math.PI * 2 + 0.2;
+          P.push(part(bx(0.1, 0.22, 0.17), CYL, 5.25, ny + Math.cos(a) * 0.48, nz + Math.sin(a) * 0.48, a, 0, 0));
+        }
+        /* the exhaust stubs just aft of the gills, on both sides and below */
+        for (const a of [1.3, 1.75, 2.2, 2.65, -1.3, -1.75, -2.2, -2.65]) P.push(part(cyl(0.045, 0.055, 0.32, 6), BLK, 3.98, ny + Math.cos(a) * 0.79, nz + Math.sin(a) * 0.79, 0, 0, Math.PI / 2));
+        /* the carburettor intake on top of the cowling */
+        P.push(part(bx(0.55, 0.12, 0.2), COWL, 4.75, ny + 0.8, nz));
+        /* four blades, each tapered and twisted to its pitch, 3.4 m across */
+        for (let k = 0; k < 4; k++) P.push(part(BLADE, BLK, 5.42, ny, nz, (k * Math.PI) / 2 + 0.3, 0, 0));
+      }
     }
     /* the tailplane, 9 m across, rounded tips, on the fuselage's centre line */
     for (const s of [-1, 1]) P.push(panel([[-6.6, 0.6 * s], [-7.7, 4.0 * s], ...tip(-7.7, -9.0, 4.0, 0.5, s).slice(1, -1), [-9.0, 4.0 * s], [-9.2, 0.5 * s]], 0.16, 0.15, GRN));
