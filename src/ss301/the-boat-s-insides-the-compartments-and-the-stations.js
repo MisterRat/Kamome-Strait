@@ -85,8 +85,39 @@ const SUBIN = (() => {
   room(F(182), F(197.5), 1.22, CTA, CTD);
   P.push(part(cyl(0.11, 0.11, 2.4, 10), 0x8c9090, F(189.8), CTD + 1.2, 0));
   P.push(part(cyl(0.09, 0.09, 2.4, 10), 0x8c9090, F(192.5), CTD + 1.2, 0));
-  P.push(part(bx(0.9, 1.4, 0.55), 0x4e5a54, F(185), CTD + 0.7, 0.75) /* the Torpedo Data Computer */);
-  P.push(part(bx(0.5, 1.2, 0.5), 0x4e5a54, F(194), CTD + 0.6, -0.75) /* the sonar console */);
+  /* the Torpedo Data Computer Mk III against the starboard side aft: its cabinet, the position keeper's dials across the top of
+     its face and the angle solver's below (OP 1056's face photographs: about a dozen dials in two rows, the hand cranks along the
+     front), the firing panel's ten tube lamps beside it */
+  {
+    const x0 = F(185),
+      zF = 0.47 /* the face, toward the middle */;
+    P.push(part(bx(1.3, 1.45, 0.5), 0x46524c, x0, CTD + 0.73, 0.75));
+    P.push(part(bx(1.3, 0.08, 0.55), 0x2e3632, x0, CTD + 1.49, 0.75));
+    for (let r = 0; r < 2; r++)
+      for (let i = 0; i < 5; i++) {
+        const x = x0 - 0.48 + i * 0.24,
+          y = CTD + 1.2 - r * 0.34;
+        P.push(part(cyl(0.09, 0.09, 0.03, 14), BRASS, x, y, zF, Math.PI / 2, 0, 0));
+        P.push(part(cyl(0.078, 0.078, 0.02, 14), r ? 0xe6e0c8 : GAUGE, x, y, zF - 0.02, Math.PI / 2, 0, 0));
+        P.push(part(bx(0.012, 0.07, 0.01), BLACK, x, y + 0.02, zF - 0.035, 0, 0, i * 0.7 + r));
+      }
+    for (let i = 0; i < 4; i++) P.push(part(cyl(0.035, 0.035, 0.16, 8), BLACK, x0 - 0.45 + i * 0.3, CTD + 0.62, zF - 0.06, Math.PI / 2, 0, 0)) /* the hand cranks */;
+    P.push(part(bx(0.5, 0.45, 0.06), BLACK, x0 - 0.95, CTD + 1.15, 1.05, 0, -0.5, 0) /* the firing panel */);
+    for (let i = 0; i < 10; i++) P.push(part(cyl(0.022, 0.022, 0.02, 6), i < 6 ? GREEN : RED, x0 - 1.1 + (i % 5) * 0.075, CTD + 1.2 - Math.floor(i / 5) * 0.1, 1.0, Math.PI / 2, 0, 0.5));
+  }
+  /* the sonar console (JK / QC) forward on the port side: the training handwheel, the bearing dial, the headset hung on its hook */
+  {
+    const x0 = F(194);
+    P.push(part(bx(0.6, 1.2, 0.5), 0x46524c, x0, CTD + 0.6, -0.75));
+    P.push(part(cyl(0.13, 0.13, 0.03, 16), BRASS, x0, CTD + 1.0, -0.49, Math.PI / 2, 0, 0), part(cyl(0.115, 0.115, 0.02, 16), GAUGE, x0, CTD + 1.0, -0.47, Math.PI / 2, 0, 0));
+    wheel(x0, CTD + 0.65, -0.35, 0.14);
+    P.push(part(new THREE.TorusGeometry(0.08, 0.012, 4, 12, Math.PI), BLACK, x0 + 0.22, CTD + 1.15, -0.49));
+  }
+  /* the SJ radar's PPI and A-scope beside it, the radar repeater's hood */
+  P.push(part(bx(0.55, 0.9, 0.45), 0x46524c, F(192.8), CTD + 0.75, 0.82), part(cyl(0.14, 0.17, 0.2, 16), BLACK, F(192.8), CTD + 1.0, 0.55, Math.PI / 2, 0, 0), part(cyl(0.12, 0.12, 0.02, 16), 0x0a3a1e, F(192.8), CTD + 1.0, 0.45, Math.PI / 2, 0, 0));
+  /* the periscopes' training handles, folded, and the gyro repeater by the helm */
+  for (const [x, r] of [[F(189.8), 0.11], [F(192.5), 0.09]]) P.push(part(bx(0.6, 0.05, 0.05), BLACK, x, CTD + 1.45, 0), part(cyl(r + 0.03, r + 0.03, 0.25, 10), 0x6c7070, x, CTD + 1.45, 0));
+  P.push(part(cyl(0.11, 0.11, 0.04, 14), BRASS, F(196.6), CTD + 1.55, 0, Math.PI / 2, 0, 0), part(cyl(0.095, 0.095, 0.02, 14), GAUGE, F(196.6), CTD + 1.55, -0.025, Math.PI / 2, 0, 0));
   wheel(F(196.6), CTD + 1.1, 0, 0.32) /* the helm, forward */;
   /* ---- the maneuvering room, 40 to 58 ft: the electrician's control cubicle ---- */
   const M0 = F(38),

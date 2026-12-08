@@ -274,9 +274,4 @@ SIMS.add({
     ['Menus', ['pause', 'manual'], '', 0],
     ['Display', ['help', 'map', 'mapOut', 'mapIn', 'quality', 'mute'], '', 0],
   ],
-  padDoc: [
-    ['Look round', 'Right stick: the view stays where you leave it; click the stick (R3) to centre it', '', 0],
-    ['Camera', ['camera'], 'chase / station', 0],
-    ['Restart', ['restart'], '', 0],
-  ],
 });

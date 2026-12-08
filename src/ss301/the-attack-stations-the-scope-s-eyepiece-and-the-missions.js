@@ -11,7 +11,7 @@
     { name: 'PERISCOPE (No. 2, THE ATTACK SCOPE)', scope: true, e: [10.4, 15.85, 0], yaw: 0, pitch: 0 },
     { name: 'CONNING TOWER', e: [F(190.6), CTD + 1.62, -0.55], yaw: -0.4, pitch: -0.12, inside: true, fov: 78, panel: 'ct' },
   ];
-  SUBIN.STN[3] = [{ name: 'TORPEDO DATA COMPUTER', e: [F(186.4), CTD + 1.6, 0.05], yaw: -Math.PI / 2, pitch: -0.2, inside: true, fov: 72, panel: 'tdc' }];
+  SUBIN.STN[3] = [{ name: 'TORPEDO DATA COMPUTER', e: [F(185.2), CTD + 1.6, -0.55], yaw: -Math.PI / 2, pitch: -0.42, inside: true, fov: 72, panel: 'tdc' }];
   SUBIN.STN[7] = [
     { name: 'FORWARD TORPEDO ROOM', e: [F(262), DECK + 1.62, 0], yaw: 0, pitch: -0.05, inside: true, fov: 75, panel: 'tubes' },
     { name: 'AFTER TORPEDO ROOM', e: [F(29), DECK + 1.62, 0], yaw: Math.PI, pitch: -0.05, inside: true, fov: 75, panel: 'tubes' },

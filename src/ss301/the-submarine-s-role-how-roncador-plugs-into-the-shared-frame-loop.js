@@ -100,7 +100,14 @@ SIMS.add({
   hudLate: () => (subPanel(), scopeOverlay(), subHelpBox()),
   helpBody: () => ((SUBH.ctx = ''), subHelpBox()),
   hcKeys: ['dive', 'battery'],
-  struck: (p) => !!SUB.s && SUBS.capsule(SUB.s, p) <= 0,
+  struck: (p) => !!SUB.s && SUBP.d < 6 && SUBS.capsule(SUB.s, p) <= 0 /* a torpedo runs shallow: deep she is under it */,
+  /* an enemy torpedo (I-58's Type 95, a T-14's Type 91) has struck her: a fleet boat seldom lived through one */
+  torpedoed: () => {
+    SUBP.dmg = Math.min(1, SUBP.dmg + 0.7);
+    DMGI.leak = Math.max(DMGI.leak, 900);
+    SUBP.shake = 1.5;
+    subSay('TORPEDO HIT AFT! FLOODING IN THE AFTER TORPEDO ROOM', 'DAMAGE CONTROL');
+  },
   /* the chase camera: astern of her and above, level */
   chase: (dt, cp, cu, T) => {
     cp.lerp(subFwd(SC.chase).multiplyScalar(-75 * chaseZ).add(pos).setY(Math.max(pos.y, OCEAN.Y) + SUBP.d + 22 * chaseZ), 1 - Math.exp(-3 * dt));
