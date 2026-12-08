@@ -25,10 +25,12 @@ const GAMES = {
   pce: { out: 'PCE-842.html', baseline: 'baseline/PCE-842_0.51.html' },
   /* the M4A3 Sherman (PLAN_M4A3_Sherman_Tank): in development, its own page in dev/ only */
   m4a3: { out: 'M4A3_Sherman.html', dev: true },
+  /* USS Roncador, SS-301 (PLAN_Roncador_SS-301): in development, its own page in dev/ only */
+  ss301: { out: 'SS-301_Roncador.html', dev: true },
   /* Kamome Strait: every simulator in one page, its manifest made from theirs (see combined()) */
   kamome: {
     out: 'Kamome_Strait.html',
-    sims: ['p51', 'pce', 'm4a3'] /* the released ones only, unless --dev (status() below) */,
+    sims: ['p51', 'pce', 'm4a3', 'ss301'] /* the released ones only, unless --dev (status() below) */,
     /* the crossovers: pieces that use more than one simulator, loaded after all of them */
     cross: [] /* the PCE's air support was one; the P-51's display form is shared now, so it is the PCE's own */,
   },
