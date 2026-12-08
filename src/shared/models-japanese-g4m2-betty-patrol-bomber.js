@@ -73,8 +73,8 @@
       P.push(part(cyl(0.035, 0.035, 0.5, 6), BLK, -9.8, 0.1, 0, 0, 0, Math.PI / 2) /* the tail cannon's barrel */);
       /* the hinomaru on the fuselage sides, with its white surround, ahead of the tail */
       for (const s of [-1, 1]) {
-        P.push(GX.disc(-6.4, 0.1, 0.75 * s + 0.005 * s, 0.6, WHT, s > 0 ? 0 : Math.PI));
-        P.push(GX.disc(-6.4, 0.1, 0.75 * s + 0.012 * s, 0.5, RED, s > 0 ? 0 : Math.PI));
+        P.push(GX.disc(-6.4, 0.05, 0.79 * s, 0.46, WHT, s > 0 ? 0 : Math.PI) /* clear of the curved side (radius 0.75 there) */);
+        P.push(GX.disc(-6.4, 0.05, 0.797 * s, 0.38, RED, s > 0 ? 0 : Math.PI));
       }
     }
     return P;
