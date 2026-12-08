@@ -19,6 +19,36 @@ const subPerDepth = () => Object.assign(SUBP, { mbt: 1, neg: 0, vents: false, bo
 DRILLS.push(
   {
     sim: 'ss301',
+    id: 'ssPlane',
+    stn: 1,
+    title: 'Lookout and dive',
+    what: 'On the bridge, surfaced, by day: a Betty is coming in. When the lookout calls it, dive (Z) and get her below 100 feet before it can drop. Doctrine: dive for every aircraft.',
+    start(D) {
+      subDrillPlace();
+      Object.assign(SUBP, { state: 'surf', d: 0, mbt: 0, neg: 1, bell: 6, u: 14 * SUBP.KN, crs: 0, vents: false, bowOut: false });
+      const b = Math.random() * Math.PI * 2;
+      D.a = airMake(pos.x, pos.z, 4000, pos.x + Math.sin(b) * 16000, pos.z - Math.cos(b) * 16000);
+      D.a.mode = 'attack';
+      D.a.dat = { x: pos.x, z: pos.z };
+      D.a.yw = Math.atan2(-(pos.z - D.a.p.z), pos.x - D.a.p.x);
+      D.seen = null;
+      D.dmg0 = SUBP.dmg;
+    },
+    step(D) {
+      if (D.seen === null && D.a.look) D.seen = D.t;
+      const k = subKeel();
+      if (D.seen !== null && !D.deep && k >= 100) D.deep = D.t - D.seen;
+      if (D.a.mode === 'circle' && D.dropT === undefined) D.dropT = D.t;
+      if ((D.dropT !== undefined && D.t - D.dropT > 15) || D.t > 240) {
+        const hurt = SUBP.dmg - D.dmg0;
+        drillEnd(D, (D.deep ? drillMark(D.deep, D.hc ? 60 : 75, D.hc ? 110 : 140, 70) : 0) + (hurt < 0.01 ? 30 : 0), [D.deep ? 'From the lookout\'s call to 100 feet: ' + D.deep.toFixed(0) + ' s' : 'She was not below 100 feet when it dropped', hurt < 0.01 ? 'The bombs did her no harm' : 'The bombs hurt her: hull damage ' + Math.round(hurt * 100) + '%']);
+      }
+    },
+    stop: () => airReset(),
+    box: (D) => (D.seen === null ? 'Lookouts posted. Watch the sky...' : 'Depth ' + Math.round(subKeel()) + ' ft \u00b7 ' + (D.t - D.seen).toFixed(0) + ' s since the call \u00b7 Z dives'),
+  },
+  {
+    sim: 'ss301',
     id: 'ssQdive',
     stn: 5,
     title: 'Quick dive',

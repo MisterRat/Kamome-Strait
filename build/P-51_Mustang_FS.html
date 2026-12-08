@@ -621,7 +621,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '5.150';
+const VERSION = '5.151';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'p51', name: 'P-51', key: 'p51' };
@@ -4851,6 +4851,7 @@ const MODELS_WX = {
     ['us-m4a3', 'us-m32b3', 'jp-ha-go', 'jp-ko-hi', 'jp-kurogane', 'jp-type94-cargo', 'jp-type94-fuel', 'jp-type94-supply', 'us-cckw-cargo', 'us-cckw-fuel', 'us-willys-mb', 'us-clarktor6', 'us-m5-trailer', 'us-c10-cart', 'jp-decauville', 'jp-rail-cart'].map((k) => [k, 'ground']),
   ),
   ...Object.fromEntries(['jp-daihatsu', 'jp-lighter', 'jp-tug', 'jp-t14', 'jp-type2a', 'jp-type2tl', 'us-liberty', 'us-t2', 'us-fulton', 'us-lcm3', 'us-roncador', 'jp-i58', 'jp-ukuru', 'pac-canoe'].map((k) => [k, 'sea'])),
+  'jp-g4m': 'air',
 };
 const MODELS = (() => {
   const R = {};

@@ -2518,5 +2518,36 @@
   "notes": [
    "Its small door is the fire port when the enemy holds it (mission 4)."
   ]
+ },
+ {
+  "id": "jp-g4m",
+  "file": "JP_G4M2_Betty",
+  "title": "Mitsubishi G4M2 \"Betty\" (Navy Type 1 Attack Bomber, Model 22): the enemy's sea patrol",
+  "kind": "aircraft",
+  "game": "ss301",
+  "fwd": "+x",
+  "make": "return __bake(MODELS.get('jp-g4m'));",
+  "type": "Mitsubishi G4M2 Model 22 \"Betty\"",
+  "ref": [
+   [
+    "Length",
+    19.63,
+    "19.63 m (airpages.ru G4M2 Model 22 table; all-aero.com)"
+   ],
+   [
+    "Span",
+    24.89,
+    "24.89 m (airpages.ru; Pacific Wrecks)"
+   ],
+   [
+    "Height",
+    null,
+    "4.898 m level (airpages.ru); the box takes in the propellers' disc, so not compared"
+   ]
+  ],
+  "notes": [
+   "The user's choice of patrol aircraft for the submarine simulator (2026-12-08).",
+   "Dark green above, grey below; the hinomaru on the upper wings and the fuselage sides (white surround); four-bladed propellers; the dorsal 20 mm turret's dome, the waist blisters and the tail cone glazed."
+  ]
  }
 ]

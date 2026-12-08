@@ -168,4 +168,5 @@ function subGunMission() {
     s.len = 30;
   }
   subSay('THREE PICKET BOATS IN SIGHT. BATTLE SURFACE! GUN CREW TO THE DECK GUN', 'CAPTAIN');
+  SUBM.planeT = 420 /* the pickets have called for help: a Betty comes in about seven minutes */;
 }

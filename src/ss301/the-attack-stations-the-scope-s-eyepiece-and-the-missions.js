@@ -222,6 +222,7 @@ function subMission(id) {
   SUBM.id = id;
   SUBM.done = false;
   SUBM.t = 0;
+  SUBM.planeT = 0;
   SUBB.moored = id === 'free' || id === 'patrol';
   if (id === 'free') return;
   if (id === 'patrol') {
@@ -255,6 +256,7 @@ function subMissionTick(dt) {
   if (SUBM.id === 'free' || SUBM.done) return;
   SUBM.t += dt;
   if (SUBM.id === 'patrol') return;
+  if (SUBM.planeT > 0 && (SUBM.planeT -= dt) <= 0) airMake(pos.x, pos.z, 6000, pos.x - 25000, pos.z);
   if (SUBM.id !== 'lone' && SUBM.id !== 'zig' && SUBM.id !== 'gun') return subConvoyTick(dt);
   const live = SHIPPING.L.filter((s) => s.t && !s.t.dead);
   if (!live.length) {
@@ -289,6 +291,7 @@ SIMS.add({
     SHIPPING.clear();
     subAswReset();
     gunReset();
+    airReset();
     Object.assign(SUBB, { moored: false, chal: 0, chalOK: false, held: false, log: [], sunk: [], area: null, foxT: 0, patrolT: 0 });
     if (SUBB.refit) subRefit(false);
     SUBM.id = 'free';

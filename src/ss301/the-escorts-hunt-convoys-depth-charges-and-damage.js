@@ -183,7 +183,7 @@ function subAswStep(h) {
       dd = SUB.s ? SUBS.capsule(SUB.s, p) : 1e9;
     if (SUB.s && Math.hypot(c.x - pos.x, c.z - pos.z) < 4000) (SUBP.shake = Math.max(SUBP.shake, Math.min(1.2, 12 / (dd + 6)))), typeof SND !== 'undefined' && SND.boom && SND.boom(pos, Math.min(10, 40 / (dd + 4)));
     fxAdd(new THREE.Vector3(c.x, OCEAN.Y + 3, c.z), 0xeef2f4, 5, 18, 2.4, 9, false) /* the boil on the surface */;
-    subCharge(dd);
+    subCharge(dd / (c.k || 1)) /* a bigger charge (a plane's 250 kg bomb): its rings scaled by the cube root */;
   }
   SUBP.shake = Math.max(0, (SUBP.shake || 0) - h * 0.8);
   /* ---- rigging for depth charge, and the repairs ---- */

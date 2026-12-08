@@ -85,7 +85,8 @@ function subFox() {
     v = (7 + Math.random() * 3) * SUBP.KN,
     n = 3 + Math.floor(Math.random() * 4),
     e = 2 + Math.floor(Math.random() * 3);
-  convoyMake(x, z, yw, v, n, e, Math.random() < 0.5 ? 'A' : 'B');
+  const C = convoyMake(x, z, yw, v, n, e, Math.random() < 0.5 ? 'A' : 'B');
+  if ((WX.lt || 0) <= 0.35 && Math.random() < 0.6) airMake(x, z, 9000 + Math.random() * 3000).conv = C /* by day, most convoys have a Betty over them */;
   const brg = brgOf(x - pos.x, z - pos.z),
     crs = brgOf(Math.cos(yw), -Math.sin(yw));
   const msg = 'FOX: CONVOY OF ' + n + ' MARUS, ' + e + ' ESCORTS, ' + Math.round(r / 1852) + ' MILES BEARING ' + pad3(brg + gss() * 5) + ' FROM YOU, COURSE ' + pad3(crs + gss() * 8) + ', SPEED ' + Math.round(v / SUBP.KN);

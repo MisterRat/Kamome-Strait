@@ -159,7 +159,7 @@ function sndPanel(kind, g) {
     g.lineTo(cx + Math.sin(tb) * R, cy - Math.cos(tb) * R);
     g.stroke();
     g.fillStyle = '#d8d4c4';
-    g.fillText(on ? 'SJ: 25,000 YD SCALE, HEAD UP' : 'SJ DOWN: SHE IS UNDER WATER', 200, 24);
+    g.fillText(on ? 'SJ: 25,000 YD SCALE, HEAD UP \u00b7 ' + airSD() : 'SJ AND SD DOWN: SHE IS UNDER WATER', 200, 24);
     g.fillText('TRAINED ' + Math.round(SNR.brg) + ' (Q / E) · SPACE: RANGE AND BEARING TO THE TDC', 200, 44);
     C.sort((a, b) => a[2] - b[2])
       .slice(0, 6)
@@ -191,7 +191,8 @@ function subConvoyMission(id) {
   /* the convoy ahead, crossing: its guide 9,000 yd off on the starboard bow, steering west-south-west */
   const r = (id === 'night' ? 14000 : 9000) * 0.9144,
     b = (35 * Math.PI) / 180;
-  convoyMake(x + Math.sin(b) * r, z - Math.cos(b) * r, Math.PI * 1.05, 8 * SUBP.KN, 4, 2, 'A');
+  const C = convoyMake(x + Math.sin(b) * r, z - Math.cos(b) * r, Math.PI * 1.05, 8 * SUBP.KN, 4, 2, 'A');
+  if (id === 'convoy') airMake(C.guide.m.position.x, C.guide.m.position.z, 10000).conv = C /* its air escort by day */;
   subSay(id === 'night' ? 'FOX: CONVOY OF FOUR MARUS, TWO ESCORTS, COURSE ABOUT 260, SPEED 8. SJ CONTACT BEARING 035' : 'SMOKE AND MASTS BEARING 035! BATTLE STATIONS TORPEDO', 'OOD');
 }
 function subConvoyTick(dt) {
