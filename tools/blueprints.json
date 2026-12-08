@@ -2609,5 +2609,35 @@
   "notes": [
    "Dark grey-black rubber, a tube round a floor; six raiders on the tubes paddling and the coxswain aft, faces blackened."
   ]
+ },
+ {
+  "id": "us-an-aloe",
+  "file": "US_AN_Aloe-class_net_layer",
+  "title": "Aloe-class net laying ship (AN): the gate vessel at Lockwood's net",
+  "kind": "ship",
+  "game": "ss301",
+  "fwd": "+x",
+  "make": "return __bake(MODELS.get('us-an-aloe'));",
+  "type": "US Navy Aloe-class net laying ship (AN-6 to AN-37)",
+  "ref": [
+   [
+    "Length",
+    49.73,
+    "163 ft 2 in (DANFS, NavSource: USS Aloe AN-6)"
+   ],
+   [
+    "Beam",
+    9.3,
+    "30 ft 6 in"
+   ],
+   [
+    "Draught",
+    3.56,
+    "11 ft 8 in"
+   ]
+  ],
+  "notes": [
+   "The bow appliance: two horns over the stem with the net sheaves between their heads; the well deck forward, the house and bridge amidships, the pole mast and net boom, a short stack aft; one 3\"/50 forward."
+  ]
  }
 ]

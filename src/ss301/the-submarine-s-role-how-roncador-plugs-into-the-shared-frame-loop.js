@@ -67,7 +67,7 @@ SIMS.add({
   canStep: () => started && !SUBP.lost,
   step: (h) => {
     subInput(h);
-    for (let k = 0; k < (SUBP.tc || 1); k++) subStep(h), attackStep(h), subAswStep(h), sndStep(h), subBaseStep(h), subGunStep(h), saaStep(h), smineStep(h), airStep(h) /* time compression: her own systems run faster */;
+    for (let k = 0; k < (SUBP.tc || 1); k++) subStep(h), attackStep(h), subAswStep(h), sndStep(h), subBaseStep(h), subGunStep(h), saaStep(h), smineStep(h), snetStep(h), airStep(h) /* time compression: her own systems run faster */;
   },
   pose: (dt) => (subPose(), subLost(), drillStep(dt || 0, camMode == 1 && started), sndTick(dt || 0), saaPose(dt || 0)),
   below: () => true /* the inside stations are below the waterline */,
