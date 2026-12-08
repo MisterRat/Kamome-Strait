@@ -22,14 +22,14 @@
         P.push(part(bx(0.26, 0.5, 0.3), UNI, x, 0.6, z, 0, 0, 0.1));
         P.push(part(new THREE.SphereGeometry(0.1, 8, 6), SKIN, x - 0.02, 0.95, z));
         P.push(part(new THREE.SphereGeometry(0.105, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.5), UNI, x - 0.02, 0.97, z));
-        P.push(GX.rod([x + 0.15, 0.85, z * 0.8], [x - 0.35, -0.05, z + k * 0.5], 0.02, PAD) /* the paddle's shaft */);
+        P.push(GX.rod([x + 0.1, 0.82, z * 0.85], [x - 0.15, -0.28, z + k * 0.22], 0.02, PAD) /* the paddle's shaft, dipping close alongside */);
         /* his arms: the upper hand on the paddle's grip, the lower a third of the way down its shaft */
-        P.push(GX.rod([x + 0.02, 0.78, z * 0.9], [x + 0.15, 0.85, z * 0.8], 0.04, UNI));
-        P.push(GX.rod([x + 0.02, 0.74, z * 1.04], [x - 0.02, 0.55, z * 0.8 + (z + k * 0.5 - z * 0.8) * 0.33], 0.04, UNI));
-        P.push(part(bx(0.22, 0.03, 0.12), PAD, x - 0.37, -0.05, z + k * 0.52) /* its blade */);
+        P.push(GX.rod([x + 0.02, 0.78, z * 0.9], [x + 0.1, 0.82, z * 0.85], 0.04, UNI));
+        P.push(GX.rod([x + 0.02, 0.74, z * 1.04], [x + 0.02, 0.45, z * 0.85 + (z + k * 0.22 - z * 0.85) * 0.33], 0.04, UNI));
+        P.push(part(bx(0.12, 0.3, 0.03), PAD, x - 0.16, -0.4, z + k * 0.22, 0, Math.PI / 2, 0) /* its blade on the shaft's end, in the water */);
       };
       for (const x of [0.9, 0.1, -0.7]) for (const k of [-1, 1]) man(x, k * 0.72, k);
-      man(-1.55, 0, 1) /* the coxswain aft, steering */;
+      man(-1.45, 0, 1) /* the coxswain aft, steering */;
       return P;
     },
     { kind: 'boat', title: 'LCR(S) rubber landing boat with a landing party' },
