@@ -95,7 +95,7 @@
       for (let j = 0; j < NM; j++) {
         const a = i * (NM + 1) + j,
           b = a + NM + 1;
-        idx.push(a, b, a + 1, b, b + 1, a + 1);
+        idx.push(a, a + 1, b, b, a + 1, b + 1) /* wound so the faces point outward */;
       }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
