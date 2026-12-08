@@ -196,6 +196,7 @@ function subStep(h) {
     surfMax = 20.25 * Math.cbrt(Math.min(nProp, running) / 4);
   let want = (under || P.d > 1 ? B[2] : Math.max(-8, Math.min(surfMax, B[1]))) * SUBP.KN;
   if ((under || P.d > 1) && P.bat <= 0.02) want = 0 /* a flat battery: no way on */;
+  if (typeof DMGI !== 'undefined' && DMGI.motor > 0) want = Math.max(-2, Math.min(2.5, want / SUBP.KN)) * SUBP.KN /* a motor off the line */;
   P.u += (want - P.u) * Math.min(1, h / (P.u * want < 0 ? 40 : 75));
   /* ---- the helm: the helmsman steers the ordered course with up to 30 deg of rudder ---- */
   let e = P.crs - subHdgDeg();
@@ -232,6 +233,7 @@ function subStep(h) {
   if (keelM > wd - 0.3) {
     P.d = wd - 0.3 - P.DRAUGHT;
     if (P.vd > 0.3 || Math.abs(P.u) > 1.5) (P.dmg = Math.min(1, P.dmg + 0.05 * Math.abs(P.u))), subSay('AGROUND! ALL STOP!', 'OOD'), (P.bell = 3);
+    else if (!P.aground && under) subSay('ON THE BOTTOM, ' + Math.round(subKeel()) + ' FEET', 'DIVING OFFICER') /* settled gently: lying on the bottom */;
     P.vd = 0;
     P.u *= 0.9;
     P.aground = 1;
@@ -261,6 +263,10 @@ function subStep(h) {
   if (P.co2 < 2.5) P.co2Warn = 0;
   /* ---- the planes ---- */
   if (!P.manual) subDO(h);
+  if (typeof DMGI !== 'undefined') {
+    if (DMGI.planes > 0) P.stern = P.sternJam === undefined ? (P.sternJam = P.stern) : P.sternJam /* jammed where they were */;
+    else P.sternJam = undefined;
+  }
   /* her place: along her heading at her speed */
   fwd.set(-Math.sin(SUB.hdg), 0, -Math.cos(SUB.hdg));
   pos.addScaledVector(fwd, P.u * h);

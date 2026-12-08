@@ -3,10 +3,10 @@
    THE PERISCOPES: No. 2, the attack scope, raised in about 6 s to its head 15.85 ft... its head 15.85 m over her waterline (the
    booklet's profile, raised); at periscope depth (60 ft keel) about 2.4 m of it shows. Low power 1.5x (about 32 deg), high power 6x
    (about 8 deg). A MARK takes the bearing on the line of sight and, on a ship within about 6,000 yd, the stadimeter's range (its
-   error about 4% in high power, 8% in low). Every second up is counted (the doctrine: under 30 s, two short looks better than one).
+   error about 2% in high power, 5% in low, more at long range). Every second up is counted (the doctrine: under 30 s, two short looks better than one).
    THE TDC MK III: a position keeper and an angle solver (OP 1056). Own course and speed come in by themselves; the target's course,
    speed and range are the operator's setting, from the marks: the AI operator fits a straight track to the marked positions
-   (two marks 20 s apart or more give the speed); before that he works from the approach officer's angle on the bow and 8 knots. The
+   (marks 45 s apart give the speed, trusted fully after about three minutes); before that he works from the approach officer's angle on the bow and 8 knots. The
    generated bearing is checked against each new mark: within a degree, "the solution checks". The angle solver gives the gyro angle
    for the bow or the stern tubes (whichever turns less) for the selected torpedo's speed, and the run.
    THE TORPEDOES (1945): Mk 14 and Mk 23 steam, 46 kn for 4,500 yd, a wake; Mk 18 electric, 29 kn for 4,000 yd, no wake. The load:
@@ -24,7 +24,7 @@ const TORPS = {
   mk18: { name: 'Mk 18', spd: 29 * 0.514444, run: 4000 * 0.9144, wakeless: true, dmg: 155 },
 };
 const SCOPE = { up: 0, want: 0, hi: false, exp: 0, expT: 0, total: 0, last: '' };
-const TUBE = {
+const STUBE = {
   T: [] /* 10 tubes: { ty, st: 'ready' | 'empty' | 'loading', t } */,
   rack: { f: [], a: [] },
   RUN: [],
@@ -36,13 +36,13 @@ const TUBE = {
 };
 const TDC = { auto: true, obs: [], est: null, tgt: null, len: 137, ok: false, chk: null, aobGuess: null };
 function tubesReset() {
-  TUBE.T = ['mk18', 'mk18', 'mk18', 'mk18', 'mk23', 'mk23', 'mk18', 'mk18', 'mk18', 'mk18'].map((ty) => ({ ty, st: 'ready', t: 0 }));
-  TUBE.rack = { f: ['mk18', 'mk18', 'mk18', 'mk18', 'mk18', 'mk18', 'mk18', 'mk18', 'mk23', 'mk23'], a: ['mk18', 'mk18', 'mk18', 'mk18'] };
-  for (const t of TUBE.RUN) scene.remove(t.o);
-  TUBE.RUN.length = 0;
-  TUBE.queue.length = 0;
-  TUBE.fired = TUBE.hits = 0;
-  TUBE.log.length = 0;
+  STUBE.T = ['mk18', 'mk18', 'mk18', 'mk18', 'mk23', 'mk23', 'mk18', 'mk18', 'mk18', 'mk18'].map((ty) => ({ ty, st: 'ready', t: 0 }));
+  STUBE.rack = { f: ['mk18', 'mk18', 'mk18', 'mk18', 'mk18', 'mk18', 'mk18', 'mk18', 'mk23', 'mk23'], a: ['mk18', 'mk18', 'mk18', 'mk18'] };
+  for (const t of STUBE.RUN) scene.remove(t.o);
+  STUBE.RUN.length = 0;
+  STUBE.queue.length = 0;
+  STUBE.fired = STUBE.hits = 0;
+  STUBE.log.length = 0;
   Object.assign(SCOPE, { up: 0, want: 0, hi: false, exp: 0, expT: 0, total: 0, last: '' });
   Object.assign(TDC, { auto: true, obs: [], est: null, tgt: null, len: 137, ok: false, chk: null, aobGuess: null });
 }
@@ -81,8 +81,8 @@ function scopeMark() {
     r = Math.hypot(dx, dz),
     hc = FM.use('dive') || FM.on ? 1 : 0.5,
     bO = brgOf(dx, dz) + gss() * (SCOPE.hi ? 0.3 : 0.8) * hc,
-    rO = r < 11000 ? r * (1 + gss() * (SCOPE.hi ? 0.04 : 0.08) * hc * (1 + r / 5000)) : null /* the stadimeter's error grows with the range */;
-  if (TDC.tgt !== s) (TDC.tgt = s), (TDC.obs = []), (TDC.est = null), (TDC.len = s.len), (TDC.ok = false);
+    rO = r < 11000 ? r * (1 + gss() * (SCOPE.hi ? 0.02 : 0.05) * hc * (1 + r / 6000)) : null /* the stadimeter's error grows with the range */;
+  if (TDC.tgt !== s) (TDC.tgt = s), (TDC.obs = []), (TDC.est = null), (TDC.len = s.len), (TDC.ok = false), (TDC.aobGuess = null);
   tdcObserve(bO, rO);
   SCOPE.last = 'BEARING ' + ((bO + 360) % 360).toFixed(1) + ' - MARK' + (rO ? '. RANGE ' + Math.round(rO / 0.9144 / 10) * 10 + ' - MARK' : '. NO RANGE (TOO FAR FOR THE STADIMETER)');
   note(SCOPE.last);
@@ -113,7 +113,7 @@ function tdcFit() {
     last = TDC.obs[TDC.obs.length - 1];
   if (!last) return;
   let vx, vz;
-  if (O.length >= 2 && O[O.length - 1].t - O[0].t >= 20) {
+  if (O.length >= 2 && O[O.length - 1].t - O[0].t >= 45) {
     const n = O.length,
       mt = O.reduce((a, o) => a + o.t, 0) / n,
       mx = O.reduce((a, o) => a + o.x, 0) / n,
@@ -124,6 +124,13 @@ function tdcFit() {
     for (const o of O) (st += (o.t - mt) ** 2), (sx += (o.t - mt) * (o.x - mx)), (sz += (o.t - mt) * (o.z - mz));
     vx = sx / st;
     vz = sz / st;
+    /* a short track is not trusted yet: blend it with the first estimate (the angle on the bow) until about three minutes of marks */
+    const w = Math.min(1, ((O[O.length - 1].t - O[0].t) / 180) ** 1.5);
+    if (w < 1 && TDC.aobGuess !== null) {
+      const v0 = 8 * SUBP.KN;
+      vx = w * vx + (1 - w) * Math.cos(TDC.aobGuess) * v0;
+      vz = w * vz + (1 - w) * -Math.sin(TDC.aobGuess) * v0;
+    }
     TDC.est = { x: mx + vx * (SUBP.t - mt), z: mz + vz * (SUBP.t - mt), vx, vz };
     return;
   }
@@ -183,8 +190,8 @@ function tdcSolve(end, ty, off) {
 }
 /* the end to fire from (whichever turns less, with ready tubes) and its first ready tube's type */
 function tdcEnd() {
-  const fr = TUBE.T.slice(0, 6).filter((t) => t.st === 'ready'),
-    ar = TUBE.T.slice(6).filter((t) => t.st === 'ready'),
+  const fr = STUBE.T.slice(0, 6).filter((t) => t.st === 'ready'),
+    ar = STUBE.T.slice(6).filter((t) => t.st === 'ready'),
     sb = fr.length && tdcSolve(1, fr[0].ty, 0),
     ss = ar.length && tdcSolve(-1, ar[0].ty, 0);
   if (sb && (!ss || Math.abs(sb.gyro) <= Math.abs(ss.gyro))) return { end: 1, ty: fr[0].ty, s: sb, n: fr.length };
@@ -193,20 +200,20 @@ function tdcEnd() {
 }
 /* FIRE: the salvo spread over 120% of the target's length, one torpedo every 6 s */
 function tdcFire() {
-  if (TUBE.queue.length) return note('THE SALVO IS STILL GOING');
+  if (STUBE.queue.length) return note('THE SALVO IS STILL GOING');
   if (!TDC.est) return note('NO SOLUTION: MARK THE TARGET FIRST');
   const E = tdcEnd();
   if (!E) return note('NO TUBE CAN REACH HER: NO READY TUBES, OR NO SOLUTION');
   if (SUBP.d > 22) return note('TOO DEEP TO FIRE: COME TO PERISCOPE DEPTH');
   if (!E.s.ok) return note('NO: THE RUN (' + Math.round(E.s.run / 0.9144) + ' YD) IS BEYOND THE ' + TORPS[E.ty].name + "'S REACH. CLOSE HER");
-  const n = Math.min(TUBE.salvo, E.n);
-  for (let i = 0; i < n; i++) TUBE.queue.push([SUBP.t + i * 6, n === 1 ? 0 : -0.6 + (1.2 * i) / (n - 1), E.end]);
+  const n = Math.min(STUBE.salvo, E.n);
+  for (let i = 0; i < n; i++) STUBE.queue.push([SUBP.t + i * 6, n === 1 ? 0 : -0.6 + (1.2 * i) / (n - 1), E.end]);
   subSay('FIRE ' + n + (E.end > 0 ? ' FORWARD' : ' AFT') + ', SPREAD 120% OF HER LENGTH. GYRO ' + Math.round(E.s.gyro) + ', RUN ' + Math.round(E.s.run / 0.9144) + ' YARDS', 'CAPTAIN');
 }
 function tubeShot(off, end) {
-  const k = TUBE.T.findIndex((t, i) => t.st === 'ready' && (end > 0 ? i < 6 : i >= 6));
+  const k = STUBE.T.findIndex((t, i) => t.st === 'ready' && (end > 0 ? i < 6 : i >= 6));
   if (k < 0) return;
-  const tb = TUBE.T[k],
+  const tb = STUBE.T[k],
     ty = TORPS[tb.ty],
     s = tdcSolve(end, tb.ty, off);
   if (!s) return note('TUBE ' + (k + 1) + ': NO SOLUTION, NOT FIRED');
@@ -214,7 +221,7 @@ function tubeShot(off, end) {
   const yw0 = SUB.hdg + Math.PI / 2 + (end < 0 ? Math.PI : 0),
     tyw = Math.atan2(Math.cos((s.brg * Math.PI) / 180), Math.sin((s.brg * Math.PI) / 180)) /* bearing into the runner's yaw */,
     dud = (FM.on ? 0.06 : 0.03) * (tb.ty === 'mk18' ? 1.2 : 1);
-  SITE.torps.fire(TUBE.RUN, s.lx, s.lz, yw0, {
+  SITE.torps.fire(STUBE.RUN, s.lx, s.lz, yw0, {
     spd: ty.spd,
     run: ty.run,
     wakeless: ty.wakeless,
@@ -225,13 +232,19 @@ function tubeShot(off, end) {
     dud,
     dmg: ty.dmg,
     onEnd: (t, what, ship) => {
-      if (what === 'hit') TUBE.hits++;
+      if (what === 'hit') {
+        STUBE.hits++;
+        if (ship && ship.esc && ship.dead) SASW.kills++;
+        subAswAlarm(t.fx, t.fz, 'TORPEDO HIT: THE ESCORTS WILL BE COMING');
+      }
       const m = { hit: 'TORPEDO HIT! ' + (ship ? (ship.dead ? 'SHE IS GOING DOWN' : 'SHE IS HURT') : ''), dud: 'A DUD: IT STRUCK AND DID NOT GO OFF', 'run out': 'A TORPEDO RAN OUT: A MISS' }[what];
-      TUBE.log.unshift(m);
+      STUBE.log.unshift(m);
       subSay(m, 'SOUND');
     },
   });
-  TUBE.fired++;
+  STUBE.RUN[STUBE.RUN.length - 1].fx = pos.x /* where she fired from: the wake leads back to it */;
+  STUBE.RUN[STUBE.RUN.length - 1].fz = pos.z;
+  STUBE.fired++;
   subSay('TUBE ' + (k + 1) + ' FIRED (' + ty.name + '), GYRO ' + Math.round(s.gyro), 'TORPEDO ROOM');
   /* the boat gets light by the torpedo's weight: the diving officer floods to hold her (in Hardcore at the planes, you) */
   SUBP.trim -= 1.0;
@@ -246,22 +259,22 @@ function attackStep(h) {
     if (SCOPE.exp > 30 && SCOPE.exp - h <= 30) subSay('THE SCOPE HAS BEEN UP THIRTY SECONDS', 'ASSISTANT APPROACH OFFICER');
   } else SCOPE.exp = 0;
   tdcStep(h);
-  while (TUBE.queue.length && TUBE.queue[0][0] <= SUBP.t) {
-    const [, off, end] = TUBE.queue.shift();
+  while (STUBE.queue.length && STUBE.queue[0][0] <= SUBP.t) {
+    const [, off, end] = STUBE.queue.shift();
     tubeShot(off, end);
   }
-  if (TUBE.RUN.length) SITE.torps.step(TUBE.RUN, h);
+  if (STUBE.RUN.length) SITE.torps.step(STUBE.RUN, h);
   /* the reloads: one tube at a time in each room, from that room's racks */
   const T_LOAD = FM.on ? 420 : 210;
   for (const [i0, i1, rk] of [[0, 6, 'f'], [6, 10, 'a']]) {
-    const room = TUBE.T.slice(i0, i1),
+    const room = STUBE.T.slice(i0, i1),
       busy = room.find((t) => t.st === 'loading');
     if (busy) {
       busy.t -= h;
-      if (busy.t <= 0) (busy.st = 'ready'), subSay('TUBE ' + (TUBE.T.indexOf(busy) + 1) + ' RELOADED (' + TORPS[busy.ty].name + ')', rk === 'f' ? 'FORWARD ROOM' : 'AFTER ROOM');
-    } else if (TUBE.rack[rk].length && !TUBE.queue.length) {
+      if (busy.t <= 0) (busy.st = 'ready'), subSay('TUBE ' + (STUBE.T.indexOf(busy) + 1) + ' RELOADED (' + TORPS[busy.ty].name + ')', rk === 'f' ? 'FORWARD ROOM' : 'AFTER ROOM');
+    } else if (STUBE.rack[rk].length && !STUBE.queue.length) {
       const e = room.find((t) => t.st === 'empty');
-      if (e) (e.st = 'loading'), (e.ty = TUBE.rack[rk].shift()), (e.t = T_LOAD);
+      if (e) (e.st = 'loading'), (e.ty = STUBE.rack[rk].shift()), (e.t = T_LOAD);
     }
   }
 }

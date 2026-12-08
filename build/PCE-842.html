@@ -614,7 +614,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '1.31';
+const VERSION = '1.32';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'pce', name: 'PCE-842', key: 'pce842' };
@@ -25649,7 +25649,7 @@ const SUBS = (() => {
     s.m.position.set(s.p.x, sea - s.d + bob * 0.6, s.p.z);
     s.m.rotation.set(0, s.yw, s.pitch);
     if (s.ex) s.on = typeof PT !== 'undefined' && PT.on; /* the PCE's exercise boat: out with the practice targets */
-    s.m.visible = s.on && s.d < 25 + (s.sinking ? 30 : 0);
+    s.m.visible = s.on && (s.ext || s.d < 25 + (s.sinking ? 30 : 0)) /* the player's own boat stays drawn deep: her insides are hers */;
     if (s.wk) s.wk.visible = s.m.visible && s.d < 1 && s.v.length() > 1;
     /* the feather of the periscope at periscope depth, under way */
     if (s.on && Math.abs(s.d - s.pd) < 1.5 && s.v.length() > 0.8 && (s.fxT -= dt) <= 0) {

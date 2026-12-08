@@ -26,6 +26,10 @@ function subKeyStation(e) {
   if (s === 2 || s === 3) {
     if (c === 'KeyF') return tdcFire(), true;
   }
+  if (s === 4) {
+    if (c === 'Space') return sndMark(STATION.sub === 1), true;
+    if (c === 'KeyR' && STATION.sub === 0) return sndPing(), true;
+  }
   if (s === 2) {
     if (c === 'KeyR') return scopeUpDown(), true;
     if (c === 'KeyL') return (SCOPE.hi = !SCOPE.hi), note(SCOPE.hi ? 'HIGH POWER (6x)' : 'LOW POWER (1.5x)'), true;
@@ -34,7 +38,7 @@ function subKeyStation(e) {
   if (s === 3) {
     const e2 = TDC.est;
     if (c === 'KeyJ') return (TDC.auto = !TDC.auto), subSay(TDC.auto ? 'THE OPERATOR WORKS THE PROBLEM' : 'YOU HAVE THE TDC: [ ] SPEED, ; \' COURSE, , . RANGE', 'TDC'), true;
-    if (c === 'Backspace') return (TUBE.salvo = (TUBE.salvo % 6) + 1), note('SALVO: ' + TUBE.salvo + ' TORPEDOES'), true;
+    if (c === 'Backspace') return (STUBE.salvo = (STUBE.salvo % 6) + 1), note('SALVO: ' + STUBE.salvo + ' TORPEDOES'), true;
     if (!e2) return false;
     const sp = Math.hypot(e2.vx, e2.vz),
       cr = Math.atan2(-e2.vz, e2.vx);
@@ -131,6 +135,7 @@ function scopeOverlay() {
 }
 /* the attack panels: the TDC (3), the conning tower's summary (2), the tubes (7) */
 function subPanelAtt(kind, g, dial) {
+  if (kind === 'sound' || kind === 'radar') return sndPanel(kind, g);
   const tr = tdcTrack(),
     E = TDC.est ? tdcEnd() : null;
   g.textAlign = 'left';
@@ -145,12 +150,12 @@ function subPanelAtt(kind, g, dial) {
     g.fillText('ANGLE SOLVER', 330, 20);
     const sl = E ? [(E.end > 0 ? 'Bow' : 'Stern') + ' tubes, ' + TORPS[E.ty].name, 'Gyro angle ' + Math.round(E.s.gyro) + ' deg', 'Track ' + Math.round(E.s.track) + ' deg   run ' + Math.round(E.s.run / 0.9144) + ' yd', E.s.ok ? 'WITHIN THE TORPEDO\'S RUN' : 'BEYOND ITS RUN'] : ['No solution'];
     sl.forEach((l, i) => g.fillText(l, 330, 42 + i * 19));
-    g.fillText('Salvo ' + TUBE.salvo + ' (Backspace at 3) · ' + (TDC.auto ? 'operator works it (J)' : 'YOU set it (J)'), 330, 128);
+    g.fillText('Salvo ' + STUBE.salvo + ' (Backspace at 3) · ' + (TDC.auto ? 'operator works it (J)' : 'YOU set it (J)'), 330, 128);
   }
   if (kind === 'tubes' || kind === 'tdc' || kind === 'ct') {
     /* the firing panel: the ten tubes' lamps */
     for (let i = 0; i < 10; i++) {
-      const t = TUBE.T[i],
+      const t = STUBE.T[i],
         x = 20 + i * 59,
         y = kind === 'tubes' ? 30 : 150;
       g.fillStyle = t.st === 'ready' ? '#38b050' : t.st === 'loading' ? '#c8a030' : '#3a3a3a';
@@ -163,8 +168,8 @@ function subPanelAtt(kind, g, dial) {
     g.textAlign = 'left';
     if (kind === 'tubes') {
       g.fillStyle = '#d8d4c4';
-      g.fillText('Forward racks: ' + TUBE.rack.f.length + ' (' + TUBE.rack.f.filter((x) => x === 'mk18').length + ' Mk 18)   After racks: ' + TUBE.rack.a.length, 20, 90);
-      g.fillText('Fired ' + TUBE.fired + ', hits ' + TUBE.hits + (TUBE.log[0] ? ' · ' + TUBE.log[0] : ''), 20, 112);
+      g.fillText('Forward racks: ' + STUBE.rack.f.length + ' (' + STUBE.rack.f.filter((x) => x === 'mk18').length + ' Mk 18)   After racks: ' + STUBE.rack.a.length, 20, 90);
+      g.fillText('Fired ' + STUBE.fired + ', hits ' + STUBE.hits + (STUBE.log[0] ? ' · ' + STUBE.log[0] : ''), 20, 112);
       g.fillText('The torpedomen reload by themselves (' + (FM.on ? '7' : '3.5') + ' minutes a tube); depth set by the target', 20, 134);
     }
   }
@@ -177,7 +182,7 @@ function subTC(k) {
 function subTCguard() {
   if ((SUBP.tc || 1) === 1) return;
   const near = SHIPPING.L.some((s) => s.t && !s.t.dead && Math.hypot(s.m.position.x - pos.x, s.m.position.z - pos.z) < 6000);
-  if (near || TUBE.RUN.length || TUBE.queue.length) (SUBP.tc = 1), note('TIME 1x: A CONTACT');
+  if (near || STUBE.RUN.length || STUBE.queue.length) (SUBP.tc = 1), note('TIME 1x: A CONTACT');
 }
 /* ---- the missions ---- */
 const SUBM = { id: 'free', done: false, t: 0 };
@@ -186,21 +191,27 @@ const SUB_MIS = [
   ['lone', 'Attack 1: The lone maru', 'At periscope depth on the enemy\'s side of the strait: a Type 2A cargo ship, alone and on a steady course at 9 knots, 7,000 yards off. Approach, mark, fire a spread by the book.', 2],
   ['zig', 'Attack 2: The zigzagging maru', 'A Type 2A by day, zigzagging on plan B about her base course. The TDC can only follow her between the legs: mark often.', 2],
 ];
-/* a patch of open water at least 80 m deep for 8 km round (the far world's sea is deep away from the atolls and the islands) */
+/* the deepest open water in the world for 8 km round (the strait's sea is mostly 20 to 60 m deep: a fleet boat works close over the
+   bottom here, as the boats did in the Yellow Sea and off the China coast); found once, from a 4 km grid */
 function subOpenSea() {
-  const C = [[45000, -12000], [42000, -26000], [-30000, 30000], [30000, 40000], [-40000, -30000], [50000, 0]];
-  for (const [x, z] of C) {
-    let ok = true;
-    for (let a = 0; a < 6.28 && ok; a += 0.52) for (const r of [0, 4000, 8000]) if (OCEAN.depthAt(x + Math.cos(a) * r, z + Math.sin(a) * r) < 80) ok = false;
-    if (ok) return [x, z];
-  }
-  return C[0];
+  if (SUBM.sea) return SUBM.sea;
+  let best = null,
+    bs = -1;
+  for (let x = -60000; x <= 60000; x += 4000)
+    for (let z = -60000; z <= 60000; z += 4000) {
+      if (Math.hypot(x, z) < 15000) continue /* clear of the home island's shores */;
+      let mn = OCEAN.depthAt(x, z);
+      for (let a = 0; a < 6.28 && mn > bs; a += 0.785) for (const r of [4000, 8000]) mn = Math.min(mn, OCEAN.depthAt(x + Math.cos(a) * r, z + Math.sin(a) * r));
+      if (mn > bs) (bs = mn), (best = [x, z]);
+    }
+  return (SUBM.sea = best || [45000, -12000]);
 }
 function subMission(id) {
   SUBM.id = id;
   SUBM.done = false;
   SUBM.t = 0;
   if (id === 'free') return;
+  if (id === 'convoy' || id === 'night' || id === 'hold') return subConvoyMission(id);
   const [x, z] = subOpenSea();
   /* the boat at periscope depth, heading north; the maru crossing ahead from the west, 7,000 yd off, 50 deg on the starboard bow */
   pos.set(x, OCEAN.Y, z);
@@ -219,10 +230,11 @@ function subMission(id) {
 function subMissionTick(dt) {
   if (SUBM.id === 'free' || SUBM.done) return;
   SUBM.t += dt;
+  if (SUBM.id !== 'lone' && SUBM.id !== 'zig') return subConvoyTick(dt);
   const live = SHIPPING.L.filter((s) => s.t && !s.t.dead);
   if (!live.length) {
     SUBM.done = true;
-    note('MISSION COMPLETE: SHE IS SUNK. ' + TUBE.fired + ' TORPEDOES FIRED, ' + TUBE.hits + ' HITS; THE SCOPE WAS UP ' + Math.round(SCOPE.total) + ' s');
+    note('MISSION COMPLETE: SHE IS SUNK. ' + STUBE.fired + ' TORPEDOES FIRED, ' + STUBE.hits + ' HITS; THE SCOPE WAS UP ' + Math.round(SCOPE.total) + ' s');
   }
 }
 SIMS.add({
@@ -239,5 +251,13 @@ SIMS.add({
   },
   keyStation: (e) => subKeyStation(e),
   live: (dt) => (SHIPPING.step(dt * (SUBP.tc || 1)), subMissionTick(dt * (SUBP.tc || 1)), subTCguard()),
-  resetBegin: () => (tubesReset(), SHIPPING.clear(), (SUBM.id = 'free'), (SUBP.tc = 1)),
+  resetBegin: () => {
+    tubesReset();
+    SHIPPING.clear();
+    subAswReset();
+    SUBM.id = 'free';
+    SUBP.tc = 1;
+    if (SUBM.wx0) (WX.time = SUBM.wx0), (SUBM.wx0 = null), WX.apply() /* the night mission's dark, given back */;
+  },
+  shake: () => SUBP.shake || 0,
 });

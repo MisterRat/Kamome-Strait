@@ -19,6 +19,10 @@ function subOnce(k) {
 function subInput(h) {
   const tu = kb('rollR') - kb('rollL');
   if (tu) SUBP.crs = (((SUBP.crs + tu * 6 * h) % 360) + 360) % 360;
+  if (camMode == 1 && STATION.stn === 4) {
+    const tr = kb('sTrR') - kb('sTrL');
+    if (tr) SNR.brg = (SNR.brg + tr * 30 * h + 360) % 360;
+  }
   if (atScope()) {
     const tr = kb('sTrR') - kb('sTrL');
     if (tr) (viewYaw += (tr * (SCOPE.hi ? 8 : 30) * h * Math.PI) / 180), (viewHold = true) /* the scope stays where it is trained */;
@@ -35,7 +39,7 @@ function subInput(h) {
 function subLost() {
   if (SUBP.lost && SUB.s && !SUB.s.sinking) {
     SUBS.sink(SUB.s);
-    note('HULL COLLAPSED AT ' + Math.round(subKeel()) + ' FEET. THE BOAT IS LOST. ENTER RESTARTS');
+    note((SUBP.lost === 'flooded' ? 'SHE IS FLOODING FASTER THAN THE PUMPS CAN HOLD: ' : 'HULL COLLAPSED AT ' + Math.round(subKeel()) + ' FEET: ') + 'THE BOAT IS LOST. ENTER RESTARTS');
   }
 }
 const subDeg = (r) => Math.round((r * 180) / Math.PI);
@@ -56,6 +60,10 @@ function subHud() {
     'Angle ' + (subDeg(P.pitch) > 0 ? 'up ' : subDeg(P.pitch) < 0 ? 'down ' : '') + Math.abs(subDeg(P.pitch)) + '&deg; &middot; planes: ' + (P.manual ? 'YOU' : 'diving officer') + (P.vents ? ' &middot; <b>VENTS OPEN</b>' : '') + '<br>' +
     'Battery ' + Math.round(P.bat * 100) + '% &middot; air ' + Math.round(P.air) + ' psi &middot; CO<sub>2</sub> ' + P.co2.toFixed(1) + '%<br>' +
     (subUnder() ? 'Engines stopped (on the battery)' : 'Engines: ' + (4 - P.split) + ' propulsion' + (P.split ? ', ' + P.split + ' charging' : '')) +
+    (P.rig ? '<br>Rigged for depth charge, silent running' : P.rigT > 0 ? '<br>Rigging...' : '') +
+    (DMGI.leak > 0 ? '<br><b style="color:#ff6050">LEAK</b> (' + Math.ceil(DMGI.leak / 60) + ' min)' : '') +
+    (DMGI.planes > 0 ? '<br><b style="color:#ff6050">STERN PLANES JAMMED</b>' : '') +
+    (DMGI.motor > 0 ? '<br><b style="color:#ff6050">A MOTOR OFF THE LINE</b>' : '') +
     (P.aground ? '<br><b style="color:#ff6050">AGROUND</b>' : '') +
     (P.dmg > 0.01 ? '<br>Hull damage ' + Math.round(P.dmg * 100) + '%' : '');
 }
@@ -218,7 +226,7 @@ function subPanel() {
 /* ---- the controls box (H) ---- */
 function subHelpBox() {
   const v = camMode == 1 ? STATION.view() : null,
-    c = !v ? 'chase' : STATION.stn === 5 ? 'dive' : STATION.stn === 6 ? 'eng' : STATION.stn === 2 ? (STATION.sub === 0 ? 'scope' : 'ct') : STATION.stn === 3 ? 'tdc' : STATION.stn === 7 ? 'tubes' : 'bridge',
+    c = !v ? 'chase' : STATION.stn === 5 ? 'dive' : STATION.stn === 6 ? 'eng' : STATION.stn === 2 ? (STATION.sub === 0 ? 'scope' : 'ct') : STATION.stn === 3 ? 'tdc' : STATION.stn === 7 ? 'tubes' : STATION.stn === 4 ? (STATION.sub ? 'radar' : 'sound') : 'bridge',
     key = c + (FM.on ? 'h' : '');
   if (key === SUBH.ctx) return;
   SUBH.ctx = key;
@@ -231,6 +239,8 @@ function subHelpBox() {
     ct: ['<b>F</b> fire &middot; <b>2</b> the periscope &middot; <b>3</b> the TDC &middot; <b>7</b> the torpedo rooms'],
     tdc: ['<b>J</b> you / the operator set it &middot; <b>[ ]</b> speed &middot; <b>; \'</b> course &middot; <b>, .</b> range', '<b>Backspace</b> salvo size &middot; <b>F</b> FIRE'],
     tubes: ['The torpedomen reload by themselves &middot; <b>7</b> again: the after room'],
+    sound: ['<b>Q / E</b> train &middot; <b>Space</b> sound bearing to the TDC &middot; <b>R</b> one ping (they hear it)', '<b>M</b> rig for depth charge &middot; <b>4</b> again: the radar'],
+    radar: ['<b>Q / E</b> train &middot; <b>Space</b> range and bearing to the TDC (surfaced or at radar depth)'],
   }[c];
   const tail = '<b>' + kbText('camera') + '</b> ' + (camMode == 1 ? 'chase view' : 'to the station') + ' &middot; <b>' + kbText('pause') + '</b> menu';
   $$('hkBody').innerHTML = '<b style="color:var(--acc)">CONTROLS</b> (' + kbText('help') + ' hides)<br>' + [...kb, tail].join('<br>');
@@ -240,10 +250,12 @@ SIMS.add({
   kbDoc: [
     ['Conn', ['thrUp', 'thrDn', 'rollL', 'rollR'], 'the bells, and the ordered course the helmsman steers', 0],
     ['Dive and surface', ['dive', 'surface', 'deeper', 'shallower', 'goDeep'], 'the diving alarm takes her to the ordered depth (periscope depth, 60 ft, unless ordered)', 0],
-    ['Stations', ['st1', 'st2', 'st3', 'st5', 'st6', 'st7'], 'press again for the next view', 0],
+    ['Stations', ['st1', 'st2', 'st3', 'st4', 'st5', 'st6', 'st7'], 'press again for the next view', 0],
     ['Periscope (2)', 'R up / down scope &middot; Q / E (held) or drag: train it &middot; L low / high power &middot; Space MARK &middot; F FIRE', 'every second up is counted', 0],
     ['TDC (3)', 'J the operator / you &middot; [ ] target speed &middot; ; \' course &middot; , . range &middot; Backspace salvo size &middot; F FIRE', '', 0],
     ['Time', ['tcUp', 'tcDn'], 'back to normal by itself near a contact', 0],
+    ['Sound and radar (4)', 'Q / E train &middot; Space the bearing (radar: and range) to the TDC &middot; R one ping (sound)', '4 again: the radar', 0],
+    ['Depth charges', ['rig'], 'a minute to rig; she is quieter and the harm spreads less', 0],
     ['Diving station (5)', ['planes', 'rise', 'sink', 'vents'], 'the diving officer has the planes unless you take them', 0],
     ['Maneuvering (6)', ['split'], 'surfaced: the engines on propulsion or charging the battery', 0],
     ['Camera', ['camera', 'clear'], '', 0],
