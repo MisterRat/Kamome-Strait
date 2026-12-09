@@ -621,7 +621,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '5.155';
+const VERSION = '5.156';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'p51', name: 'P-51', key: 'p51' };
@@ -5025,6 +5025,25 @@ const MODELS = (() => {
       q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()),
       m = new THREE.Matrix4().compose(A.clone().add(B).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1));
     return { g: GX.cyl(r1 == null ? r : r1, r, l, n || 6), hex, m };
+  };
+  /* an arm that must end where its hand is: from the shoulder s to the hand h ([x, y, z] each), the upper arm u and the forearm f long,
+     the elbow bent out toward b (a direction); out of reach, it points there straight. Parts: the upper arm (a round end at the
+     shoulder), the forearm, the hand. Shared by every figure posed by hand (the men in the rafts) */
+  GX.arm = (s, h, u, f, b, hex, hand, r) => {
+    r = r || 0.045;
+    const S = new THREE.Vector3(...s),
+      d = new THREE.Vector3(...h).sub(S),
+      L = Math.max(Math.abs(u - f) + 1e-3, Math.min(d.length(), u + f - 1e-3));
+    d.normalize();
+    const H = S.clone().addScaledVector(d, L),
+      a = (u * u + L * L - f * f) / (2 * L),
+      B = new THREE.Vector3(...b);
+    B.addScaledVector(d, -B.dot(d));
+    if (B.lengthSq() < 1e-8) B.set(0, -1, 0).addScaledVector(d, d.y);
+    B.normalize();
+    const E = S.clone().addScaledVector(d, a).addScaledVector(B, Math.sqrt(Math.max(0, u * u - a * a)));
+    const ball = (p, rr, c) => ({ g: new THREE.SphereGeometry(rr, 8, 6), hex: c, m: new THREE.Matrix4().makeTranslation(p.x, p.y, p.z) });
+    return [ball(S, r * 1.15, hex), GX.rod(s, E.toArray(), r, hex, r * 0.9, 8), ball(E, r * 0.9, hex), GX.rod(E.toArray(), H.toArray(), r * 0.9, hex, r * 0.75, 8), ball(H, r * 1.05, hand)];
   };
   /* a box beam from point a to point b, w wide and h deep (its width across, in the horizontal plane when it can be) */
   GX.beam = (a, b, w, h, hex) => {

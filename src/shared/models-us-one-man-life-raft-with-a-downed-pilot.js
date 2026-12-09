@@ -29,7 +29,8 @@
       P.push(part(bx(0.3, 0.16, 0.36), SUIT, -0.42, 0.09, 0) /* his seat */);
       P.push(part(bx(0.24, 0.52, 0.38), SUIT, -0.44, 0.42, 0, 0, 0, 0.12) /* the torso, leaning back a little */);
       P.push(part(bx(0.12, 0.34, 0.4), MW, -0.3, 0.46, 0, 0, 0, 0.12) /* the Mae West */);
-      for (const k of [-1, 1]) P.push(part(bx(0.1, 0.4, 0.1), SUIT, -0.36, 0.38, k * 0.25, k * 0.5, 0, 0.3) /* his arms, out over the tube */);
+      /* his arms from the shoulders, the hands resting on the side tubes, the elbows out and back */
+      for (const k of [-1, 1]) P.push(...GX.arm([-0.47, 0.62, k * 0.21], [-0.28, 0.25, k * 0.4], 0.29, 0.27, [-0.4, 0.2, k], SUIT, SKIN, 0.042));
       P.push(part(cyl(0.05, 0.055, 0.12, 8), SKIN, -0.47, 0.71, 0) /* the neck */);
       P.push(part(new THREE.SphereGeometry(0.11, 10, 8), SKIN, -0.48, 0.8, 0) /* the head */);
       P.push(part(new THREE.SphereGeometry(0.118, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), LTH, -0.49, 0.81, 0) /* the leather helmet */);
