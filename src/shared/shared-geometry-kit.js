@@ -8,7 +8,7 @@ const GX = (() => {
     Q = THREE.Quaternion,
     E = THREE.Euler,
     cl = new THREE.Color(),
-    WXK = { ground: 11, sea: 12, air: 13, chip: 14, navy: 15 } /* weathering's kinds, as the shader reads them (GX.wx) */;
+    WXK = { ground: 11, sea: 12, air: 13, chip: 14, navy: 15, inside: 16 } /* weathering's kinds, as the shader reads them (GX.wx) */;
   const cyl = (a, b, l, n) => new THREE.CylinderGeometry(a, b, l, n || 12),
     bx = (a, b, c) => new THREE.BoxGeometry(a, b, c),
     sph = (n) => new THREE.SphereGeometry(1, n || 12, 8);
@@ -267,6 +267,12 @@ const GX = (() => {
                     faces salt dried in pale runs (more higher up) and rust weeping down in thin streaks of uneven length, from
                     scattered places, not in rows; rust spots; grime and growth along the waterline (y = 0), the hull darker below it.
                     The fine work fades out with distance before it is smaller than a pixel.
+       inside       a boat's insides after a war patrol (Roncador's compartments; the model's frame has the waterline at y = 0, her
+                    decks 2.8 m below it, the conning tower's 0.9 m above): the white enamel yellowed by smoke and cooking, more
+                    overhead; grime and kick marks low on everything upright; the sweat of a closed boat dried in faint runs, rust
+                    weeping from a few places; paint worn through to the dark metal in small chips; the deck worn pale down the
+                    passage (|z| < 0.7) and darker outboard, its tiles' seams; in the engine rooms (x -29.7 to -8.5) oil and soot on
+                    everything, the deck plates' seams and the oil on them.
      Nothing changes for what is not tagged: its corners carry kind 0, and a geometry with no weathered part has no 'wxa' and its
      material is never touched. The PCE-842, the PT boat and the P-51 have their own weathering and are not tagged. */
   const wx = (P, kind, off) => {
@@ -322,6 +328,30 @@ if (vWx.w > 10.5) {
       float chip = smoothstep(0.85, 0.87, n + 0.24 * zone * root) * (1.0 - smoothstep(0.25, 0.6, px * 9.0));
       c = mix(c, vec3(0.5, 0.52, 0.52) * (0.85 + 0.2 * wxN(p * 40.0)), chip);
     }
+  } else if (vWx.w > 15.5) {
+    float up = clamp(wn.y, 0.0, 1.0);
+    float hd = p.y < -0.6 ? p.y + 2.8 : p.y - 0.9 /* above the deck he stands on */;
+    float fade = 1.0 - smoothstep(0.25, 0.6, px * 4.0);
+    c *= 0.9 + 0.14 * (wxN(p * 1.1) * 0.6 + wxN(p * 3.7) * 0.4);
+    c = mix(c, c * vec3(1.0, 0.93, 0.8), 0.28 * smoothstep(0.9, 2.8, hd)) /* smoke and cooking, overhead */;
+    c *= 1.0 - 0.34 * wv * smoothstep(0.5, 0.0, hd) * (0.45 + 0.55 * wxN(p * 6.0)) /* grime and kick marks low down */;
+    float run = wv * smoothstep(0.6, 0.86, wxN(vec3(p.x * 6.0, p.y * 0.5, p.z * 6.0)));
+    c = mix(c, c * vec3(0.84, 0.78, 0.66), 0.35 * run * fade) /* the sweat dried in runs */;
+    float rs = wv * smoothstep(0.74, 0.86, wxN(vec3(p.x * 9.0, p.y * 0.3, p.z * 9.0) + 5.0)) * smoothstep(0.5, 0.72, wxN(p * 0.8 + 2.0));
+    c = mix(c, vec3(0.45, 0.28, 0.15), 0.5 * rs * fade) /* rust weeping */;
+    float er = smoothstep(-30.0, -29.5, p.x) * smoothstep(-8.0, -8.6, p.x) /* the engine rooms */;
+    if (up > 0.7 && hd < 0.12) {
+      float path = smoothstep(0.75, 0.3, abs(p.z));
+      c = mix(c, c * 1.22 + 0.025, 0.4 * path * (0.4 + 0.6 * wxN(vec3(p.x * 14.0, 0.0, p.z * 30.0))) * fade) /* worn pale down the passage */;
+      c *= 1.0 - 0.25 * smoothstep(0.8, 1.6, abs(p.z)) * (0.5 + 0.5 * wxN(p * 2.0));
+      vec2 tl = er > 0.5 ? vec2(1.2, 0.6) : vec2(0.23, 0.23) /* 9 in tiles */;
+      vec2 gq = abs(fract(p.xz / tl + 0.5) - 0.5) * tl;
+      c *= 1.0 - (er > 0.5 ? 0.3 : 0.13) * (1.0 - smoothstep(0.003, 0.008, min(gq.x, gq.y))) * fade /* the tiles' and the plates' seams */;
+      c = mix(c, vec3(0.08, 0.07, 0.05), 0.5 * er * smoothstep(0.55, 0.8, wxN(p * 1.3 + 6.0))) /* oil standing on the plates */;
+    }
+    c = mix(c, vec3(0.13, 0.12, 0.1), er * (0.14 + 0.22 * smoothstep(0.5, 0.8, wxN(p * 2.0 + 3.0)))) /* oil and soot */;
+    float chip = smoothstep(0.88, 0.9, wxN(p * 22.0) * 0.6 + wxN(p * 7.0) * 0.4 + 0.08 * up) * (1.0 - smoothstep(0.25, 0.6, px * 22.0));
+    c = mix(c, vec3(0.24, 0.24, 0.23), 0.65 * chip) /* worn to the metal */;
   } else {
     vec3 q = p * 0.25;
     c *= 0.9 + 0.16 * (wxN(q * 0.9) * 0.7 + wxN(q * 2.0) * 0.3);

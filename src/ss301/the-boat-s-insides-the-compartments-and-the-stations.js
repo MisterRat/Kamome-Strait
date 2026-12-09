@@ -212,13 +212,13 @@ const SUBIN = (() => {
       for (const dz of [-0.6, 0.6]) P.push(part(bx(1.75, 0.06, 0.3), 0x5a4a38, x, DECK + 0.45, sg * 1.3 + dz), part(bx(0.06, 0.42, 0.06), MACH, x, DECK + 0.21, sg * 1.3 + dz));
     }
   /* the berthing: bunks three high either side, fore and aft (pipe frames, canvas, a grey blanket, a pillow), lockers under the deck */
-  const bunks = (x, z, n) => {
+  const bunks = (x, z, n, b = 0.38 /* the lowest's height */) => {
     for (let k = 0; k < n; k++) {
-      const y = DECK + 0.38 + k * 0.6;
+      const y = DECK + b + k * 0.6;
       P.push(part(bx(1.9, 0.1, 0.68), BLANK, x, y, z), part(bx(0.35, 0.08, 0.5), PILLOW, x + 0.72, y + 0.08, z));
       for (const dz of [-0.36, 0.36]) P.push(part(cyl(0.02, 0.02, 1.95, 6), MACH, x, y - 0.03, z + dz, 0, 0, Math.PI / 2));
     }
-    for (const dx of [-0.98, 0.98]) for (const dz of [-0.36, 0.36]) P.push(part(cyl(0.022, 0.022, 0.4 + n * 0.6, 6), MACH, x + dx, DECK + (0.4 + n * 0.6) / 2, z + dz));
+    for (const dx of [-0.98, 0.98]) for (const dz of [-0.36, 0.36]) P.push(part(cyl(0.022, 0.022, b + 0.02 + n * 0.6, 6), MACH, x + dx, DECK + (b + 0.02 + n * 0.6) / 2, z + dz));
   };
   for (const sg of [-1, 1]) for (const x of [F(133), F(139.6)]) bunks(x, sg * 1.35, 3);
   /* ---- the engine rooms, 60 to 94 ft (the after) and 94 to 128 ft (the forward): two main diesels each, a generator on each, the
@@ -319,6 +319,12 @@ const SUBIN = (() => {
     DECK,
     CTD,
     AX,
+    R,
+    CTA,
+    gauge,
+    wheel,
+    bunks /* the shared pieces the fittings use (THE FITTINGS AND THE WEAR) */,
+    PLATES: [] /* the name plates over the doors: { text, x, y, z, ry }, drawn as their own textured meshes */,
     XL,
     XB,
     BULK: [14, 38, 60, 94, 128, 170, 198, 250, 283].map(F) /* the bulkheads: he stoops through their doors */,
@@ -326,10 +332,34 @@ const SUBIN = (() => {
     build(hull) {
       if (mesh) return mesh;
       const a = new GX.Acc();
-      a.add(P, new GX.M4());
+      a.add(GX.wx(P, 'inside') /* worn by a war patrol's living: the shared weathering's kind for a boat's insides */, new GX.M4());
       mesh = new THREE.Mesh(a.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
       mesh.layers.set(1);
       hull.add(mesh);
+      /* the name plates: black letters on a white-painted plate, each its own small textured mesh, on layer 1 with the rest */
+      for (const t of this.PLATES) {
+        const cv = document.createElement('canvas');
+        cv.width = 512;
+        cv.height = 64;
+        const g = cv.getContext('2d');
+        g.fillStyle = '#e6e2d2';
+        g.fillRect(0, 0, 512, 64);
+        g.strokeStyle = '#222';
+        g.lineWidth = 4;
+        g.strokeRect(4, 4, 504, 56);
+        g.fillStyle = '#1b1b1b';
+        g.font = 'bold ' + (t.text.length > 22 ? 26 : 34) + 'px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(t.text, 256, 34);
+        const tx = new THREE.CanvasTexture(cv);
+        tx.anisotropy = 4;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.12), new THREE.MeshLambertMaterial({ map: tx }));
+        m.position.set(t.x, t.y, t.z);
+        m.rotation.y = t.ry;
+        m.layers.set(1);
+        mesh.add(m);
+      }
       return mesh;
     },
     mesh: () => mesh,
