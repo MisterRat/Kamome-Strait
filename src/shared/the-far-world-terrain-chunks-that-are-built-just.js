@@ -792,7 +792,8 @@ const WORLD = (() => {
       return [xs, zs];
     };
     /* plan one route; returns {paved, x, z, y (deck height or NaN), ...} or null */
-    const make = (A, B, paved, own, hamEnd) => {
+    /* wy: below it a point is water for the bridges (the coral road's: the sea itself, not the low dry shore) */
+    const make = (A, B, paved, own, hamEnd, wy = WET) => {
       let raw = astar(A[0], A[1], B[0], B[1], paved, own);
       if (!raw) return null;
       raw = smooth(raw, paved, own, B[0], B[1]);
@@ -825,7 +826,7 @@ const WORLD = (() => {
       }
       const n = xs.length,
         wet = new Uint8Array(n);
-      for (let k = 0; k < n; k++) wet[k] = WH(xs[k], zs[k]) < WET ? 1 : 0;
+      for (let k = 0; k < n; k++) wet[k] = WH(xs[k], zs[k]) < wy ? 1 : 0;
       const y = new Float32Array(n).fill(NaN);
       let bridges = 0,
         longest = 0;
@@ -915,7 +916,9 @@ const WORLD = (() => {
           MK = FS.list.find((q) => q.id === 'cv1'),
           UG = FS.nav.find((q) => q.navy === 'jp');
         const ar = (a, b, own, from, to) => {
-          const r = make(a, b, true, own, null);
+          /* bridged only over the water itself: the low dry shore (Beach Orange's sand, 2 m above the sea) under WET had a deck 4.6 m over
+             the sand, a wall the tank could not climb (the user's, 2026-12-12: Mission 1) */
+          const r = make(a, b, true, own, null, SEA.Y + 0.5);
           info.push([from + '-' + to, 'coral', r ? 'ok ' + (r.len / 1000).toFixed(1) + 'km, ' + r.bridges + ' bridges, longest ' + r.longest + ' m' : 'no land route']);
           if (r) out.push(Object.assign(r, { coral: true, from, to }));
         };

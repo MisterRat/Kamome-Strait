@@ -53,6 +53,7 @@ TSPEC.m1 = {
     M.lcm = en5Mesh(MODELS.get('us-lcm3'), lx, SEA.Y, lz, TANK.hdg) /* the LCM at the water's edge, her ramp down */;
     /* the mines across the exit, a lane through them, its tapes */
     const [ex, ez] = inl(190);
+    M.gap = [ex, ez] /* the lane's gap (the objective marker) */;
     for (let u = -100; u <= 100; u += 7) if (Math.abs(u) > 6) {
       const [x, z] = F ? F.w(u, -190 + ((u * 7) % 9) - 4) : [ex + u, ez];
       en5Mine(x, z);

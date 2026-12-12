@@ -3,7 +3,7 @@
    M1919A4 in the bow ball mount, fired by the assistant driver (station 5). F, held, fires the one at the player's station (at the
    gunner's, F is the coax: the main in-game gun's piece). Each fires along the player's line of sight (the commander swings the .50 on
    its mount with his head; the bow gun is laid through the bow gunner's periscope, its ball mount about 25 degrees each way), its bullets
-   flying and striking like the coax's (G75.shells: the same flight and the same targets), one in five a tracer.
+   flying and striking like the coax's (G75.shells: the same flight and the same targets), the tracers as TRACE says (the 75's piece).
    MG.R: the in-game gun settings, in one place (the user's, 2026-11-26: generic settings first, then the real figures): the bullets'
    muzzle speed (mv, m/s), drag factor (k), effect (dmg, a game setting), the rate of fire (rounds a minute), the rounds carried.
    The real figures (the spec sheet, PLAN_M4A3_Sherman_Tank 3): the .50 M2HB, M2 ball 2,930 ft/s (893 m/s), 450 to 550 rounds a minute,
@@ -72,7 +72,7 @@ function mgFire(id, dt, p, d) {
     v.y += (Math.random() - 0.5) * 0.003;
     v.z += (Math.random() - 0.5) * 0.003;
     const s = { id, R, p: p.clone(), v: v.normalize().multiplyScalar(R.mv), t: 0, spr: null };
-    if (MG.k[id] % 5 === 0) {
+    if (MG.k[id] % TRACE.belt() === 0) {
       s.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff9050, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
       s.spr.scale.set(0.5, 0.5, 1);
       scene.add(s.spr);

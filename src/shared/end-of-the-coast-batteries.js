@@ -2417,7 +2417,8 @@ const SITES = [],
   };
   /* a yard surface in frame F at height y, on a 10 m grid that rides up over the drawn ground wherever that stands higher (the 100 m
      terrain triangles cross the pad's edges), so nothing on it is ever buried */
-  const flatD = (F, u0, u1, d0, d1, y, tex, tu) => {
+  /* ramp: its outer edge down on the drawn ground (a short ramp, not a step); off for the yards, whose edge is a quay */
+  const flatD = (F, u0, u1, d0, d1, y, tex, tu, ramp) => {
     const nu = Math.ceil((u1 - u0) / 10),
       nd = Math.ceil((d1 - d0) / 10),
       pos = [],
@@ -2428,7 +2429,10 @@ const SITES = [],
         const u = u0 + ((u1 - u0) * i) / nu,
           d = d0 + ((d1 - d0) * j) / nd,
           [x, z] = F.w(u, d);
-        pos.push(x, Math.max(y, H(x, z) + 0.12), z);
+        /* its outer edge down on the drawn ground: a short ramp, not a step (Camp Buckner's gravel stood 0.8 m over the grass at its
+           edge, and at the coral road's end: no tank could drive onto it. The user's, 2026-12-12) */
+        const edge = ramp && (i === 0 || i === nu || j === 0 || j === nd);
+        pos.push(x, edge ? H(x, z) + 0.12 : Math.max(y, H(x, z) + 0.12), z);
         uv.push((u - u0) / tu, (d - d0) / tu);
       }
     for (let j = 0; j < nd; j++)
@@ -3020,7 +3024,7 @@ const SITES = [],
       walkU = (v, path, sp, wait) => AFLD.add(CREW_RIG('us', v), path.map(([u, d]) => F.w(u, d)), sp, wait, 'walk');
     if (F.id === 'camp') {
       const gy = F.H + 0.12;
-      flatD(F, -F.pu + 10, F.pu - 10, F.d0 + 10, F.d1 - 10, gy, GRAVEL, 10);
+      flatD(F, -F.pu + 10, F.pu - 10, F.d0 + 10, F.d1 - 10, gy, GRAVEL, 10, true) /* ramped: the tanks drive on and off it */;
       /* the tank park: ten revetments in a row, open to the north (the way out to the beach road) */
       for (let i = 0; i < 10; i++) S.at(MODELS.get('us-revetment'), -150 + i * 33, -70, YS, gy);
       /* the maintenance tent (an Elephant Quonset) and its hard standing; the ordnance and fuel dumps; the trucks */

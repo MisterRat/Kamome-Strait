@@ -198,7 +198,7 @@ SIMS.add({
   canBail: true,
   bail: () => (TDMG.bailT = IPH.t, tdBail()) /* the pause menu's Bail out: at once */,
   shake: () => (TDMG ? TDMG.shake : 0),
-  hudLate: (dt) => (gsightHud(), tankHudLate(), cmdHud(dt), tankHelpBox(), MOB && updTouchUI() /* the touch controls (the shared glue, then the tank's labels) */),
+  hudLate: (dt) => (gsightHud(), ringHud() /* the sight rings */, objHud() /* the objective marker */, tankHudLate(), cmdHud(dt), tankHelpBox(), MOB && updTouchUI() /* the touch controls (the shared glue, then the tank's labels) */),
   /* the camera's field of view: in first person the station's (the eye's hint: a sight's, the periscope's, the compartment's), else 65 */
   view: (dt, f) => {
     const want = !PHOTO.on && !ROAM.on && camMode == 1 && !orbitOn && f ? f : 65;
@@ -374,6 +374,10 @@ SIMS.add({
     { id: 'adf', label: '', sel: '#adf', g: 'Instruments', sc: 'none' },
     { id: 'coach', label: '', sel: '#coach', g: 'Instruments', sc: 'none' },
     { id: 'tq', label: '', sel: '#tq', g: 'Instruments', sc: 'none' },
+    /* at an in-game gun, where to aim at every enemy in its reach (game mode; the sight rings piece): each its own switch, on by default */
+    { id: 'obj', label: 'Objective marker (where to go next)', g: 'Aids' },
+    { id: 'ring75', label: 'The 75 mm gun', g: 'Sight rings' },
+    { id: 'ringMG', label: 'The machine guns', g: 'Sight rings' },
     { id: 'bandit', label: '', sel: '#bd,#bdt,#lead', g: 'Aids', sc: 'none' },
     { id: 'cross', label: '', sel: '#cross', g: 'Aids', sc: 'none' },
     { id: 'rkring', label: '', sel: '#rkip', g: 'Aids', sc: 'none' },
@@ -439,4 +443,4 @@ function tankHudLate() {
   }
 }
 /* the tank's Hardcore options (the shared FM piece switches and saves them; the Hardcore tab shows them) */
-SIMS.add({ id: 'm4a3', hcKeys: ['gearbox', 'start', 'roll', 'sights', 'load', 'tracks', 'outside'] });
+SIMS.add({ id: 'm4a3', hcKeys: ['gearbox', 'start', 'roll', 'sights', 'rings', 'load', 'tracks', 'outside'] });

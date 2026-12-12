@@ -43,6 +43,10 @@ const G75 = {
   },
 };
 const D2R_ = Math.PI / 180;
+/* THE TRACERS, in one place (the user's, 2026-12-12: more tracers in game mode). The machine guns' belts (the coax, the .50, the bow
+   .30): Hardcore the real one in five; game mode one in two. The 75: the M61 AP carries its own tracer; game mode gives HE and smoke
+   one too, to see where the round went */
+const TRACE = { belt: () => (FM.on ? 5 : 2), r75: (R) => R.tracer || !FM.on };
 /* the hand-loading times: the ready rack and the floor bins (game mode half) */
 const g75LoadT = (fromReady) => (fromReady ? 3 : 8) * (FM.use('load') ? 1 : 0.5) * (TDMG && TDMG.crew < 5 ? 1.6 : 1) /* a man down: slower */ * (typeof campXP === 'function' ? campXP() : 1) /* the crew's experience (the campaign) */ /* 20 rounds a minute at most; the floor bins an estimate */;
 /* the in-game gun's line in the world, and its muzzle */
@@ -155,7 +159,7 @@ function g75Fire() {
   G75.shots = (G75.shots || 0) + 1;
   say75('GUNNER', 'ON THE WAY');
   const s = { id, R, p: p.clone(), v: d.clone().multiplyScalar(R.mv).addScaledVector(fw, DRV.v), t: 0, spr: null };
-  if (R.tracer) {
+  if (TRACE.r75(R)) {
     s.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb070, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     s.spr.scale.set(1.4, 1.4, 1);
     s.spr.position.copy(p);
@@ -169,7 +173,7 @@ function g75Fire() {
   if (camMode == 1 && STATION.stn >= 2 && STATION.stn <= 3) SND.burst(500, 60, 0.6, 0.9, 0.7) /* inside the turret: the report and the breech's clang, heavier */;
   return true;
 }
-/* the coax: about 500 rounds a minute while held; every fifth a tracer */
+/* the coax: about 500 rounds a minute while held; a tracer every TRACE.belt() rounds */
 function g75Coax(dt, on) {
   const C = G75.coax;
   if (!on || C.n <= 0) return void (C.t = 0);
@@ -184,7 +188,7 @@ function g75Coax(dt, on) {
     d.y += (Math.random() - 0.5) * 0.002;
     d.z += (Math.random() - 0.5) * 0.002;
     const s = { id: '30', R: { mv: 853, k: 8.65e-4, dmg: 0.25, bullet: true }, p, v: d.normalize().multiplyScalar(853), t: 0, spr: null };
-    if (C.k % 5 === 0) {
+    if (C.k % TRACE.belt() === 0) {
       s.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff9050, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
       s.spr.scale.set(0.5, 0.5, 1);
       scene.add(s.spr);

@@ -31,9 +31,11 @@ SIMS.add({
     set(S.wg.gain, 0, 0.05);
   },
 });
-/* a hit ringing on her armour: a clang, then the ring dying away */
+/* a hit on her armour: a shell's or a bomb's a clang, then the ring dying away; a bullet's a short sharp tick, no ring (the user's,
+   2026-12-12: under the MG nests the bullets' rings, one a second or more, sounded like beeping) */
 function tdRing(big) {
   if (!SND.on || !SND.ctx) return;
-  SND.burst(2200, 900, big ? 0.25 : 0.08, big ? 0.5 : 0.15, 4, 'bandpass');
-  SND.tone(1450, 1380, big ? 0.9 : 0.3, big ? 0.12 : 0.04, 'triangle');
+  if (!big) return void SND.burst(3200, 1600, 0.035, 0.07, 3, 'bandpass');
+  SND.burst(2200, 900, 0.25, 0.5, 4, 'bandpass');
+  SND.tone(1450, 1380, 0.9, 0.12, 'triangle');
 }

@@ -19256,7 +19256,8 @@ const WORLD = (() => {
       return [xs, zs];
     };
     /* plan one route; returns {paved, x, z, y (deck height or NaN), ...} or null */
-    const make = (A, B, paved, own, hamEnd) => {
+    /* wy: below it a point is water for the bridges (the coral road's: the sea itself, not the low dry shore) */
+    const make = (A, B, paved, own, hamEnd, wy = WET) => {
       let raw = astar(A[0], A[1], B[0], B[1], paved, own);
       if (!raw) return null;
       raw = smooth(raw, paved, own, B[0], B[1]);
@@ -19289,7 +19290,7 @@ const WORLD = (() => {
       }
       const n = xs.length,
         wet = new Uint8Array(n);
-      for (let k = 0; k < n; k++) wet[k] = WH(xs[k], zs[k]) < WET ? 1 : 0;
+      for (let k = 0; k < n; k++) wet[k] = WH(xs[k], zs[k]) < wy ? 1 : 0;
       const y = new Float32Array(n).fill(NaN);
       let bridges = 0,
         longest = 0;
@@ -19379,7 +19380,9 @@ const WORLD = (() => {
           MK = FS.list.find((q) => q.id === 'cv1'),
           UG = FS.nav.find((q) => q.navy === 'jp');
         const ar = (a, b, own, from, to) => {
-          const r = make(a, b, true, own, null);
+          /* bridged only over the water itself: the low dry shore (Beach Orange's sand, 2 m above the sea) under WET had a deck 4.6 m over
+             the sand, a wall the tank could not climb (the user's, 2026-12-12: Mission 1) */
+          const r = make(a, b, true, own, null, SEA.Y + 0.5);
           info.push([from + '-' + to, 'coral', r ? 'ok ' + (r.len / 1000).toFixed(1) + 'km, ' + r.bridges + ' bridges, longest ' + r.longest + ' m' : 'no land route']);
           if (r) out.push(Object.assign(r, { coral: true, from, to }));
         };
@@ -23417,7 +23420,8 @@ const SITES = [],
   };
   /* a yard surface in frame F at height y, on a 10 m grid that rides up over the drawn ground wherever that stands higher (the 100 m
      terrain triangles cross the pad's edges), so nothing on it is ever buried */
-  const flatD = (F, u0, u1, d0, d1, y, tex, tu) => {
+  /* ramp: its outer edge down on the drawn ground (a short ramp, not a step); off for the yards, whose edge is a quay */
+  const flatD = (F, u0, u1, d0, d1, y, tex, tu, ramp) => {
     const nu = Math.ceil((u1 - u0) / 10),
       nd = Math.ceil((d1 - d0) / 10),
       pos = [],
@@ -23428,7 +23432,10 @@ const SITES = [],
         const u = u0 + ((u1 - u0) * i) / nu,
           d = d0 + ((d1 - d0) * j) / nd,
           [x, z] = F.w(u, d);
-        pos.push(x, Math.max(y, H(x, z) + 0.12), z);
+        /* its outer edge down on the drawn ground: a short ramp, not a step (Camp Buckner's gravel stood 0.8 m over the grass at its
+           edge, and at the coral road's end: no tank could drive onto it. The user's, 2026-12-12) */
+        const edge = ramp && (i === 0 || i === nu || j === 0 || j === nd);
+        pos.push(x, edge ? H(x, z) + 0.12 : Math.max(y, H(x, z) + 0.12), z);
         uv.push((u - u0) / tu, (d - d0) / tu);
       }
     for (let j = 0; j < nd; j++)
@@ -24020,7 +24027,7 @@ const SITES = [],
       walkU = (v, path, sp, wait) => AFLD.add(CREW_RIG('us', v), path.map(([u, d]) => F.w(u, d)), sp, wait, 'walk');
     if (F.id === 'camp') {
       const gy = F.H + 0.12;
-      flatD(F, -F.pu + 10, F.pu - 10, F.d0 + 10, F.d1 - 10, gy, GRAVEL, 10);
+      flatD(F, -F.pu + 10, F.pu - 10, F.d0 + 10, F.d1 - 10, gy, GRAVEL, 10, true) /* ramped: the tanks drive on and off it */;
       /* the tank park: ten revetments in a row, open to the north (the way out to the beach road) */
       for (let i = 0; i < 10; i++) S.at(MODELS.get('us-revetment'), -150 + i * 33, -70, YS, gy);
       /* the maintenance tent (an Elephant Quonset) and its hard standing; the ordnance and fuel dumps; the trucks */
