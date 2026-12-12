@@ -28,8 +28,9 @@ SIMS.add({
    Friendly: one of ours (a target on our side), or anything at one of our sites (the army's and the navy's): each deducts from the
    mission's or the drill's score (S.pen a piece) and is listed in the debrief. */
 var CRUSH = {
-  S: { kitH: 4.5, kitW: 12, vehM: 8000, slow: { kit: 0.9, veh: 0.7, gun: 0.75, man: 1 }, pen: { man: 30, veh: 15, gun: 15, kit: 4 } },
+  S: { kitH: 4.5, kitW: 12, vehM: 8000, treeR: 0.42 /* a trunk up to about 80 cm across (the big pines' stop her) */, slow: { kit: 0.9, veh: 0.7, gun: 0.75, man: 1, tree: 0.8 }, pen: { man: 30, veh: 15, gun: 15, kit: 4 } },
   ev: [] /* [WT, kind, friendly] */,
+  undo: [] /* how to put back each thing she ran over (crushRestore: a new mission) */,
 };
 /* what kind of thing a solid is to her: 'kit', 'veh', 'gun', 'man', or null (it stops her) */
 function crushKind(o) {
@@ -44,6 +45,7 @@ function crushKind(o) {
     return null;
   }
   if (o.scen && o.kind === 'scenery' && o.h != null && o.h <= S.kitH && o.w <= S.kitW) return 'kit';
+  if (o.kind === 'tree' && o.prims && o.prims[0] && o.prims[0].cap && o.prims[0].r <= S.treeR && typeof TFELL !== 'undefined') return 'tree' /* pushed over: it stays down until the next mission (TFELL) */;
   return null;
 }
 /* at one of our sites (the army's, the navy's) */
@@ -56,6 +58,7 @@ function crushFlat(o) {
   if (!g || !o.rng) return;
   const A = g.attributes.position.array,
     [a, b] = o.rng;
+  CRUSH.undo.push({ scen: o, ys: A.slice(a, b) });
   let y0 = Infinity;
   for (let i = a + 1; i < b; i += 3) y0 = Math.min(y0, A[i]);
   for (let i = a + 1; i < b; i += 3) A[i] = y0 + (A[i] - y0) * 0.1;
@@ -77,10 +80,25 @@ function crushSolid(o, info) {
   const k = crushKind(o);
   if (!k) return false;
   const p = info.p || (o.at && o.at.p) || pos.clone();
+  if (k === 'tree') {
+    const f = o.prims[0].cap[0],
+      sg = DRV.v < 0 ? -1 : 1;
+    TFELL.fell(f.x, f.z, -Math.sin(TANK.hdg) * sg, -Math.cos(TANK.hdg) * sg) /* over the way she pushed it */;
+    PHYS.unfield(o);
+    DRV.v *= CRUSH.S.slow.tree;
+    SND.burst(260, 90, 0.5, 0.45, 1, 'lowpass') /* the trunk going */;
+    return true;
+  }
   if (o.t) {
-    const friendly = o.t.side === 'us' || (o.t.side !== 'jp' && crushOurs(p.x, p.z)) /* ours, or at one of our sites */;
-    if (typeof damage === 'function') damage(o.t, 1e9);
-    o.t.dead = true;
+    const t = o.t,
+      friendly = t.side === 'us' || (t.side !== 'jp' && crushOurs(p.x, p.z)) /* ours, or at one of our sites */;
+    /* run over, not blown up: squashed where it stood (a man: gone), no explosion */
+    CRUSH.undo.push({ t, sy: t.m.scale.y, y: t.m.position.y, vis: t.m.visible, hp: t.hp });
+    t.hp = 0;
+    t.dead = true;
+    if (t.side !== 'us' && typeof killed !== 'undefined') killed++;
+    if (k === 'man') t.m.visible = false;
+    else (t.m.scale.y = 0.25), (t.m.position.y -= (t.s1 || 1.5) * 0.3);
     crush(k, p, friendly);
   } else {
     if (PHYS.drop) PHYS.drop(o);
@@ -103,7 +121,12 @@ function crushMovers() {
   if (Math.abs(DRV.v) > 0.3 && typeof INF !== 'undefined')
     for (const sq of INF.sq)
       for (const m of infAlive(sq))
-        if (under(m.m.position.x, m.m.position.z, 0.3, 0.3)) infFell(m), crush('man', m.m.position.clone(), sq.side === 'us');
+        if (under(m.m.position.x, m.m.position.z, 0.3, 0.3)) {
+          /* down where he stood (not the wreck's blast, killT) */
+          if (m.t) (m.t.hp = 0), (m.t.dead = true), (m.m.visible = false), sq.side === 'us' ? INF.lost++ : typeof killed !== 'undefined' && killed++;
+          else infFell(m);
+          crush('man', m.m.position.clone(), sq.side === 'us');
+        }
   if (Math.abs(DRV.v) > 0.3 && typeof EN5 !== 'undefined')
     for (const e of EN5.men) if (!e.t.dead && e.st !== 'done' && under(e.g.position.x, e.g.position.z, 0.3, 0.3)) infFell({ hunter: e }), crush('man', e.g.position.clone(), false);
   for (let i = AFLD.a.length - 1; i >= 0; i--) {
@@ -111,6 +134,7 @@ function crushMovers() {
     if (!o.m || (AFLD.rp && (o === AFLD.rp.pl || o === AFLD.rp.man)) || o.kind === 'plane' || o.kind === 'ship') continue;
     if (!under(o.x, o.z, o.hl || 0.3, o.r || 0.3)) continue;
     const man = o.kind === 'walk';
+    CRUSH.undo.push({ afld: o, sy: o.m.scale.y, y: o.m.position.y });
     AFLD.a.splice(i, 1);
     if (COLL.remove) COLL.remove(o);
     if (man) o.m.visible = false;
@@ -119,6 +143,41 @@ function crushMovers() {
   }
 }
 HOOKS.tick.push(() => SIMS.cur && SIMS.cur.id === 'm4a3' && started && !paused && crushMovers());
+/* a new mission: everything she ran over stands again (the trees: TFELL.clear) - what is still in the world; a mission's own enemies
+   are cleared away by the mission */
+function crushRestore() {
+  const inScene = (m) => {
+    while (m && m.parent) m = m.parent;
+    return m === scene;
+  };
+  for (const u of CRUSH.undo.reverse()) {
+    if (u.scen) {
+      const s = u.scen,
+        g = s.o && s.o.geometry;
+      if (!g || !inScene(s.o)) continue;
+      g.attributes.position.array.set(u.ys, s.rng[0]);
+      g.attributes.position.needsUpdate = true;
+      if (PHYS.solid) PHYS.solid(s);
+    } else if (u.t) {
+      const t = u.t;
+      if (!T.includes(t) || !inScene(t.m)) continue;
+      t.dead = false;
+      t.hp = t.hp0 || u.hp || 1;
+      t.m.scale.y = u.sy;
+      t.m.position.y = u.y;
+      t.m.visible = u.vis;
+      if (PHYS.retarget) PHYS.retarget(t);
+    } else if (u.afld) {
+      const o = u.afld;
+      o.m.visible = true;
+      o.m.scale.y = u.sy;
+      o.m.position.y = u.y;
+      if (!AFLD.a.includes(o)) AFLD.a.push(o), COLL.add(o);
+    }
+  }
+  CRUSH.undo.length = 0;
+  CRUSH.ev.length = 0;
+}
 /* the deductions since t0 (game seconds): [points, lines] for the debrief */
 function crushPen(t0) {
   const n = { man: 0, veh: 0, gun: 0, kit: 0 };

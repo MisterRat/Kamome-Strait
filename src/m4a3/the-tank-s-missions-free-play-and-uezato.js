@@ -85,6 +85,9 @@ const TAB = {
 };
 const facing = (x, z, tx, tz) => Math.atan2(-(tx - x), -(tz - z));
 function tmisSetup(id) {
+  /* a new mission: what she ran over in the last stands again (until then it stays run over: the user's, 2026-12-12) */
+  if (typeof TFELL !== 'undefined') TFELL.clear();
+  if (typeof crushRestore === 'function') crushRestore();
   TMIS.on = id;
   TMIS.t = 0;
   TMIS.done = false;

@@ -877,6 +877,13 @@ const PHYS = (() => {
     /* a field of things made solid only round the actives (the trees): { name, kind, near(x, z, R, emit(key, build)) } */
     field: (f) => FLD.push(f),
     drop,
+    /* a target made whole again (a new mission: what a tank ran over stands again): solid as it is */
+    retarget: (t) => t && t.m && job(t.m.position.x, t.m.position.z, () => fromT(t)),
+    /* a field's thing that is no longer there (a tree pushed over): let go of it now; the field's own near() stops offering it */
+    unfield(s) {
+      drop(s);
+      if (s && s.fk) FS_.delete(s.fk);
+    },
     shapeOf,
     cells,
     tick,
