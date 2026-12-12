@@ -81,13 +81,14 @@ function g75Range(id, range) {
     }
   return T[T.length - 1][1];
 }
-/* T (the controller's X), at every station and from the chase view: the turret to the front, the gun level (any fire mission ceased) */
+/* T (the controller's right stick click, R3), at every station and from the chase view: the turret to the front, the gun level (any fire mission ceased) */
+/* it only centres the turret (the user's, 2026-12-12: "right stick click always and only centres the turret"): no order spoken; a fire
+   command under way ends with it, silently (else the AI gunner lays straight back on his target) */
 function g75Front() {
   if (!started || paused) return;
-  if (FCMD.on) gunCease();
+  if (FCMD.on) (FCMD.on = false), (FCMD.coax = false), (FCMD.shots = 0);
   G75.trD = 0;
   G75.elW = 0;
-  iphSay('COMMANDER', 'GUNNER, TRAVERSE FRONT');
 }
 /* lay the in-game gun toward its demand at the mount's rates; the stabilizer holds the elevation in the world */
 function g75Lay(dt) {
