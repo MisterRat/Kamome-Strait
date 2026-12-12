@@ -150,11 +150,14 @@ function tmisStep(dt) {
 function tmisEnd(won, G) {
   TMIS.done = true;
   campEnd(won) /* the campaign moves on (the campaign piece) */;
-  const men = (TMIS.sq || []).reduce((a, s) => a + infAlive(s).length, 0),
+  let men = (TMIS.sq || []).reduce((a, s) => a + infAlive(s).length, 0),
     all = (TMIS.sq || []).length * 12 || 1,
     s = won ? Math.round(drillMark(TMIS.t, 300, 1200, 25) + drillMark(TDMG.hits, 2, 15, 20) + (TDMG.pens ? 0 : 15) + (men / all) * 30 + drillMark(INF.aloneT, 10, 120, 10)) : 0;
+  /* friendlies she ran over (the collisions piece): off the score, in the debrief */
+  const pen = typeof crushPen === 'function' ? crushPen(WT - TMIS.t) : [0, []];
+  s = Math.max(0, s - pen[0]);
   iphSay('BAKER SIX', won ? 'SIX-FOUR, WELL DONE. HOLD IN UEZATO. OUT' : 'SIX-FOUR IS OUT OF ACTION', true);
-  drillReport(TSPEC[TMIS.on] ? TSPEC[TMIS.on].title.replace(/^Mission \d+: /, '') : TMIS.on === 'm3' ? 'Tabaru' : 'Uezato', s, [...G.map((g) => (g[1] ? 'Done: ' : 'Not done: ') + g[0]), 'Time ' + Math.round(TMIS.t / 60) + ' min', 'Hits taken ' + TDMG.hits + ', through ' + TDMG.pens, 'The infantry ' + men + ' of ' + all + '; the tank alone ' + Math.round(INF.aloneT) + ' s'], false, STATION.stn, won ? ' TAKEN. ' : ' FAILED. ');
+  drillReport(TSPEC[TMIS.on] ? TSPEC[TMIS.on].title.replace(/^Mission \d+: /, '') : TMIS.on === 'm3' ? 'Tabaru' : 'Uezato', s, [...G.map((g) => (g[1] ? 'Done: ' : 'Not done: ') + g[0]), 'Time ' + Math.round(TMIS.t / 60) + ' min', 'Hits taken ' + TDMG.hits + ', through ' + TDMG.pens, 'The infantry ' + men + ' of ' + all + '; the tank alone ' + Math.round(INF.aloneT) + ' s', ...pen[1]], false, STATION.stn, won ? ' TAKEN. ' : ' FAILED. ');
 }
 function tmisStep3(dt) {
   TMIS.t += dt;

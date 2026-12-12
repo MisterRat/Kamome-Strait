@@ -16,6 +16,7 @@ SIMS.add({
     ['Bow gunner (5)', 'F fires the bow gun, held (at the periscope: 5 twice); head out, Q / E the weapon in hand (the grease gun, a grenade) and F fires it or throws', '', 0],
     ['Small arms', 'the commander and the bow gunner head out: an M3 grease gun and hand grenades (Q / E choose, F fires or throws); bailing out, the crew take them', '', 0],
     ['Damage', ['ext', 'bail'], 'the extinguishers have two goes', 0],
+    ['Driving into things', 'she rolls over tents, crates, people, jeeps, trucks and guns and flattens them; buildings, tanks and sandbag revetments stop her, coral walls give way &middot; anything of ours she crushes comes off the mission\'s or drill\'s score', '', 0],
     ['Centre the turret', ['targets'], 'at every station and from the chase view: the gun turned to the front and level (the controller: click the right stick, R3)', 0],
     ['Sight rings', 'at the gunner\'s sights and at the machine guns: an orange ring on each enemy in reach shows where to aim, allowing for the round\'s drop, its flight time and his movement; grey: out of range &middot; Display options &gt; Sight rings (Hardcore: none)', '', 0],
     ['Where to go', 'a green marker shows where the mission or drill wants her next, with its distance; off the screen, an arrow points the way to turn &middot; Display options &gt; Aids', '', 0],

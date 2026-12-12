@@ -4358,7 +4358,7 @@ const PHYS = (() => {
           cz = (z0 + z1) / 2;
         for (let i = 0; i < S.length; i += 3) ((S[i] -= cx), (S[i + 1] -= cy), (S[i + 2] -= cz));
         const parts = cells(S, dD || (w > 25 || h > 25 ? 0 : 1));
-        if (parts.length) make({ o: m, parts, at: { p: new V(cx, cy, cz), q: { x: 0, y: 0, z: 0, w: 1 } }, name: 'OBSTACLE', kind: 'scenery', m: Infinity, scen: true });
+        if (parts.length) make({ o: m, parts, at: { p: new V(cx, cy, cz), q: { x: 0, y: 0, z: 0, w: 1 } }, name: 'OBSTACLE', kind: 'scenery', m: Infinity, scen: true, h, w, rng: [a, b] }) /* h, w its size; rng its stretch of the merged model (a tank crushes the small: m4a3's collisions) */;
       });
   };
   /* an object marked solid (o.userData.solid = { name, m } or true): solid as it stands once it is in the scene (a parked aircraft) */

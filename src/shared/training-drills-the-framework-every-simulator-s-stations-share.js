@@ -63,6 +63,9 @@ function drillEnd(D, score, lines) {
   if (d && d.stop) d.stop(D);
   DRILL.on = null;
   DRILL.D = null;
+  /* the simulator's own deductions (the tank's: friendlies she ran over): [points, lines] */
+  const pen = SIMS.cur.drillPenalty ? SIMS.cur.drillPenalty(D) : null;
+  if (pen && pen[0]) (score -= pen[0]), (lines = [...lines, ...pen[1]]);
   drillReport(d.title, score, lines, D.hc, d.stn, ' COMPLETE. ');
   SIMS.cur.drillGraded(d.id, Math.max(0, Math.min(100, Math.round(score))), D.hc) /* its qualification record (Roncador's cards) */;
 }
