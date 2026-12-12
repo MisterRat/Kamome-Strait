@@ -269,7 +269,7 @@ SIMS.add({
     ['bomb', '', [], null],
     ['camera', 'chase / commander head out', ['KeyC'], 3],
     ['clear', 'chase / roam camera', ['KeyY'], null],
-    ['r3', 'centre the view', [], 11] /* the right stick's click (the controller's button 11) */,
+    ['r3', 'centre the turret', [], 11] /* the right stick's click (the controller's button 11): the turret to the front (TPX_ALL) */,
     ['restart', '', ['Enter'], 9],
     ['pause', 'pause menu', ['KeyP', 'Escape'], 8],
     ['manual', 'manual', ['KeyI'], 10],

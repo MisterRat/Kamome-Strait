@@ -3,8 +3,8 @@
    it works everywhere the keyboard does and can never disagree with it. Everywhere:
      left stick   drives her: up the accelerator, down the brakes (stopped, backs her), left / right the laterals (at the map board it
                   moves the cursor)
-     right stick  looks round, the view staying where it is left; a click of it centres the view (at the gunner's sights it aims
-                  the in-game gun, finer in the narrow sights)
+     right stick  looks round, the view staying where it is left (at the gunner's sights it aims the in-game gun, finer in the
+                  narrow sights); a click of it (R3) centres the turret, at every station (the user's, 2026-12-12)
      LB / RB      the station before / after (from the chase view: back to the station)
      Y the camera (shared), Back the pause menu, Start restarts, L3 the manual; both bumpers held 1.5 s bail out (shared)
    Each station's own jobs are TPX's rows [controller slot, key, what it does, hold]: slots 0 A, 1 B, 2 X, 11 R3, 12 / 13 / 14 / 15 the
@@ -70,12 +70,12 @@ const TPX_TRIG = {
   map: null,
   gun: ['Space', 'fire the main gun', 'KeyF', 'the machine gun, held'] /* as the mouse: left the main gun, right the machine gun */,
   ldr: ['Space', 'load: take the round, ram it, close the breech', 'KeyF', 'the .50 machine gun, held (head out)'],
-  drv: ['ShiftLeft', 'clutch, held (Hardcore)', 'KeyR', 'starter, held (Hardcore)'] /* R3 centres the view now */,
+  drv: ['ShiftLeft', 'clutch, held (Hardcore)', 'KeyR', 'starter, held (Hardcore)'] /* R3 centres the turret */,
   bow: ['KeyF', 'the bow gun, held (head out: the weapon in hand)', 'KeyF', 'the bow gun, held (head out: the weapon in hand)'],
 };
 /* rows every station has, where its own table leaves the slot free */
 const TPX_ALL = [
-  [2, 'KeyT', 'centre the turret (keyboard: T)'],
+  [11, 'KeyT', 'centre the turret (keyboard: T)'] /* R3, everywhere (the user's, 2026-12-12; was X) */,
   [15, 'KeyX', 'the fire extinguishers'],
 ];
 const TPX_SLOT = { 0: 'A button', 1: 'B button', 2: 'X button', 11: 'R3', 12: 'D-pad &uarr;', 13: 'D-pad &darr;', 14: 'D-pad &larr;', 15: 'D-pad &rarr;' };
@@ -186,4 +186,4 @@ function tankPadDoc() {
     0,
   ]);
 }
-SIMS.add({ id: 'm4a3', padStep: (gp, edge, held, dt) => tankPad(gp, edge, held, dt) });
+SIMS.add({ id: 'm4a3', padStep: (gp, edge, held, dt) => tankPad(gp, edge, held, dt), r3: () => {} /* R3 is TPX_ALL's centre the turret, not the shared centre the view */ });
