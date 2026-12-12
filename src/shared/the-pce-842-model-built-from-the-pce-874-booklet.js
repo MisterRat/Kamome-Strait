@@ -537,26 +537,6 @@ const PCEM = (() => {
       rails(edge(40, 57.5, s, 2.0));
       rails(edge(63.3, 89.9, s, 1.9));
     }
-    /* the hull number on each bow, white, as photographed (about 18 m forward of amidships, high on the bow) */
-    {
-      const SEG = { a: [0.5, 0.94, 0.86, 0.12], b: [0.94, 0.72, 0.12, 0.44], c: [0.94, 0.28, 0.12, 0.44], d: [0.5, 0.06, 0.86, 0.12], e: [0.06, 0.28, 0.12, 0.44], f: [0.06, 0.72, 0.12, 0.44], g: [0.5, 0.5, 0.86, 0.12] },
-        DIG = { 8: 'abcdefg', 4: 'bcfg', 2: 'abged' },
-        HN = 1.0,
-        WN = 0.62;
-      for (const s of [-1, 1])
-        [].forEach((ch, di) => {
-          /* read left to right from outside: on the port side the bow is on the left (8 forward), on the starboard side the stern is */
-          const xl = s < 0 ? 19.2 - di * 0.82 : 16.94 + di * 0.82;
-          for (const k of DIG[ch]) {
-            const q = SEG[k],
-              x = s < 0 ? xl - q[0] * WN : xl + q[0] * WN,
-              y = 3.5 + q[1] * HN,
-              f = (27.75 - x) / FR;
-            /* each stroke lies along the plating: turned to the hull's waterline angle at that point */
-            B(q[2] * WN, q[3] * HN, 0.03, WHITE, x, y, s * (hb(f, y) + 0.025), s * Math.atan2(hb(f + 0.5, y) - hb(f - 0.5, y), FR));
-          }
-        });
-    }
     /* portholes: under the forecastle deck, and aft above the main deck */
     for (const s of [-1, 1]) {
       for (let f = 6; f <= 58; f += 3.9) {
@@ -1991,23 +1971,18 @@ float xL(float u, float s){ float f = fract(u / s); return min(f, 1.0 - f) * s; 
 
   /* build: everything into one geometry (the rooms included: they face inward and cannot be seen from outside) */
   /* the hull number on each bow, white, as photographed (about 18 m forward of amidships, high on the bow); the number is a parameter so the other escorts wear their own */
-  const DIGS = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'bcfg', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
   function hullNumber(txt) {
-    const SEG = { a: [0.5, 0.94, 0.86, 0.12], b: [0.94, 0.72, 0.12, 0.44], c: [0.94, 0.28, 0.12, 0.44], d: [0.5, 0.06, 0.86, 0.12], e: [0.06, 0.28, 0.12, 0.44], f: [0.06, 0.72, 0.12, 0.44], g: [0.5, 0.5, 0.86, 0.12] },
-      HN = 1.0,
+    const HN = 1.0,
       WN = 0.62,
       out = [];
     for (const s of [-1, 1])
-      String(txt).split('').forEach((ch, di) => {
-        const xl = s < 0 ? 19.2 - di * 0.82 : 16.94 + di * 0.82;
-        for (const k of DIGS[ch] || '') {
-          const q = SEG[k],
-            x = s < 0 ? xl - q[0] * WN : xl + q[0] * WN,
-            y = 3.5 + q[1] * HN,
-            f = (27.75 - x) / FR;
-          out.push(part(bx(q[2] * WN, q[3] * HN, 0.03), WHITE, x, y, s * (hb(f, y) + 0.025), 0, s * Math.atan2(hb(f + 0.5, y) - hb(f - 0.5, y), FR), 0));
-        }
-      });
+      for (const q of GX.seg7(txt)) {
+        const xl = s < 0 ? 19.2 - q.di * 0.82 : 16.94 + q.di * 0.82,
+          x = s < 0 ? xl - q.x * WN : xl + q.x * WN,
+          y = 3.5 + q.y * HN,
+          f = (27.75 - x) / FR;
+        out.push(part(bx(q.w * WN, q.h * HN, 0.03), WHITE, x, y, s * (hb(f, y) + 0.025), 0, s * Math.atan2(hb(f + 0.5, y) - hb(f - 0.5, y), FR), 0));
+      }
     return out;
   }
   function build(num) {

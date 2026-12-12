@@ -278,6 +278,19 @@ const MODELS = (() => {
     P.push(part(GX.cyl(r * 0.24, r * 0.28, w * 0.98, 6), hub, x, y, z, rx, 0, rz));
     return P;
   };
+  /* SEVEN-SEGMENT NUMERALS (a ship's hull number: the PCE-842's 842, Roncador's 301): the strokes of txt, each { di: the digit's
+     place, x, y: its middle and w, h: its size, all as fractions of one digit's width and height }. The caller lays them on its hull. */
+  GX.seg7 = (txt) => {
+    const SEG = { a: [0.5, 0.94, 0.86, 0.12], b: [0.94, 0.72, 0.12, 0.44], c: [0.94, 0.28, 0.12, 0.44], d: [0.5, 0.06, 0.86, 0.12], e: [0.06, 0.28, 0.12, 0.44], f: [0.06, 0.72, 0.12, 0.44], g: [0.5, 0.5, 0.86, 0.12] },
+      DIGS = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'bcfg', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' },
+      out = [];
+    String(txt)
+      .split('')
+      .forEach((ch, di) => {
+        for (const k of DIGS[ch] || '') out.push({ di, x: SEG[k][0], y: SEG[k][1], w: SEG[k][2], h: SEG[k][3] });
+      });
+    return out;
+  };
   /* a flat disc decal (a circle in a ring, roundels, the Hinomaru), facing +z unless turned */
   GX.disc = (x, y, z, r, hex, ry, rx) => part(new THREE.CircleGeometry(r, 16), hex, x, y, z, rx || 0, ry || 0, 0);
   /* camouflage: a deterministic blob pattern over the model's own frame, pal = [base, second, third], sc = blob size (m). Only the
