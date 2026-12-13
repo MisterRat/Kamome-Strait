@@ -5,7 +5,7 @@ For each mission: its start (on land, firm ground, her pitch and roll), 40 s of 
 the mission's own conditions met (the tank where it must be, the M32's tow): it must end won, with no page errors."""
 import os, json, sys
 from playwright.sync_api import sync_playwright
-HTML = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dev', 'M4A3_Sherman.html')
+HTML = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'M4A3_Sherman.html')
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 only = sys.argv[1:]
 INIT = r"""()=>{

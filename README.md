@@ -6,7 +6,7 @@ The P-51 Mustang flight sim and the PCE-842 Patrol Craft Escort in one WWII Sout
 
 ![The Kamome Strait start screen: choose the P-51D Mustang or the PCE-842](screenshots/main_page.jpg)
 
-**Status:** version 1.0. The two games it grows from, still playable on their own from its start screen:
+**Status:** the P-51 Mustang and the PCE-842 released; the M4A3 Sherman tank and the USS Roncador submarine in **beta** (playable, still being finished). The two games it grows from, still playable on their own from its start screen:
 
 - [P-51 Mustang FS](https://github.com/MisterRat/P51-Mustang-FS)
 - [PCE-842 Patrol Craft Escort](https://github.com/MisterRat/PCE-842_Patrol_Craft)
@@ -16,7 +16,8 @@ The P-51 Mustang flight sim and the PCE-842 Patrol Craft Escort in one WWII Sout
 Every game is built from shared source pieces with plain Node (no dependencies):
 
 ```
-node build.js            # writes build/P-51_Mustang_FS.html, build/PCE-842.html and the main menu, build/Kamome_Strait.html
+node build.js            # writes each simulator's page (build/P-51_Mustang_FS.html, PCE-842.html, M4A3_Sherman.html,
+                         # SS-301_Roncador.html) and the main menu, build/Kamome_Strait.html
 node build.js --check    # also compares them byte for byte with baseline/ (kept on the disk, not in git)
 ```
 

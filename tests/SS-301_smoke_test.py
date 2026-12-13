@@ -14,7 +14,7 @@ Usage: python3 tests/SS-301_smoke_test.py [path/to/SS-301_Roncador.html]     (CH
 import os, sys, json
 from playwright.sync_api import sync_playwright
 
-HTML = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'dev', 'SS-301_Roncador.html'))
+HTML = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'build', 'SS-301_Roncador.html'))
 OUT = os.path.dirname(os.path.abspath(__file__))
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 R = []

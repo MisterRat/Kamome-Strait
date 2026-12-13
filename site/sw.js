@@ -1,7 +1,7 @@
 /* Kamome Strait service worker: the main menu and each simulator's own page (each one HTML file), the icons: cached, so it runs offline.
    Pages are fetched from the network first (cache is the offline fallback), so an update shows on the next launch. */
-const CACHE = 'kamome-v2' /* v2: the simulators are their own pages (Kamome 2.13) */;
-const FILES = ['./', './index.html', './P-51_Mustang_FS.html', './PCE-842.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+const CACHE = 'kamome-v3' /* v2: the simulators are their own pages (Kamome 2.13); v3: the tank and the sub released as beta (2.15) */;
+const FILES = ['./', './index.html', './P-51_Mustang_FS.html', './PCE-842.html', './M4A3_Sherman.html', './SS-301_Roncador.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

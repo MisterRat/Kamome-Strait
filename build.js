@@ -23,10 +23,10 @@ const GAMES = {
     baseline: 'baseline/P-51_Mustang_FS_5.34.html',
   },
   pce: { out: 'PCE-842.html', baseline: 'baseline/PCE-842_0.51.html' },
-  /* the M4A3 Sherman (PLAN_M4A3_Sherman_Tank): in development, its own page in dev/ only */
-  m4a3: { out: 'M4A3_Sherman.html', dev: true },
-  /* USS Roncador, SS-301 (PLAN_Roncador_SS-301): in development, its own page in dev/ only */
-  ss301: { out: 'SS-301_Roncador.html', dev: true },
+  /* the M4A3 Sherman (PLAN_M4A3_Sherman_Tank) and USS Roncador, SS-301 (PLAN_Roncador_SS-301): released as beta (the user's,
+     2026-12-13), their menu cards marked Beta (menu-card.json status "beta"); a simulator still in development gets dev: true */
+  m4a3: { out: 'M4A3_Sherman.html' },
+  ss301: { out: 'SS-301_Roncador.html' },
   /* Kamome Strait: the main menu only, a card linking to each simulator's own page (the user's, 2026-12-13: no game code in it; it
      was every simulator in one page until Kamome 2.13). Its pieces are src/kamome.manifest; '@menu' is the cards (menuCards) */
   kamome: {
@@ -41,7 +41,8 @@ const check = args.includes('--check');
 const only = args.filter((a) => !a.startsWith('--'));
 const ids = only.length ? only : Object.keys(GAMES);
 const dev = args.includes('--dev');
-/* a simulator's release status, from its menu card: 'dev' while in development (left out of the production build), else released */
+/* a simulator's release status, from its menu card: 'dev' while in development (left out of the production build), 'beta' released
+   but marked Beta on its card, else released */
 const status = (s) => {
   try {
     return JSON.parse(fs.readFileSync(path.join(ROOT, 'src', s, 'menu-card.json'), 'utf8')).status || 'released';
