@@ -614,7 +614,7 @@ const _el = {},
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '1.49';
+const VERSION = '1.50';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'pce', name: 'PCE-842', key: 'pce842' };
@@ -39005,6 +39005,27 @@ function fogUncut() {
   L.length = 0;
 }
 requestAnimationFrame(frame);
+/* THE WAY BACK TO KAMOME STRAIT'S MAIN MENU. Every simulator is its own page (the user's, 2026-12-13); opened from Kamome Strait's main
+   menu it carries ?ks=<the menu's address>, and its start screen then offers "Main menu" to go back there. Opened on its own (the
+   single-page games always remain) there is no such button. Only an address on this page's own site (or a file beside it) is followed. */
+(() => {
+  const row = $$('goRow'),
+    ks = new URLSearchParams(location.search).get('ks');
+  if (!row || !ks) return;
+  let u;
+  try {
+    u = new URL(ks, location.href);
+  } catch (e) {
+    return;
+  }
+  if (u.protocol !== location.protocol || (u.protocol !== 'file:' && u.origin !== location.origin)) return;
+  const b = document.createElement('button');
+  b.id = 'ksMenu';
+  b.textContent = '◀ Main menu';
+  b.style.cssText = 'margin-top:10px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)';
+  b.onclick = () => (location.href = u.href);
+  row.after(b);
+})();
 </script>
 </body>
 </html>

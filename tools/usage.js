@@ -36,8 +36,8 @@ function analyse(game, mf) {
           .readFileSync(mf, 'utf8')
           .split('\n')
           .map((l) => l.trim())
-      : G && G.sims
-        ? B.combined(game, G.sims)
+      : G && G.launcher
+        ? [] /* Kamome Strait's main menu: no game code */
         : B.manifest(game)
   ).filter((l) => typeof l === 'string' && l.endsWith('.js') && !SKIP.includes(l));
   let src = '';

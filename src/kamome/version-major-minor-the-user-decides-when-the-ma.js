@@ -1,5 +1,3 @@
-/* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '2.12';
-document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
-/* GAME: Kamome Strait. Its saved settings are its own (rule C), and each simulator's are kept apart: 'kamomep51', 'kamomepce' */
-const GAME = { id: 'kamome', name: 'Kamome Strait', key: 'kamome' + KS_SIM };
+/* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. Kamome Strait's
+   version: its main menu's footer (build.js reads it), and it goes up with every change to any simulator. */
+const VERSION = '2.13';

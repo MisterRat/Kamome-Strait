@@ -16,11 +16,11 @@ The P-51 Mustang flight sim and the PCE-842 Patrol Craft Escort in one WWII Sout
 Every game is built from shared source pieces with plain Node (no dependencies):
 
 ```
-node build.js            # writes build/P-51_Mustang_FS.html and build/PCE-842.html
+node build.js            # writes build/P-51_Mustang_FS.html, build/PCE-842.html and the main menu, build/Kamome_Strait.html
 node build.js --check    # also compares them byte for byte with baseline/ (kept on the disk, not in git)
 ```
 
-`src/shared/` holds code every game uses, `src/<game>/` what only that game has, and `src/<game>.manifest` the order the pieces are joined in. The aircrew briefing map is [P-51_Mustang_FS_Briefing_Map.pdf](P-51_Mustang_FS_Briefing_Map.pdf). GitHub Pages publishes `build/Kamome_Strait.html` with the files in `site/` (`.github/workflows/pages.yml`).
+`src/shared/` holds code every game uses, `src/<game>/` what only that game has, and `src/<game>.manifest` the order the pieces are joined in. The aircrew briefing map is [P-51_Mustang_FS_Briefing_Map.pdf](P-51_Mustang_FS_Briefing_Map.pdf). GitHub Pages publishes `build/Kamome_Strait.html` (the main menu: a card linking to each simulator's own page) as the home page, every released simulator's page beside it, and the files in `site/` (`.github/workflows/pages.yml`).
 
 ## License
 

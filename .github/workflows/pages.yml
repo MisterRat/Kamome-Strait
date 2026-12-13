@@ -23,13 +23,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # The site: the built Kamome Strait page (the landing page with every simulator, committed in build/ by each
-      # milestone) as index.html, and from site/ the manifest, service worker and icons. Only these are published;
-      # the sources, plans, blueprints and tests stay in the (private) repository.
+      # The site: Kamome Strait's main menu (build/Kamome_Strait.html, only cards linking to the simulators) as index.html,
+      # every released simulator's own page beside it (the other .html files in build/), and from site/ the manifest,
+      # service worker and icons. Only these are published; the sources, plans, blueprints and tests stay in the repository.
       - name: Assemble the site
         run: |
           mkdir -p _site
           cp build/Kamome_Strait.html _site/index.html
+          for f in build/*.html; do [ "$f" = build/Kamome_Strait.html ] || cp "$f" _site/; done
           cp site/manifest.webmanifest site/sw.js site/*.png _site/
           touch _site/.nojekyll
 

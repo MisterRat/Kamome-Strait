@@ -27,12 +27,12 @@ const GAMES = {
   m4a3: { out: 'M4A3_Sherman.html', dev: true },
   /* USS Roncador, SS-301 (PLAN_Roncador_SS-301): in development, its own page in dev/ only */
   ss301: { out: 'SS-301_Roncador.html', dev: true },
-  /* Kamome Strait: every simulator in one page, its manifest made from theirs (see combined()) */
+  /* Kamome Strait: the main menu only, a card linking to each simulator's own page (the user's, 2026-12-13: no game code in it; it
+     was every simulator in one page until Kamome 2.13). Its pieces are src/kamome.manifest; '@menu' is the cards (menuCards) */
   kamome: {
     out: 'Kamome_Strait.html',
+    launcher: true,
     sims: ['p51', 'pce', 'm4a3', 'ss301'] /* the released ones only, unless --dev (status() below) */,
-    /* the crossovers: pieces that use more than one simulator, loaded after all of them */
-    cross: [] /* the PCE's air support was one; the P-51's display form is shared now, so it is the PCE's own */,
   },
 };
 
@@ -59,31 +59,14 @@ function manifest(id) {
     .filter((l) => l && !l.startsWith('#'));
 }
 
-/* A page with several simulators: their manifests merged in order (each shared piece once, every simulator's own pieces
-   after the shared piece they follow). A simulator's page pieces (PAGE) are the combined page's own, from src/<id>/; its
-   body goes into a <template id="sim-<sim>"> and the picker after the last one puts the chosen body in the page. */
-const PAGE = ['head-the-page-title.html', 'what-this-file-is-and-how-it-is-organised.js', 'version-major-minor-the-user-decides-when-the-ma.js'];
-/* the two lists in order, the pieces they have in common (longest common run, repeats included) once */
-function merge(a, b) {
-  const L = Array.from({ length: a.length + 1 }, () => new Int32Array(b.length + 1));
-  for (let i = a.length - 1; i >= 0; i--)
-    for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-  const r = [];
-  let i = 0,
-    j = 0;
-  while (i < a.length || j < b.length) {
-    if (i < a.length && j < b.length && a[i] === b[j]) (r.push(a[i]), i++, j++);
-    else if (j >= b.length || (i < a.length && L[i + 1][j] >= L[i][j + 1])) r.push(a[i++]);
-    else r.push(b[j++]);
-  }
-  return r;
-}
-/* the main menu's cards: each simulator's src/<sim>/menu-card.json (title, kind, line, order) and its picture src/<sim>/menu.jpg */
-function menuCards(id, sims) {
+/* the main menu's cards: each simulator's src/<sim>/menu-card.json (title, kind, line, order), its picture src/<sim>/menu.jpg, and the
+   link to its own page from the menu's folder (dir): beside it in build/; from dev/, a released one is in ../build/ */
+function menuCards(id, sims, dir) {
   const cards = sims
     .map((s) => {
-      const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', s, 'menu-card.json'), 'utf8'));
-      return Object.assign(c, { id: s, img: 'data:image/jpeg;base64,' + fs.readFileSync(path.join(ROOT, 'src', s, 'menu.jpg')).toString('base64') });
+      const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', s, 'menu-card.json'), 'utf8')),
+        href = (dir === 'dev' && !GAMES[s].dev ? '../build/' : '') + GAMES[s].out;
+      return Object.assign(c, { id: s, href, img: 'data:image/jpeg;base64,' + fs.readFileSync(path.join(ROOT, 'src', s, 'menu.jpg')).toString('base64') });
     })
     .sort((a, b) => (a.order || 99) - (b.order || 99));
   const v = (fs.readFileSync(path.join(ROOT, 'src', id, 'version-major-minor-the-user-decides-when-the-ma.js'), 'utf8').match(/VERSION = '([^']+)'/) || [])[1];
@@ -95,54 +78,16 @@ function menuCards(id, sims) {
     ';\n</script>\n'
   );
 }
-function combined(id, sims) {
-  let out = [];
-  for (const s of sims) out = merge(out, manifest(s));
-  const own = (p) => PAGE.includes(path.basename(p)) && sims.some((s) => p.startsWith(s + '/'));
-  const res = [];
-  for (const p of out) {
-    if (own(p)) {
-      const q = id + '/' + path.basename(p);
-      if (!res.includes(q)) res.push(q);
-    } else if (sims.some((s) => p === s + '/body.html')) {
-      if (p !== sims[0] + '/body.html') continue;
-      for (const s of sims)
-        res.push({ text: `<template id="sim-${s}">\n` }, s + '/body.html', {
-          text: '</template>\n',
-        });
-      res.push({ text: menuCards(id, sims) }, id + '/which-simulator-this-visit-plays.html');
-    } else res.push(p);
-    if (p === 'shared/sims-every-simulator-plugs-into-the-world-through-one-role.js') res.push(id + '/the-simulator-picked-for-this-visit.js');
-  }
-  /* the simulators load their shared pieces in different orders: a script piece would load twice (fix the manifests' order) */
-  const js = res.filter((p) => typeof p === 'string' && p.endsWith('.js')),
-    twice = js.filter((p, i) => js.indexOf(p) !== i);
-  if (twice.length) throw new Error(`${id}: the simulators' manifests order these shared pieces differently: ${twice.join(', ')}`);
-  /* every simulator shares one page: a top-level name declared in two pieces would silently replace the first (it happened: the PCE's
-     and Roncador's gunFire, gunTable and gunReset). Stop the build and name both pieces. */
-  const seen = {},
-    clash = [];
-  for (const p of js) {
-    const t = fs.readFileSync(path.join(ROOT, 'src', p), 'utf8'),
-      re = /^(?:async\s+)?(?:function\*?\s+([A-Za-z_$][\w$]*)|(?:const|let|var|class)\s+([A-Za-z_$][\w$]*))/gm;
-    let m;
-    while ((m = re.exec(t))) {
-      const n = m[1] || m[2];
-      if (seen[n] && seen[n] !== p) clash.push(`${n} (src/${seen[n]} and src/${p})`);
-      else seen[n] = p;
-    }
-  }
-  if (clash.length) throw new Error(`${id}: the same top-level name in two pieces: ${clash.join('; ')}`);
-  const end = res.lastIndexOf('shared/script-close.html');
-  res.splice(end, 0, ...((GAMES[id] && GAMES[id].cross) || []), id + '/the-start-screen-s-way-back-to-the-main-menu.js');
-  return res;
+/* the main menu's page: its own pieces (src/kamome.manifest), the cards where '@menu' stands */
+function launcher(id, sims, dir) {
+  return manifest(id).map((p) => (p === '@menu' ? { text: menuCards(id, sims, dir) } : p));
 }
 
-module.exports = { GAMES, manifest, combined };
+module.exports = { GAMES, manifest, launcher };
 if (require.main === module) {
   let failed = false;
   /* the jobs: each game's production page in build/ (the released simulators only); with --dev, a game in development gets its own
-     page and every combined page a dev copy with all of them, both in dev/ (git leaves dev/ out) */
+     page, and the main menu a dev copy with every card (Kamome_Strait_dev.html), both in dev/ (git leaves dev/ out) */
   const jobs = [];
   for (const id of ids) {
     const g = GAMES[id];
@@ -154,10 +99,10 @@ if (require.main === module) {
       if (dev || only.includes(id)) jobs.push({ id, g, dir: 'dev', out: g.out, list: manifest(id) });
       continue;
     }
-    if (g.sims) {
+    if (g.launcher) {
       const rel = g.sims.filter((s) => status(s) !== 'dev');
-      jobs.push({ id, g, dir: 'build', out: g.out, list: combined(id, rel) });
-      if (dev && rel.length < g.sims.length) jobs.push({ id, g, dir: 'dev', out: g.out.replace(/\.html$/, '_dev.html'), list: combined(id, g.sims), noBase: true });
+      jobs.push({ id, g, dir: 'build', out: g.out, list: launcher(id, rel, 'build') });
+      if (dev && rel.length < g.sims.length) jobs.push({ id, g, dir: 'dev', out: g.out.replace(/\.html$/, '_dev.html'), list: launcher(id, g.sims, 'dev'), noBase: true });
     } else jobs.push({ id, g, dir: 'build', out: g.out, list: manifest(id) });
   }
   for (const { id, g, dir, out: name, list, noBase } of jobs) {

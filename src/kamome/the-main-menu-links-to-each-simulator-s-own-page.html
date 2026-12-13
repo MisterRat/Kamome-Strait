@@ -36,18 +36,13 @@
 #ksInst .no{background:transparent;color:#8fa3ba;border:1px solid rgba(143,163,186,.4)}
 </style>
 <script>
-/* KAMOME STRAIT: one world, several simulators. Each simulator's page sits above in its own <template id="sim-<id>"> (inert: nothing
-   in it runs or takes an id until chosen). With ?sim=<id> this puts that simulator's page here; every simulator's code then loads
-   below and SIMS.pick = KS_SIM makes the chosen one the one being played. Without it (a first visit, or the pause menu's Main Menu)
-   the page is the MAIN MENU: the title and a card for each simulator (KS_MENU, made by build.js from each simulator's menu-card.json
-   and menu.jpg), and nothing more loads (window.stop) until one is chosen. The last game is not remembered: the menu comes first.
-   A new simulator adds its template, its pieces, its role and its card: nothing here names one. */
-var KS_SIM = (function () {
-  const ok = (id) => id && document.getElementById('sim-' + id);
-  const id = new URLSearchParams(location.search).get('sim');
+/* KAMOME STRAIT'S MAIN MENU: the title and a card for each simulator (KS_MENU, made by build.js from each simulator's menu-card.json
+   and menu.jpg, with the link to its own page). Choosing a card shows the loading screen and opens that simulator's page, with
+   ?ks=<this page> so its start screen offers the way back here (shared/the-start-screen-s-way-back-to-kamome-strait.js). No game code
+   is on this page (the user's, 2026-12-13). A new simulator adds its card: nothing here names one. */
+(function () {
   /* the loading screen (the user's, 2026-11-21: choosing a game took a while with nothing to show it was answering): the simulator's
-     name and picture, a turning ring (drawn by the GPU, so it keeps turning while the game's code loads); shown as soon as a card is
-     chosen, and again at once on the new page until it has loaded */
+     name and picture and a turning ring, shown as soon as a card is chosen, until its page takes over */
   const loading = (sid) => {
     const c = KS_MENU.find((x) => x.id === sid) || {},
       L = document.createElement('div');
@@ -58,22 +53,13 @@ var KS_SIM = (function () {
     document.documentElement.appendChild(L);
     return L;
   };
-  if (ok(id)) {
-    const L = loading(id);
-    addEventListener('load', () => {
-      L.style.pointerEvents = 'none' /* never in the way of the start screen, even while it fades */;
-      L.style.opacity = '0';
-      L.addEventListener('transitionend', () => L.remove());
-      setTimeout(() => L.remove(), 800);
-    });
-    document.currentScript.replaceWith(document.getElementById('sim-' + id).content.cloneNode(true));
-    document.documentElement.dataset.sim = id;
-    return id;
-  }
+  /* coming back with the browser's Back button: the page may be restored as it was left, loading screen and all */
+  addEventListener('pageshow', () => document.querySelectorAll('#ksLoad').forEach((e) => e.remove()));
   /* the main menu */
-  const go = (s) => {
-    loading(s);
-    requestAnimationFrame(() => requestAnimationFrame(() => (location.search = '?sim=' + s))) /* painted first, then away */;
+  const go = (c) => {
+    loading(c.id);
+    const back = location.href.split('#')[0].split('?')[0];
+    requestAnimationFrame(() => requestAnimationFrame(() => (location.href = c.href + '?ks=' + encodeURIComponent(back)))) /* painted first, then away */;
   };
   const m = document.createElement('div');
   m.id = 'ksMain';
@@ -93,7 +79,7 @@ var KS_SIM = (function () {
     if (c.status === 'dev') b.querySelector('.pic').insertAdjacentHTML('beforeend', '<span class="dev">In development</span>');
     b.querySelector('.ttl').textContent = c.title;
     b.querySelector('.line').textContent = c.line;
-    b.onclick = () => go(c.id);
+    b.onclick = () => go(c);
     b.onfocus = b.onmouseenter = () => (bg.style.backgroundImage = 'url(' + c.img + ')');
     grid.appendChild(b);
   }
@@ -101,8 +87,7 @@ var KS_SIM = (function () {
   document.currentScript.replaceWith(m);
   document.title = 'Kamome Strait';
   /* INSTALL AS AN APP (the user's, 2026-11-24: "make the app prompt to install"). Over http(s) (GitHub Pages) the menu itself links
-     the manifest and registers the service worker: window.stop() below keeps the simulators' own PWA piece from loading here, so
-     before this the browser never offered the app from the main menu. Browsers only show their install prompt after a tap, so a
+     the manifest and registers the service worker (it keeps every simulator's page for offline play). Browsers only show their install prompt after a tap, so a
      banner under the cards offers it: Install opens the browser's own prompt (Chrome, Edge, Android); on an iPhone or iPad, which
      have no prompt, it says how (Share, then Add to Home Screen). Never shown once installed or when running as the app; Not now
      hides it for 14 days. */
@@ -184,7 +169,5 @@ var KS_SIM = (function () {
     requestAnimationFrame(pad);
   };
   requestAnimationFrame(pad);
-  window.stop() /* the menu is the page: the simulators load when one is chosen */;
-  return null;
 })();
 </script>
