@@ -193,7 +193,7 @@ function subConvoyMission(id) {
     b = (35 * Math.PI) / 180;
   const C = convoyMake(x + Math.sin(b) * r, z - Math.cos(b) * r, Math.PI * 1.05, 8 * SUBP.KN, 4, 2, 'A');
   if (id === 'convoy') airMake(C.guide.m.position.x, C.guide.m.position.z, 10000).conv = C /* its air escort by day */;
-  subSay(id === 'night' ? 'FOX: CONVOY OF FOUR MARUS, TWO ESCORTS, COURSE ABOUT 260, SPEED 8. SJ CONTACT BEARING 035' : 'SMOKE AND MASTS BEARING 035! BATTLE STATIONS TORPEDO', 'OOD');
+  subSay(id === 'night' ? 'FOX (THE FLEET BROADCAST): CONVOY OF FOUR MARUS, TWO ESCORTS, COURSE ABOUT 260, SPEED 8. SJ CONTACT BEARING 035' : 'SMOKE AND MASTS BEARING 035! BATTLE STATIONS TORPEDO', 'OOD');
 }
 function subConvoyTick(dt) {
   if (SUBM.id === 'hold' && !SUBM.done) {

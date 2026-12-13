@@ -70,3 +70,33 @@ SIMS.add({
     ['Restart', ['restart'], '', 0],
   ],
 });
+
+/* THE MOUSE'S LEFT BUTTON DOES WHAT THE RIGHT TRIGGER DOES (the user's, 2026-12-05: "consistency": the controller's triggers match
+   the mouse's buttons, as in the PCE-842, where the left button fires at a gun). At a station, a click (pressed and let go without
+   dragging: a drag still looks round or lays the gun) presses the station's trigger key: FIRE at the periscope, the conning tower, the
+   TDC, the deck gun and the AA guns (held: the 40 mm and 20 mm fire while it is held); at the sound and radar station and the radio
+   the station's own job (Space). */
+{
+  const M = { x: 0, y: 0, down: false, held: false, code: null };
+  const key = () => {
+    const c = subPadCtx(),
+      r = (SPAD_ROWS[c] || []).find((x) => x[0] === 7);
+    return r ? r[1] : c === 'sound' || c === 'radio' ? 'Space' : null;
+  };
+  const mine = () => SIMS.cur && SIMS.cur.id === 'ss301' && started && !paused && camMode == 1 && !PHOTO.on && !ROAM.on;
+  addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || !mine() || e.target !== cv) return;
+    M.x = e.clientX;
+    M.y = e.clientY;
+    M.down = true;
+    M.code = key();
+    /* at the AA guns the trigger is held: so is the button, as soon as it goes down (the drag lays the gun meanwhile) */
+    if (M.code && subPadCtx() === 'aa') (M.held = true), pxHold('sMB', M.code, true);
+  });
+  addEventListener('mouseup', (e) => {
+    if (e.button !== 0 || !M.down) return;
+    M.down = false;
+    if (M.held) return (M.held = false), pxHold('sMB', M.code, false);
+    if (M.code && mine() && Math.hypot(e.clientX - M.x, e.clientY - M.y) < 6) pxTap(M.code);
+  });
+}

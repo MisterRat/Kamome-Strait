@@ -183,7 +183,7 @@ function subStep(h) {
     if (P.neg > 0 && (keel > P.dOrd - 15 || keel > 80)) {
       P.neg = 0 /* blow negative to the mark and vent it */;
       P.air -= 25;
-      subSay('BLOW NEGATIVE TO THE MARK. NEGATIVE BLOWN AND VENTED', 'DIVING OFFICER');
+      subSay('BLOW NEGATIVE TO THE MARK (THE DIVING TANK EMPTIED). NEGATIVE BLOWN AND VENTED', 'DIVING OFFICER');
     }
     if (keel > P.dOrd - 6 && P.neg <= 0) {
       P.state = 'sub';

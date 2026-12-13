@@ -176,9 +176,9 @@ function subPanel() {
       g.fill();
     }
     g.fillStyle = '#d8d4c4';
-    g.fillText(open ? 'HULL OPENINGS OPEN' : 'GREEN BOARD', 525, 106);
+    g.fillText(open ? 'HULL OPENINGS OPEN' : 'GREEN BOARD: ALL SHUT', 525, 106);
     g.fillText('VENTS ' + (P.vents ? 'OPEN' : 'SHUT'), 525, 128);
-    g.fillText('NEGATIVE ' + (P.neg > 0 ? 'FLOODED' : 'BLOWN'), 525, 144);
+    g.fillText('NEGATIVE TANK ' + (P.neg > 0 ? 'FLOODED (HEAVY)' : 'BLOWN'), 525, 144);
     g.fillText('ORDERED ' + (P.dOrd ? P.dOrd + ' FT' : 'SURFACE'), 525, 160);
     g.font = '12px sans-serif';
     g.fillText(P.manual ? 'YOU HAVE THE PLANES: R RISE, F DIVE' : 'THE DIVING OFFICER HAS THE PLANES (T TAKES THEM)', 310, 184);
@@ -240,14 +240,14 @@ function subHelpBox() {
     bridge: ['<b>W / S</b> bells &middot; <b>A / D</b> course &middot; <b>Z</b> dive (the bridge is cleared)' + (SUBM.id === 'landing' ? ' &middot; <b>Space</b> launch the boat' : ''), '<b>1</b> again: the lookout, the binoculars'],
     dive: ['<b>T</b> take the planes &middot; <b>R / F</b> rise / dive, held', '<b>PgDn / PgUp</b> ordered depth &middot; <b>V</b> vents &middot; <b>X</b> surface' + (FM.use('dive') ? ' &middot; Hardcore: open the vents yourself (V)' : '')],
     eng: ['<b>W / S</b> the bells &middot; <b>B</b> engines on propulsion / charge'],
-    scope: ['<b>R</b> up / down scope &middot; <b>Q / E</b> or drag: train it &middot; <b>L</b> low / high power', (SREC.on ? '<b>Space</b> PHOTOGRAPH what is in the field' : '<b>Space</b> MARK (bearing, and range on a ship)') + ' &middot; <b>F</b> FIRE the salvo', '<b>2</b> again: the conning tower &middot; <b>3</b> the TDC'],
-    ct: ['<b>F</b> fire &middot; <b>2</b> the periscope &middot; <b>3</b> the TDC &middot; <b>7</b> the torpedo rooms'],
-    tdc: ['<b>J</b> you / the operator set it &middot; <b>[ ]</b> speed &middot; <b>; \'</b> course &middot; <b>, .</b> range', '<b>Backspace</b> salvo size &middot; <b>F</b> FIRE'],
+    scope: ['<b>R</b> up / down scope &middot; <b>Q / E</b> or drag: train it &middot; <b>L</b> low / high power', (SREC.on ? '<b>Space</b> PHOTOGRAPH what is in the field' : '<b>Space</b> MARK (bearing, and range on a ship)') + ' &middot; <b>F</b> or a click: FIRE the salvo', '<b>2</b> again: the conning tower &middot; <b>3</b> the TDC'],
+    ct: ['<b>F</b> or a click: fire &middot; <b>2</b> the periscope &middot; <b>3</b> the TDC &middot; <b>7</b> the torpedo rooms'],
+    tdc: ['The TDC (Torpedo Data Computer) works out where to aim the torpedoes &middot; <b>J</b> you / the operator set it &middot; <b>[ ]</b> speed &middot; <b>; \'</b> course &middot; <b>, .</b> range', '<b>Backspace</b> salvo size &middot; <b>F</b> or a click: FIRE'],
     tubes: ['The torpedomen reload by themselves &middot; <b>7</b> again: the after room' + (typeof SMINE !== 'undefined' && SMINE.on ? ' &middot; there <b>F</b> lays a mine' : '')],
-    sound: ['<b>Q / E</b> train &middot; <b>Space</b> sound bearing to the TDC &middot; <b>R</b> one ping (they hear it)', '<b>M</b> rig for depth charge &middot; <b>4</b> again: the radar'],
-    gun: ['<b>Q / E</b> or drag: train &middot; <b>PgUp / PgDn</b> range &middot; <b>F / Space</b> fire &middot; <b>8</b> again: the 40 mm', 'Surfaced only; the crew takes 25 s to man the gun'],
-    aa: ['Drag to aim: the gun follows your view &middot; <b>F / Space</b> (held) fires &middot; put a crossing plane on the ring for its speed &middot; <b>8</b> again: the next gun', 'Surfaced only; the crews take 15 s to come up'],
-    radio: ['<b>Space</b> send a contact report on the TDC\'s target (the enemy hears it)'],
+    sound: ['<b>Q / E</b> train &middot; <b>Space</b> or a click: sound bearing to the TDC &middot; <b>R</b> one ping (they hear it)', '<b>M</b> rig for depth charge (shut her up tight and quiet) &middot; <b>4</b> again: the radar'],
+    gun: ['<b>Q / E</b> or drag: train &middot; <b>PgUp / PgDn</b> range &middot; <b>F / Space</b> or a click: fire &middot; <b>8</b> again: the 40 mm', 'Surfaced only; the crew takes 25 s to man the gun'],
+    aa: ['Drag to aim: the gun follows your view &middot; <b>F / Space</b> or the left button (held) fires &middot; put a crossing plane on the ring for its speed &middot; <b>8</b> again: the next gun', 'Surfaced only; the crews take 15 s to come up'],
+    radio: ['<b>Space</b> or a click: send a contact report on the TDC\'s target (the enemy hears it)'],
     radar: ['<b>Q / E</b> train &middot; <b>Space</b> range and bearing to the TDC (surfaced or at radar depth)'],
   }[c];
   const tail = '<b>' + kbText('camera') + '</b> ' + (camMode == 1 ? 'chase view' : 'to the station') + ' &middot; <b>' + kbText('pause') + '</b> menu';
@@ -274,6 +274,9 @@ SIMS.add({
     ['Camera', ['camera', 'clear'], '', 0],
     ['Photo mode', ['photo'], '', 0],
     ['Mouse', 'chase: drag to circle, wheel to zoom &middot; station: drag to look round', '', 0],
+    ['Words used aboard', 'TDC: the Torpedo Data Computer, which works out where to aim &middot; angle on the bow: how far round the target is turned from coming straight at you (0 head on, 90 broadside) &middot; MARK: take the bearing (and range) now', 'the real terms, as the crews used them', 0],
+    ['', 'Fox: the fleet broadcast from the shore, with convoy reports &middot; bells: the engine orders (one third, two thirds, standard, full) &middot; rig for depth charge: shut every door and stop every noise', '', 0],
+    ['', 'negative: the small tank flooded to make her heavy for a fast dive, blown to the mark at depth &middot; green board: every hull opening shut (the Christmas tree all green): safe to dive', '', 0],
     ['Restart', ['restart'], '', 0],
     ['Menus', ['pause', 'manual'], '', 0],
     ['Display', ['help', 'map', 'mapOut', 'mapIn', 'quality', 'mute'], '', 0],

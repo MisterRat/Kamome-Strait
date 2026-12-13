@@ -89,7 +89,7 @@ function subFox() {
   if ((WX.lt || 0) <= 0.35 && Math.random() < 0.6) airMake(x, z, 9000 + Math.random() * 3000).conv = C /* by day, most convoys have a Betty over them */;
   const brg = brgOf(x - pos.x, z - pos.z),
     crs = brgOf(Math.cos(yw), -Math.sin(yw));
-  const msg = 'FOX: CONVOY OF ' + n + ' MARUS, ' + e + ' ESCORTS, ' + Math.round(r / 1852) + ' MILES BEARING ' + pad3(brg + gss() * 5) + ' FROM YOU, COURSE ' + pad3(crs + gss() * 8) + ', SPEED ' + Math.round(v / SUBP.KN);
+  const msg = 'FOX (THE FLEET BROADCAST): CONVOY OF ' + n + ' MARUS, ' + e + ' ESCORTS, ' + Math.round(r / 1852) + ' MILES BEARING ' + pad3(brg + gss() * 5) + ' FROM YOU, COURSE ' + pad3(crs + gss() * 8) + ', SPEED ' + Math.round(v / SUBP.KN);
   subRadio(msg);
   subSay(msg, 'RADIO');
   subLog('Fox: a convoy of ' + n + ' with ' + e + ' escorts reported.');

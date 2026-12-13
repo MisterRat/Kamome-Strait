@@ -141,7 +141,7 @@ DRILLS.push(
     id: 'ssTdc',
     stn: 3,
     title: 'TDC check problem',
-    what: 'The instructor feeds bearings and ranges on a target every 40 seconds. The TDC starts with a wrong setting and it is yours: make the solution check ([ ] speed, ; \' course, , . range) within four minutes.',
+    what: 'The instructor feeds bearings and ranges on a target every 40 seconds. The TDC (the Torpedo Data Computer, which works out where to aim) starts with a wrong setting and it is yours: make the solution check (its track agrees with the bearings and ranges) ([ ] speed, ; \' course, , . range) within four minutes.',
     start(D) {
       subDrillPlace();
       subPerDepth();
