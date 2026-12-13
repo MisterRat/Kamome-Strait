@@ -7,6 +7,7 @@ function reset() {
   SIMS.cur.resetBegin(); /* its own weapons and systems */
   if (typeof AIRSUP !== 'undefined') AIRSUP.clear(); /* no air support up or called */
   if (typeof SIGHT !== 'undefined') SIGHT.reset(); /* no sighting reports yet: the enemy has not seen her */
+  if (typeof WRECK !== 'undefined') WRECK.clear(); /* a new mission: the oil and wreckage of the last one's sinkings gone (until then they stay) */
   if (typeof SUBS !== 'undefined') SUBS.clear(); /* the enemy submarine and her torpedoes gone (she comes again) */
   if (SITE.t14w)
     for (const g of SITE.t14w.groups || []) ((g.mag = g.mag0), g.B.forEach((b) => b.fish.set(2))); /* the torpedo boats' bases restocked, their tubes full */

@@ -80,6 +80,7 @@ const SUBS = (() => {
     s.slickT = 60;
     s.wx = s.p.x;
     s.wz = s.p.z;
+    if (typeof WRECK !== 'undefined') WRECK.add(s.wx, s.wz, 100) /* the slick and the wreckage stay, until a new mission */;
     s.back = 900;
     if (s.side === 'jp') {
       note('ENEMY SUBMARINE SUNK');

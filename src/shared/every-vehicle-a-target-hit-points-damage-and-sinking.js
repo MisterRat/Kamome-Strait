@@ -71,6 +71,7 @@ var VEH = (() => {
       if (s.k >= 1) {
         t.m.visible = false;
         t.sunk = true;
+        if (typeof WRECK !== 'undefined') WRECK.add(t.c.x, t.c.z, t.r * 2) /* her oil and wreckage stay where she went down, until a new mission */;
         sink.splice(i, 1);
       }
     }
