@@ -92,7 +92,7 @@
         return pts;
       };
       const yd = DH(tOf(56));
-      P.push(GX.plan(plan(49.5, 63, 1.55), 5.4 - yd, SIDE, yd - 0.05));
+      P.push(GX.plan(plan(49.5, 63, 1.55), 5.4 - yd + 0.05, SIDE, yd - 0.05)) /* up to the gun deck at 5.4 m (it stopped 5 cm short: the tower floated, the full smoke test of 2026-12-12) */;
       P.push(part(bx(M(62.5) - M(50), 0.02, 2.6), DECK, (M(50) + M(62.5)) / 2, 5.41, 0));
       P.push(GX.plan(plan(54.5, 62.6, 1.25), 6.9 - 5.4, SIDE, 5.4));
       P.push(part(bx(M(62) - M(55), 0.02, 2.1), DECK, (M(55) + M(62)) / 2, 6.91, 0));
