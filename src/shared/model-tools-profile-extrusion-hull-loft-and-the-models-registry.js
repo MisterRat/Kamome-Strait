@@ -12,6 +12,7 @@ const MODELS_WX = {
   ...Object.fromEntries(['jp-daihatsu', 'jp-lighter', 'jp-tug', 'jp-t14', 'jp-type2a', 'jp-type2tl', 'us-liberty', 'us-t2', 'us-lcm3', 'jp-ukuru', 'pac-canoe'].map((k) => [k, 'sea'])),
   ...Object.fromEntries(['us-roncador', 'jp-i58', 'us-fulton', 'us-an-aloe'].map((k) => [k, 'navy'])),
   'jp-g4m': 'chip',
+  'us-sbd5': 'air',
 };
 const MODELS = (() => {
   const R = {};

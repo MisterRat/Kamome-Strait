@@ -2779,7 +2779,7 @@ const SITES = [],
       }
       for (let i = 0; i < 6; i++) {
         const u = 0 + i * 22;
-        S.at(MODELS.get('us-quonset', 'std'), u, -100, YA, gy);
+        S.at(MODELS.get('us-quonset', i === 5 ? 'hospital' : 'std'), u, -100, YA, gy) /* the last the hospital: its red cross on the roof */;
         use(u - 8, u + 8, -108, -92);
       }
       for (let i = 0; i < 4; i++) S.at(MODELS.get('us-fuel-tank'), 112 + (i % 2) * 12, -40 - (i >> 1) * 12, YA, gy) /* diesel and gasoline */;
@@ -2810,6 +2810,19 @@ const SITES = [],
           S.at(MODELS.get('us-tent'), u, d, YA);
         }
       for (let i = 0; i < 2; i++) S.at(MODELS.get('us-quonset', 'std'), 215 + i * 24, -130, YA) /* the mess and the beer hall */;
+      /* the fleet recreation centre (the user's, 2026-12-13; PLAN_Roncador_SS-301 4.2): the beer garden beside the beer hall, and the
+         ball diamond on the islet beyond the camp (home plate at u 290, center field along the islet) */
+      {
+        const [bx0, bz0] = F.w(262, -133),
+          yb = Math.max(gy, WH(bx0, bz0));
+        flatD(F, 253, 271, -141, -125, yb, CORAL, 6);
+        S.at(MODELS.get('us-beer-garden'), 262, -133, YA, yb);
+        use(253, 271, -141, -125);
+        const [hx, hz] = F.w(290, -300),
+          yd = WH(hx, hz) /* the islet is level here (3.2 m): no pad, whose ground would be drawn over the field's own */;
+        S.at(MODELS.get('us-ball-diamond'), 290, -300, YA, yd);
+        use(270, 392, -372, -228);
+      }
       /* frames of the atoll's own places, in world terms (x east, z south) */
       const frameAt = (x, z, th) => {
         const Sx = Math.cos(th),
@@ -2862,6 +2875,11 @@ const SITES = [],
         S2.at(MODELS.get('us-quonset', 'std'), 0, 120, G.ryA);
         S2.at(MODELS.get('us-quonset', 'std'), -25, 120, G.ryA);
         S2.at(M.jeep(), 20, 60, G.ryA, y);
+        /* the Marines' dive bombers (the user's, 2026-12-13: aircraft on the coral strip): six SBD-5 Dauntlesses parked on the apron in
+           front of the hangar, noses to the strip, their numbers painted on; a fuel truck and their crews at work */
+        for (let i = 0; i < 6; i++) S2.at(MODELS.get('us-sbd5', { num: String(11 + i) }), -150 + i * 16, 36, G.ryS + Math.PI, y);
+        S2.at(M.fuelTruck(0x6b7350), -40, 52, G.ryA, y);
+        for (let i = 0; i < 4; i++) if (MODELS.has('crew')) S2.at(MODELS.get('crew', 'us', i % 2 ? 'work' : 'stand', i), -146 + i * 32, 30, G.ryS + i, y);
         S2.flush();
       }
     } else {

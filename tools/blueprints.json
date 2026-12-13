@@ -2639,5 +2639,36 @@
   "notes": [
    "The bow appliance: two horns over the stem with the net sheaves between their heads; the well deck forward, the house and bridge amidships, the pole mast and net boom, a short stack aft; one 3\"/50 forward."
   ]
+ },
+ {
+  "id": "us-sbd5",
+  "file": "US_SBD-5_Dauntless",
+  "title": "Douglas SBD-5 Dauntless (USMC, 1944-45): the dive bombers on Submarine Base Lockwood's coral strip",
+  "kind": "aircraft",
+  "game": "ss301",
+  "fwd": "+x",
+  "make": "return __bake(MODELS.get('us-sbd5', { num: '23' }));",
+  "type": "Douglas SBD-5 Dauntless",
+  "ref": [
+   [
+    "Length",
+    10.09,
+    "33 ft 1 1/4 in (SBD-5 Standard Aircraft Characteristics)"
+   ],
+   [
+    "Span",
+    12.66,
+    "41 ft 6 1/4 in (SAC)"
+   ],
+   [
+    "Height",
+    4.14,
+    "13 ft 7 in on its wheels, tail down (SAC); the box takes in the propeller's disc"
+   ]
+  ],
+  "notes": [
+   "The user's, 2026-12-13: aircraft on Submarine Base Lockwood's coral strip (Majuro's Marine SBDs, PLAN_Roncador_SS-301 4.2).",
+   "The 1944-45 tri-colour: Sea Blue above, Intermediate Blue on the sides and fin, white below; the insignia on the fuselage, the upper left and lower right wings; the perforated dive flaps; parked on its three wheels with the tail down."
+  ]
  }
 ]

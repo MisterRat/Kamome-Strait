@@ -65,6 +65,8 @@ shared/models-us-vehicles-cckw-willys-clarktor-bomb-trailer-power-cart.js
 shared/models-cargo-ships-type-2a-type-2tl-liberty-t2.js
 shared/models-ground-crews-usaaf-ijaaf-ijnas.js
 shared/models-us-airfield-buildings-butler-quonset-tower-psp.js
+shared/models-us-sbd-5-dauntless-dive-bomber.js
+shared/models-us-fleet-recreation-ball-diamond-and-beer-garden.js
 shared/models-japanese-waterfront-daihatsu-lighter-derrick-mole-godown.js
 shared/models-us-landing-craft-lcm-3.js
 shared/models-us-submarine-roncador-ss-301.js

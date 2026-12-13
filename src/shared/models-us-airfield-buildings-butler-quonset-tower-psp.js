@@ -132,6 +132,29 @@
       for (const z of E ? [-4.2, 4.2] : [-1.9, 1.9]) P.push(part(bx(0.06, 0.95, 0.8), 0x1e2a30, x + s * 0.03, E ? 2.4 : 1.55, z));
       P.push(part(bx(0.06, 0.4, 0.8), 0x3c3a2e, x + s * 0.03, E ? 5.2 : 2.6, 0));
     }
+    /* the hospital (kind 'hospital', Submarine Base Lockwood's: the user's, 2026-12-13): a red cross on a white square painted over the
+       roof's crown, seen from the air, and a small one over each door */
+    if (kind === 'hospital') {
+      const roof = (x0, x1, a0, a1, r, hex) => {
+        const row = (x) => {
+          const R = [];
+          for (let i = 0; i <= 8; i++) {
+            const a = a0 + ((a1 - a0) * i) / 8;
+            R.push([x, 0.1 + r * Math.cos(a), r * Math.sin(a)]);
+          }
+          return R;
+        };
+        return GX.grid([row(x0), row(x1)], hex);
+      };
+      const r0 = Rr + 0.09;
+      P.push(roof(-2.2, 2.2, -0.72, 0.72, r0, 0xeeeee8));
+      P.push(roof(-1.7, 1.7, -0.15, 0.15, r0 + 0.01, 0xb82a26), roof(-0.46, 0.46, -0.56, 0.56, r0 + 0.012, 0xb82a26));
+      for (const [x, fl] of [[Lq / 2, false], [-Lq / 2, true]]) {
+        const s = fl ? -1 : 1,
+          y = E ? 7.6 : 2.98;
+        P.push(part(bx(0.04, 0.5, 0.5), 0xeeeee8, x + s * 0.03, y, 0), part(bx(0.05, 0.36, 0.11), 0xb82a26, x + s * 0.04, y, 0), part(bx(0.05, 0.11, 0.36), 0xb82a26, x + s * 0.04, y, 0));
+      }
+    }
     return P;
   }, { name: 'Quonset hut' });
   /* steel-angle control tower: an open frame of four tapering angle-iron legs on concrete footings, girts at every 3 m and X-bracing on
