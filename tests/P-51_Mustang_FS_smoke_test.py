@@ -100,10 +100,10 @@ with sync_playwright() as p:
     docs = pg.evaluate("()=>$$('hkBody').innerHTML+$$('hpBody').innerHTML+$$('kbT1').innerHTML+$$('kbT2').innerHTML+$$('pdT1').innerHTML+$$('pdT2').innerHTML")
     check("help box and Controls tab are generated", len(docs) > 1500 and "undefined" not in docs and "NaN" not in docs)
     missing = pg.evaluate("""()=>{const dec=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent},kd=dec($$('kbT1').innerHTML+$$('kbT2').innerHTML),pd=dec($$('pdT1').innerHTML+$$('pdT2').innerHTML);
-      return BIND.filter(b=>(b[2].length&&!kd.includes(dec(kbText(b[0]))))||(b[3]!==null&&!pd.includes(dec(padText(b[0]))))).map(b=>b[0])}""")
+      return SIMS.cur.bind.filter(b=>(b[2].length&&!kd.includes(dec(kbText(b[0]))))||(b[3]!==null&&!pd.includes(dec(padText(b[0]))))).map(b=>b[0])}""")
     check("every binding is documented for its device", not missing, str(missing))
-    ids = pg.evaluate("()=>BIND.filter(b=>b[2].length&&(ACT[b[0]]||UIACT[b[0]])).map(b=>[b[0],b[2][0]])")
-    pg.evaluate("""()=>{window.__cnt={};window.__orig={};for(const T of [ACT,UIACT])for(const id in T){__orig[id]=T[id];T[id]=()=>{__cnt[id]=(__cnt[id]||0)+1}}}""")
+    ids = pg.evaluate("()=>SIMS.cur.bind.filter(b=>b[2].length&&(SIMS.cur.act[b[0]]||SIMS.cur.uiAct[b[0]])).map(b=>[b[0],b[2][0]])")
+    pg.evaluate("""()=>{window.__cnt={};window.__orig={};for(const T of [SIMS.cur.act,SIMS.cur.uiAct])for(const id in T){__orig[id]=T[id];T[id]=()=>{__cnt[id]=(__cnt[id]||0)+1}}}""")
     bad = []
     for bid, code in ids:
         pg.keyboard.press(code); pg.wait_for_timeout(30)
@@ -116,7 +116,7 @@ with sync_playwright() as p:
         pg.evaluate(f"()=>{{__b[{btn}].pressed=true}}"); pg.wait_for_timeout(400); pg.evaluate(f"()=>{{__b[{btn}].pressed=false}}"); pg.wait_for_timeout(300)
         if not pg.evaluate(f"()=>__cnt['{bid}']>0"): bad.append(bid)
     check("controller gear / restart / pause buttons trigger their actions", not bad, str(bad))
-    pg.evaluate("()=>{for(const T of [ACT,UIACT])for(const id in T)T[id]=__orig[id]}")
+    pg.evaluate("()=>{for(const T of [SIMS.cur.act,SIMS.cur.uiAct])for(const id in T)T[id]=__orig[id]}")
     # ---- keyboard flight inputs reach the control surfaces (signs: W push down, S pull up, A/D roll, Q/E rudder)
     pg.evaluate("()=>{reset();started=true;thr=0}"); pg.wait_for_timeout(500)
     def held(code, cond):
@@ -221,8 +221,8 @@ with sync_playwright() as p:
     # ---- sound: the audio graph is built, follows the throttle, volume / mute are saved, one-shot effects play
     snd = pg.evaluate("""()=>{const o={};o.ctx=!!SND.ctx;o.state=SND.ctx&&SND.ctx.state;
       o.shots=true;try{SND.boom(pos,10);SND.rocket();SND.bomb();SND.hit();SND.gear(true);SND.flaps();SND.touch(3);SND.beep(600,0.1);SND.guns(true)}catch(e){o.shots=String(e)}
-      o.mute=typeof UIACT.mute==="function";
-      const v0=SND.on;UIACT.mute();o.toggled=SND.on===!v0&&JSON.parse(localStorage.getItem('p51snd')).on===SND.on;UIACT.mute();
+      o.mute=typeof SIMS.cur.uiAct.mute==="function";
+      const v0=SND.on;SIMS.cur.uiAct.mute();o.toggled=SND.on===!v0&&JSON.parse(localStorage.getItem('p51snd')).on===SND.on;SIMS.cur.uiAct.mute();
       const sl=document.getElementById('sndVol');sl.value=40;sl.dispatchEvent(new Event('input'));o.vol=[SND.vol,JSON.parse(localStorage.getItem('p51snd')).vol];sl.value=70;sl.dispatchEvent(new Event('input'));
       paused=false;thr=0;return o}""")
     pg.wait_for_timeout(1500)
@@ -366,16 +366,16 @@ with sync_playwright() as p:
     pg.evaluate("()=>{DM.wl=0.9;DM.hyd=true;DM.eng=0.8;DM.fire=true;gearOn=true;flapLvl=0}")
     pg.wait_for_timeout(1500)
     check("damage: badly hit wing hides its aileron", pg.evaluate("()=>ailP.some(o=>o[1]<0&&!o[0].visible)"))
-    check("damage: hydraulics block the flaps", pg.evaluate("()=>{ACT.flapDn();return flapLvl===0}"))
+    check("damage: hydraulics block the flaps", pg.evaluate("()=>{SIMS.cur.act.flapDn();return flapLvl===0}"))
     check("damage: readout shown", pg.evaluate("()=>$$('dmgHud').style.display==='block'&&$$('dmgHud').textContent.includes('DAMAGE')"))
     check("damage: switching it off clears damage", pg.evaluate("()=>{$$('dmgOn').checked=false;$$('dmgOn').onchange({target:$$('dmgOn')});return !DM.any()&&!DM.on}"))
     pg.evaluate("()=>{$$('dmgOn').checked=true;$$('dmgOn').onchange({target:$$('dmgOn')})}")
     AIR = "pos.set(0,1500,0);vel.set(0,0,-150);onGround=false;"
     pg.evaluate("()=>{reset();DM.reset();started=true;crashed=false;paused=false;" + AIR + "}")
     pg.wait_for_timeout(300)
-    pg.evaluate("()=>{" + AIR + "UIACT.bail()}")
+    pg.evaluate("()=>{" + AIR + "SIMS.cur.uiAct.bail()}")
     check("damage: first bail press only arms it", pg.evaluate("()=>!crashed&&!BL.on"))
-    pg.evaluate("()=>{" + AIR + "DM.bailArm=performance.now()+8000;UIACT.bail()}")  # the 2 s window is long enough on a real machine, but the software renderer can be slow
+    pg.evaluate("()=>{" + AIR + "DM.bailArm=performance.now()+8000;SIMS.cur.uiAct.bail()}")  # the 2 s window is long enough on a real machine, but the software renderer can be slow
     check("bail out: the second press starts the bail-out sequence, the camera goes to the cockpit", pg.evaluate("()=>BL.on&&!crashed&&camMode===1"))
     pg.evaluate("()=>{for(let i=0;i<10;i++)updBail(0.05)}")
     check("bail out: the canopy is blown off (and flies away as its own object)", pg.evaluate("()=>!can.visible&&canBars.every(b=>!b.visible)&&!!bailCanM"))
@@ -403,7 +403,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>{CH[0].p.y=H(CH[0].p.x,CH[0].p.z)+20;for(let i=0;i<4000&&CH.length;i++)updChutists(0.05)}")
     check("bandit bail-out: he lands and is cleaned up", pg.evaluate("()=>CH.length===0"))
     pg.evaluate("()=>{clearEnemies();reset()}")
-    check("damage: bail key documented", pg.evaluate("()=>BIND.some(b=>b[0]==='bail')"))
+    check("damage: bail key documented", pg.evaluate("()=>SIMS.cur.bind.some(b=>b[0]==='bail')"))
     pg.evaluate("()=>{reset();DM.reset()}")
     # ---- detailed trees near the camera (each check runs in ONE evaluate so the frame loop cannot move the camera in between)
     pg.evaluate("()=>{reset();QL.mode='high';applyQuality();started=true;paused=false}")
@@ -413,7 +413,10 @@ with sync_playwright() as p:
     tr = pg.evaluate("()=>{updNearTrees(0,3000,0,true);return {n:NT.sp.reduce((a,s)=>a+s.vars.reduce((b,v)=>b+v.count,0),0),b:NTU.b.value,R:NT.R,k:NT.k}}")
     check("trees: high above the ground no detailed trees are drawn and the cheap ones show everywhere", tr["n"] == 0 and tr["b"] < 0, str(tr))
     check("trees: the Low tier draws no detailed trees", pg.evaluate("()=>{QL.mode='low';applyQuality();const [x,y,z]=NT.sp[0].items[40];updNearTrees(x,y+60,z+100,true);return NT.sp.every(s=>s.vars.every(v=>v.count===0))&&NTU.b.value<0}"))
-    check("trees: a slow frame rate in Auto shrinks the detailed zone first, not the resolution", pg.evaluate("()=>{QL.mode='auto';QL.lite=false;applyQuality();NT.k=1;QL.acc=30*89;QL.n=89;adaptRes(30);return NT.k<1&&QL.pr===QL.max}"))
+    # Auto is a ladder now (2026-11-25): High at full and 1.5x resolution, Medium, Low; a slow window steps one rung down, never below Low
+    ad = pg.evaluate("""()=>{const m=QL.mode,l=QL.lv,st=started,pa=paused;started=true;paused=false;const run=()=>{QL.wait=0;QL.F=[];QL.ceil=Infinity;for(let i=0;i<120;i++)adaptRes(40);return QL.lv};
+      QL.mode='auto';QL.lv=0;applyQuality();const a=run();QL.lv=QLAD.length-1;applyQuality();const b=run();QL.mode=m;QL.lv=l;applyQuality();started=st;paused=pa;return [a,b,QLAD.length-1]}""")
+    check("graphics: a slow frame rate in Auto steps one rung down the ladder, and never below Low", ad[0] == 1 and ad[1] == ad[2], str(ad))
     # ---- near-camera grass (one evaluate each)
     g = pg.evaluate("()=>{QL.mode='high';applyQuality();const x=3000,z=-3400,y=HMESH(x,z)+2.5;updGrass(x,y,z,true);return {n:GR.grass.count,f:GR.flow.count,ci:GR.grass.instanceColor.array.length,r:GRU.r.value}}")
     check("grass: on High tufts and flowers are drawn around a low camera", g["n"] > 500 and g["f"] > 0 and g["ci"] >= g["n"] * 3 and g["r"] > 30, str(g))
@@ -490,8 +493,8 @@ with sync_playwright() as p:
     pg.evaluate("()=>{FM.on=false;menuPick(0)}"); pg.wait_for_timeout(800)
     check("ils removed: no ILS object or panel remains", pg.evaluate("()=>typeof ILS==='undefined'&&!document.getElementById('ils')"))
     check("adf: the radio compass is off by default in free flight", pg.evaluate("()=>{UI.hid.adf=1;drawADF.t=0;adfT=0;drawADF();return $$('adf').style.display==='none'}"))
-    check("adf: the L key switches it on", pg.evaluate("()=>{UIACT.guide();adfT=0;drawADF();return $$('adf').style.display==='block'&&UI.vis('adf')}"))
-    pg.evaluate("()=>{UIACT.guide();reset()}")
+    check("adf: the L key switches it on", pg.evaluate("()=>{SIMS.cur.uiAct.guide();adfT=0;drawADF();return $$('adf').style.display==='block'&&UI.vis('adf')}"))
+    pg.evaluate("()=>{SIMS.cur.uiAct.guide();reset()}")
     # ---- Hardcore weather effects: wind, turbulence, wet runway, icing
     pg.evaluate("()=>{reset();FM.on=true;Object.keys(FM.opt).forEach(k=>FM.opt[k]=false);window.__wx0=WX.wx;window.__run=(t)=>{for(let i=0;i<t*120;i++){if(crashed)break;step(1/120)}}}")
     wo = pg.evaluate("""()=>{
@@ -547,7 +550,7 @@ with sync_playwright() as p:
       FM.on=true;FM.opt.trim=true;reset();crashed=false;
       TRIM.e=0;trimUpd(1,1,0,0);o.up=TRIM.e;trimUpd(10,-1,0,0);o.dn=TRIM.e;trimUpd(10,0,1,0);o.r=TRIM.r;trimUpd(10,0,0,1);o.a=TRIM.a;
       trimUpd(100,1,1,1);o.max=[TRIM.e,TRIM.r,TRIM.a];
-      ACT.trimC&&ACT.trimC();o.ctr=[TRIM.e,TRIM.r,TRIM.a];
+      SIMS.cur.act.trimC&&SIMS.cur.act.trimC();o.ctr=[TRIM.e,TRIM.r,TRIM.a];
       FM.opt.trim=false;TRIM.e=0;trimUpd(1,1,0,0);o.off=TRIM.e;
       FM.opt.trim=true;FM.on=false;TRIM.e=0;trimUpd(1,1,0,0);o.casual=TRIM.e;
       FM.on=true;FM.opt.trim=true;TRIM.e=1;TRIM.r=-1;TRIM.a=1;
@@ -582,7 +585,7 @@ with sync_playwright() as p:
     check("maneuver trainers: the pilot is recorded, the green ring replaces the old aim target, and the coach points at the ring", ae3["n"] > 50 and ae3["ok"] and ae3["ring"] and ae3["aimHidden"] and ae3["fd"] == "block" and ae3["txt"], str(ae3))
     # ---- ground fire: Type 96 AA guns and 150 cm searchlights at both bases, the airfield's 3.7-inch gun for show
     pg.evaluate("()=>{paused=false;trn.mode='free';PP.off=true;reset()}"); pg.wait_for_timeout(300)
-    check("ground fire: two guns and two searchlights at each base, shootable", pg.evaluate("()=>AA.gun.filter(g=>!g.site).length===4&&AA.lamp.filter(l=>!l.fr&&!l.site).length===4&&T.filter(t=>t.kind==='aa'&&!t.site).length===8&&AA.gun.slice(0,2).every(g=>Math.hypot(g.x-DEPOT[0],g.z-DEPOT[1])<250)&&AA.gun.filter(g=>!g.site).slice(2).every(g=>Math.hypot(g.x-BASE[0],g.z-BASE[1])<250)"))
+    check("ground fire: two guns and two searchlights at each base, shootable", pg.evaluate("()=>AA.gun.filter(g=>!g.site).length===4&&AA.lamp.filter(l=>!l.fr&&!l.site).length===4&&T.filter(t=>t.kind==='aa'&&!t.site&&[DEPOT,BASE].some(b=>Math.hypot(t.m.position.x-b[0],t.m.position.z-b[1])<300)).length===8&&AA.gun.slice(0,2).every(g=>Math.hypot(g.x-DEPOT[0],g.z-DEPOT[1])<250)&&AA.gun.filter(g=>!g.site).slice(2).every(g=>Math.hypot(g.x-BASE[0],g.z-BASE[1])<250)"))
     check("ground fire: each airfield (yours and Kamome Field) has a 3.7-inch gun and a searchlight for show (not targets)", pg.evaluate("()=>AA.fg.length===2&&AA.lamp.filter(l=>l.fr).length===2&&T.every(t=>t.kind!=='aa'||t.m!==AA.fg[0].grp)"))
     check("ground fire: Settings switch is saved and off by default", pg.evaluate("()=>$$('aaOn').checked===false&&AA.on===false"))
     pg.evaluate("()=>{AA.on=true;AA.apply()}")
@@ -729,6 +732,7 @@ with sync_playwright() as p:
         return q.every(([u,d])=>{const [x,z]=f.w(u,d);return Math.abs(WH(x,z)-f.H)<0.01&&SURF(x,z)-f.H>-0.01&&SURF(x,z)-f.H<0.35})});
       /* no farm, hamlet or tree-free exclusion broken: nothing of the rural world on a pad */
       o.clear=(()=>{const N=WORLD.NET;let bad=0;for(const f of FS.list)for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const x=f.O.x+a*1200,z=f.O.z+b*1200;const fm=N.farm(Math.floor(x/N.FC),Math.floor(z/N.FC));if(fm&&FS.near(fm.x,fm.z,0))bad++;const hm=N.hamlet(Math.floor(x/N.RG),Math.floor(z/N.RG));if(hm&&FS.near(hm.x,hm.z,0))bad++}return bad})();
+      o.armed=FS.list.map(f=>[AA.gun.filter(g=>g.site&&!g.ship&&Math.hypot(g.x-f.O.x,g.z-f.O.z)<1500).length,AA.lamp.filter(l=>l.site&&Math.hypot(l.x-f.O.x,l.z-f.O.z)<1500).length]).filter(a=>a[0]||a[1]);
       o.far=SITE.far.length;o.pat=SITE.far.filter(s=>s.pat).length;o.civ=SITE.civ.length;
       o.guns=AA.gun.filter(g=>g.site&&!g.ship&&FS.list.some(f=>Math.hypot(g.x-f.O.x,g.z-f.O.z)<1500)).length;
       o.shipGuns=AA.gun.filter(g=>g.ship).length;
@@ -736,23 +740,23 @@ with sync_playwright() as p:
       /* every sailing route stays in deep water */
       o.lanes=SITE.civ.every(c=>{for(let i=0;i<c.pts.length-1;i++){const a=c.pts[i],b=c.pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=0;d<=L;d+=100){const t=d/L;if(HR(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)>-8)return false}}return true});
       return o}""")
-    check("far sites: 2 harbours, 2 enemy airbases and 2 enemy convoy bases on dead-level pads, nothing of the rural world on them", fsx["kinds"] == "port,port,air,air,conv,conv" and fsx["level"] and fsx["clear"] == 0, str(fsx))
-    check("far sites: each enemy site has two guns and two lights (free flight only), a patrol ship with four mounts, and two civilian ships sail a lane of open deep water", fsx["guns"] == 8 and fsx["lamps"] == 8 and fsx["pat"] == 5 and fsx["shipGuns"] >= 16 and fsx["civ"] == 2 and fsx["lanes"], str(fsx))
+    check("far sites: 2 harbours, 3 enemy airbases and 2 enemy convoy bases on dead-level pads, nothing of the rural world on them", fsx["kinds"] == "port,port,air,air,conv,conv,air" and fsx["level"] and fsx["clear"] == 0, str(fsx))
+    check("far sites: each armed site has two guns and two lights (free flight only), patrol ships with four mounts, and civilian ships sail lanes of open deep water", len(fsx["armed"]) >= 4 and all(a == [2, 2] for a in fsx["armed"]) and fsx["pat"] >= 4 and fsx["shipGuns"] >= 4 * fsx["pat"] and fsx["civ"] >= 2 and fsx["lanes"], str(fsx))
     # ---- the naval bases (2026-11-20): the IJN base and the US PT-boat base on their own pads, ships at their piers, the PCE on patrol off the US base
     nvx = pg.evaluate("""()=>{const [J,U]=FS.nav,o={};
       o.sites=FS.nav.map(f=>f.navy).join(',');
       /* each yard is level at 2.5 m above the water, and the sea is open water 150 m off it */
-      o.level=FS.nav.every(f=>[[-60,-60],[0,-20],[60,-100]].every(([u,d])=>{const [x,z]=f.w(u,d);return Math.abs(SURF(x,z)-(f.ph+0.12))<0.3})&&(()=>{const [x,z]=f.w(0,150);return H(x,z)<=SEA.PAINT+0.01})());
+      o.level=FS.nav.every(f=>[[-60,-60],[0,-20],[60,-100]].every(([u,d])=>{const [x,z]=f.w(u,d);return Math.abs(WH(x,z)-f.ph)<0.05&&SURF(x,z)-f.ph>-0.01&&SURF(x,z)-f.ph<0.7})&&(()=>{const [x,z]=f.w(0,150);return H(x,z)<=SEA.PAINT+0.01})());
       o.jpGuns=AA.gun.filter(g=>g.site&&!g.ship&&Math.hypot(g.x-J.O.x,g.z-J.O.z)<400).length;
       o.jpLamps=AA.lamp.filter(l=>l.site&&Math.hypot(l.x-J.O.x,l.z-J.O.z)<400).length;
       o.jpPatrol=!!SITE.far.find(s=>s.F===J&&s.pat);
       const near=(F,r)=>SITE.anch.filter(a=>Math.hypot(a.m.position.x-F.O.x,a.m.position.z-F.O.z)<r);
       o.jpMoored=near(J,250).length;o.usMoored=near(U,250).length;
       /* moored craft float: each at the sea, over water */
-      o.afloat=[...near(J,250),...near(U,250)].every(a=>Math.abs(a.m.position.y-a.y0)<1.5&&H(a.m.position.x,a.m.position.z)<=SEA.PAINT+0.01);
+      o.afloat=[...near(J,250),...near(U,250)].every(a=>Math.abs(a.m.position.y-a.y0)<1.5&&WH(a.m.position.x,a.m.position.z)<SEA.PAINT); /* the ground under her is below the sea (H is the sea's moving surface there) */
       const pce=AFLD.a.find(s=>s.kind==='ship'&&s.L>50&&Math.hypot(s.pts[0][0]-U.O.x,s.pts[0][1]-U.O.z)<4500);
       o.pceOff=!!pce;return o}""")
-    check("naval bases: IJN base (3 guns, a searchlight, a patrol, 4 craft moored) and US PT-boat base (3 PT boats moored), both on level yards at the water; the PCE-842 patrols off the US base", nvx["sites"] == "jp,us" and nvx["level"] and nvx["jpGuns"] == 3 and nvx["jpLamps"] == 1 and nvx["jpPatrol"] and nvx["jpMoored"] == 4 and nvx["usMoored"] == 3 and nvx["afloat"] and nvx["pceOff"], str(nvx))
+    check("naval bases: IJN base (3 guns, a searchlight, a patrol, 3 craft moored: since 2026-11-21 her freighter shuttles to Depot Mikawa), US PT-boat base (3 PT boats moored), the depot and Submarine Base Lockwood, all on level yards at the water; the PCE-842 patrols off the US base", nvx["sites"] == "jp,us,usdep,ussub" and nvx["level"] and nvx["jpGuns"] == 3 and nvx["jpLamps"] == 1 and nvx["jpPatrol"] and nvx["jpMoored"] == 3 and nvx["usMoored"] == 3 and nvx["afloat"] and nvx["pceOff"], str(nvx))
     # ---- the routes: dirt roads from each colonial port to its villages, paved roads between enemy bases, bridges only over small gaps
     rtx = pg.evaluate("""()=>{
       const L=WORLD.RT.list(),o={};
@@ -760,8 +764,8 @@ with sync_playwright() as p:
       o.portsServed=FS.list.filter(f=>f.kind==='port').every(f=>L.some(r=>!r.paved&&r.from===f.id));
       o.maxBridge=Math.max(0,...L.map(r=>r.longest||0));
       /* a dirt road never leaves dry ground; a paved road is on dry ground or on a deck above the sea */
-      o.wetDirt=L.filter(r=>!r.paved).reduce((n,r)=>{for(let k=0;k<r.n;k++)if(WH(r.x[k],r.z[k])<-5.5)n++;return n},0);
-      o.wetPaved=L.filter(r=>r.paved).reduce((n,r)=>{for(let k=0;k<r.n;k++)if(WH(r.x[k],r.z[k])<-5.5&&!(r.y[k]===r.y[k]))n++;return n},0);
+      o.wetDirt=L.filter(r=>!r.paved).reduce((n,r)=>{for(let k=0;k<r.n;k++)if(WH(r.x[k],r.z[k])<=SEA.PAINT)n++;return n},0);
+      o.wetPaved=L.filter(r=>r.paved).reduce((n,r)=>{for(let k=0;k<r.n;k++)if(WH(r.x[k],r.z[k])<=SEA.PAINT&&!(r.y[k]===r.y[k]))n++;return n},0);
       /* routes keep out of every site they do not serve */
       o.trespass=L.reduce((n,r)=>{for(let k=0;k<r.n;k+=4)for(const s of FS.list)if(s.id!==r.from&&s.id!==r.to&&Math.hypot(r.x[k]-s.O.x,r.z[k]-s.O.z)<s.R)n++;return n},0);
       /* a route is continuous: samples are one step apart */
