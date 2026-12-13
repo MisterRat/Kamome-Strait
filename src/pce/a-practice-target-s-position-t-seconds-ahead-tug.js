@@ -35,24 +35,10 @@ function gunRings() {
       !orbitOn &&
       !SCAM.on
     ); /* the manned gun's own rings (Settings > Sight rings) */
-  if (!on) {
-    if (c.dataset.on) {
-      c.getContext('2d').clearRect(0, 0, c.width, c.height);
-      delete c.dataset.on;
-    }
-    return;
-  }
-  c.dataset.on = 1;
-  if (c.width !== innerWidth || c.height !== innerHeight) {
-    c.width = innerWidth;
-    c.height = innerHeight;
-  }
-  const g = c.getContext('2d'),
-    W = c.width,
-    H = c.height,
+  if (!on) return RINGS.off(c);
+  const { g, W, H, rd } = RINGS.canvas(c) /* the shared rings: the canvas, the look, the steadying */,
     L = [],
     zero = GUN.V[1].set(0, 0, 0);
-  g.clearRect(0, 0, W, H);
   if (PT.on)
     for (const t of PT.L)
       if (t.kind === 'raft' || t.kind === 'sled' || (t.kind === 'sleeve' && !(t.gone > 0))) L.push([t.p, t.kind === 'raft' || !t.v ? zero : t.v, ptAt(t), t.m.children.find((c) => c.userData.ptRing)]);
@@ -65,21 +51,12 @@ function gunRings() {
       now = performance.now() / 1000;
     for (const t of T) {
       if (t.dead || t.side === 'us' || !(t.kind === 'aa' || (t.type === 'ship' && t.kind !== 'civ')) || !t.m.visible) continue;
-      const p = t.ringP || (t.ringP = new V()),
-        v = t.ringV || (t.ringV = new V());
+      const p = t.ringP || (t.ringP = new V());
       /* steadied (the 3"/50's ring jittered on the warships): the aim point held at her waterline, not riding her pitch and heave, and
          her speed measured over the frames and smoothed, level (a frame-to-frame speed from a bobbing hull swung the lead about) */
       p.copy(t.c);
       p.y = t.kind === 'aa' ? t.c.y + 1.5 : SEA.Y + 2;
-      if (t.ringT && now - t.ringT < 0.5 && now > t.ringT) {
-        const k = Math.min(1, (now - t.ringT) * 1.5),
-          dt = now - t.ringT;
-        v.x += ((p.x - t.ringL.x) / dt - v.x) * k;
-        v.z += ((p.z - t.ringL.z) / dt - v.z) * k;
-        v.y = 0;
-      } else v.set(0, 0, 0);
-      (t.ringL || (t.ringL = new V())).copy(p);
-      t.ringT = now;
+      const v = RINGS.steady(t, p, now, 1.5, 0);
       if (p.distanceTo(cam.position) <= reach) L.push([p, v]);
     }
   }
@@ -87,12 +64,7 @@ function gunRings() {
      4,000 yd; the 3"/50 its full range, 14,590 yd (13,340 m). Beyond it no sight ring: only a grey ring on the target itself (the user's,
      2026-11-21) */
   const effR = G.id === '20' ? 914 : G.id === '40' ? 3650 : 13340,
-    q = new V(),
-    rd = Math.min(W, H) * 0.028;
-  g.lineWidth = 2.5;
-  g.strokeStyle = 'rgba(255,170,40,0.95)';
-  g.font = 'bold ' + Math.round(H * 0.018) + 'px monospace';
-  g.textAlign = 'center';
+    q = new V();
   const now = performance.now() / 1000,
     drawn = [];
   for (const [tp, tv, at, mark] of L) {
@@ -123,20 +95,6 @@ function gunRings() {
       if (se) d.applyAxisAngle(GUN.V[2].set(d.x, 0, d.z).cross(GUN.V[0].set(0, 1, 0)).normalize(), -se);
       q.copy(cam.position).add(d);
     }
-    const v = q.project(cam);
-    if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) continue;
-    const x = ((v.x + 1) / 2) * W,
-      y = ((1 - v.y) / 2) * H;
-    /* targets close together (boats rafted at a mole, a gun pit and its searchlight): one ring, not a stack of them */
-    if (drawn.some(([x0, y0, o0]) => o0 === out && Math.hypot(x - x0, y - y0) < rd * 1.2)) continue;
-    drawn.push([x, y, out]);
-    g.strokeStyle = out ? 'rgba(190,190,190,0.85)' : 'rgba(255,170,40,0.95)'; /* grey: out of the gun's range */
-    g.beginPath();
-    g.arc(x, y, rd, 0, Math.PI * 2);
-    g.moveTo(x - rd * 0.25, y);
-    g.lineTo(x + rd * 0.25, y);
-    g.moveTo(x, y - rd * 0.25);
-    g.lineTo(x, y + rd * 0.25);
-    g.stroke();
+    RINGS.put(g, W, H, q, out, drawn, rd);
   }
 }

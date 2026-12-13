@@ -64,6 +64,7 @@ function subGunStep(h) {
   /* the pointer and trainer lay it where the view looks, at the hand wheels' rates (about 10 degrees a second training, 8 elevating;
      game mode half as fast again); the elevation is the range's from the table, with the pointer's own correction */
   if (want) {
+    sgunAutoRange() /* game mode: the sight-setter ranges the target on the pointer's line (the sight rings piece) */;
     const v = STATION.view(),
       k = FM.on ? 1 : 1.5,
       trT = Math.atan2(Math.sin((v.yaw || 0) - viewYaw), Math.cos((v.yaw || 0) - viewYaw)),

@@ -103,9 +103,9 @@ SIMS.add({
   stationTake: (n) => (orbReset(), n && (SWALK.to = null)),
   stationBlock: (n) => (n === 1 && subUnder() ? 'THE BRIDGE IS UNDER WATER' : SUBIN.STN[n] ? swalkBlock(n) : 'STATION ' + n + ' COMES IN A LATER PHASE'),
   hud: () => subHud(),
-  hudLate: () => (subPanel(), scopeOverlay(), saaOverlay(), subHelpBox(), subTouch()),
+  hudLate: () => (subPanel(), scopeOverlay(), saaOverlay(), sringHud() /* the sight rings */, subHelpBox(), subTouch()),
   helpBody: () => ((SUBH.ctx = ''), subHelpBox()),
-  hcKeys: ['dive', 'battery', 'walk'],
+  hcKeys: ['dive', 'battery', 'walk', 'range', 'rings'] /* range and rings: the guns', as the PCE's (the sight rings piece) */,
   struck: (p) => !!SUB.s && SUBP.d < 6 && SUBS.capsule(SUB.s, p) <= 0 /* a torpedo runs shallow: deep she is under it */,
   /* an enemy torpedo (I-58's Type 95, a T-14's Type 91) has struck her: a fleet boat seldom lived through one */
   torpedoed: () => {
@@ -271,6 +271,9 @@ SIMS.add({
     { id: 'adf', label: '', sel: '#adf', g: 'Instruments', sc: 'none' },
     { id: 'coach', label: '', sel: '#coach', g: 'Instruments', sc: 'none' },
     { id: 'tq', label: '', sel: '#tq', g: 'Instruments', sc: 'none' },
+    { id: 'ring5in25', label: 'The 5-inch gun', g: 'Sight rings' } /* the sight rings piece: one switch per in-game gun, as the PCE's */,
+    { id: 'ring40s', label: '40 mm', g: 'Sight rings' },
+    { id: 'ring20', label: '20 mm', g: 'Sight rings' },
     { id: 'obj', label: 'Objective marker (where to go next)', g: 'Aids' } /* the shared marker: her next place (the objective marker piece) */,
     { id: 'bandit', label: '', sel: '#bd,#bdt,#lead', g: 'Aids', sc: 'none' },
     { id: 'cross', label: '', sel: '#cross', g: 'Aids', sc: 'none' },
