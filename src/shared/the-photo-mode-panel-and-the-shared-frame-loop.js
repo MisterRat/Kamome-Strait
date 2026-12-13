@@ -189,6 +189,7 @@ function frame(now) {
   R_.hud(dt);
   drawMinimap();
   R_.hudLate(dt);
+  objHud() /* where to go next (the role's goal) */;
   audioUpd();
   R_.preRender();
   fogCut();

@@ -271,6 +271,7 @@ SIMS.add({
     { id: 'adf', label: '', sel: '#adf', g: 'Instruments', sc: 'none' },
     { id: 'coach', label: '', sel: '#coach', g: 'Instruments', sc: 'none' },
     { id: 'tq', label: '', sel: '#tq', g: 'Instruments', sc: 'none' },
+    { id: 'obj', label: 'Objective marker (where to go next)', g: 'Aids' } /* the shared marker: her next place (the objective marker piece) */,
     { id: 'bandit', label: '', sel: '#bd,#bdt,#lead', g: 'Aids', sc: 'none' },
     { id: 'cross', label: '', sel: '#cross', g: 'Aids', sc: 'none' },
     { id: 'rkring', label: '', sel: '#rkip', g: 'Aids', sc: 'none' },

@@ -25,6 +25,7 @@
      near()             the camera's near plane in first person
      shake()            camera shake in metres this frame
      hudEarly(dt), hud(dt), hudLate(dt)   its screen: before the shared clouds/world/weather updates, after them, after the minimap
+     goal()             where the player is to go next, for the shared objective marker: [x, z, NAME, y] or null (no marker)
      preRender()        last changes before the frame is drawn (the PCE's sealed engine room)
    and, outside the frame loop:
      resetBegin()       first thing in a reset: its own weapons and systems back to the start
@@ -112,6 +113,7 @@ const SIMS = {
     hudEarly: () => {},
     hud: () => {},
     hudLate: () => {},
+    goal: () => null,
     preRender: () => {},
     resetBegin: () => {},
     spawn: () => {},

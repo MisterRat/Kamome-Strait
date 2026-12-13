@@ -198,7 +198,7 @@ SIMS.add({
   canBail: true,
   bail: () => (TDMG.bailT = IPH.t, tdBail()) /* the pause menu's Bail out: at once */,
   shake: () => (TDMG ? TDMG.shake : 0),
-  hudLate: (dt) => (gsightHud(), ringHud() /* the sight rings */, objHud() /* the objective marker */, tankHudLate(), cmdHud(dt), tankHelpBox(), MOB && updTouchUI() /* the touch controls (the shared glue, then the tank's labels) */),
+  hudLate: (dt) => (gsightHud(), ringHud() /* the sight rings */, tankHudLate(), cmdHud(dt), tankHelpBox(), MOB && updTouchUI() /* the touch controls (the shared glue, then the tank's labels) */),
   /* the camera's field of view: in first person the station's (the eye's hint: a sight's, the periscope's, the compartment's), else 65 */
   view: (dt, f) => {
     const want = !PHOTO.on && !ROAM.on && camMode == 1 && !orbitOn && f ? f : 65;
