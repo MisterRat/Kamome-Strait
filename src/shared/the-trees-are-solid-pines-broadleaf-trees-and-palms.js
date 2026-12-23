@@ -189,7 +189,7 @@ const TFELL = (() => {
             for (let i = 0; i < n; i++) {
               const dx = A[i * 16 + 12] - x,
                 dz = A[i * 16 + 14] - z;
-              if (dx * dx + dz * dz < R2) emit('palm' + id + ':' + i, tree(im.geometry, A, i * 16));
+              if (dx * dx + dz * dz < R2) emit('palm' + id + ':' + i, tree(GEO.palm, A, i * 16));
             }
           }
       },

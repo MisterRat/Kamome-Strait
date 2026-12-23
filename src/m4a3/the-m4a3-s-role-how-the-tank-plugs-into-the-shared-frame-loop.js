@@ -426,13 +426,14 @@ function tankHudLate() {
       st = [DRV.shift > 0 ? 'SHIFTING' : '', DRV.slip ? '<span style="color:#ffd27a">SLIPPING</span>' : '', DRV.clutch > 0.5 ? 'CLUTCH' : '', DRV.park && Math.abs(DRV.v) < 0.1 ? 'PARKED' : ''].filter(Boolean).join(' &middot; ');
     const sn = camMode == 1 && STATION.view() ? STATION.view().name : 'CHASE VIEW',
       top = `<span style="letter-spacing:.06em;font-weight:600">${sn}</span><br>` /* the top line: where the player is */;
-    r.innerHTML = top + (MOB
+    let html = top + (MOB
       ? `<b>${kmh}</b> km/h &nbsp;<b>${G}</b> &nbsp;HDG <b>${String(hd).padStart(3, '0')}</b>&deg;${st ? '<br>' + st : ''}`
       : `SPEED <b>${kmh}</b> km/h<br>GEAR <b>${G}</b>${st ? ' &middot; ' + st : ''}<br>ENGINE <b>${eng}</b><br>HEADING <b>${String(hd).padStart(3, '0')}</b>&deg;`);
     const d = tdText();
-    if (d) r.innerHTML += '<br>' + d.replace(/^ &middot; /, '');
+    if (d) html += '<br>' + d.replace(/^ &middot; /, '');
     const w = sarmText();
-    if (w) r.innerHTML += '<br>' + w /* the weapon in hand, head out */;
+    if (w) html += '<br>' + w /* the weapon in hand, head out */;
+    setHTML(r, html);
     /* the screen's big notes (#kill) never over the readout, however tall it is */
     const k = document.getElementById('kill');
     if (k && !MOB && getComputedStyle(k).display !== 'none') {

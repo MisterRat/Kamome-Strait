@@ -26,7 +26,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 /* the readout at the foot fits between the controls box (bottom left) and the interphone strip (bottom right), centred in the gap and
    wrapping if it must, so the three never overlap (the user's, 2026-12-05) */
-function gsightFit(b) {
+function gsightFit(b, fresh) {
   if (MOB) return;
   const vis = (e) => e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0 /* fixed boxes have no offsetParent */,
     W = innerWidth,
@@ -34,6 +34,10 @@ function gsightFit(b) {
     l = vis(h) ? h.getBoundingClientRect().right + 12 : 12,
     r = vis(IPH.el) && IPH.el.innerHTML ? IPH.el.getBoundingClientRect().left - 12 : W - 12,
     gap = Math.max(200, r - l);
+  /* the same text in the same gap: it lies where it should already (measuring it again makes the browser lay the page out each frame) */
+  if (!fresh && b._l === l && b._gap === gap) return;
+  b._l = l;
+  b._gap = gap;
   b.style.transform = 'none';
   b.style.boxSizing = 'border-box' /* the width with its padding */;
   b.style.whiteSpace = 'nowrap';
@@ -78,7 +82,7 @@ function gsightHud() {
   if (TANK.tur) TANK.tur.material.visible = TANK.gun.material.visible = !v && !ldrHere();
   const showBox = v || (camMode == 1 && STATION.stn === 3 && !PHOTO.on);
   GSIGHT.box.style.display = showBox && started && !paused ? '' : 'none';
-  if (showBox && started && !paused) (GSIGHT.box.innerHTML = gsightText()), gsightFit(GSIGHT.box);
+  if (showBox && started && !paused) gsightFit(GSIGHT.box, setHTML(GSIGHT.box, gsightText()));
   if (!v) return;
   const W = innerWidth,
     H = innerHeight;

@@ -1921,7 +1921,10 @@ nearRoads(h.x, h.z);
         fx = -m[8],
         fy = -m[9],
         fz = -m[10],
-        lim = scene.fog.far + 900;
+        lim = scene.fog.far + 900,
+        ek = TLOD.eff(),
+        up = Math.max(0, m[13] - 800);
+      TLOD.home();
       for (const c of CH) {
         if (c.st !== 2) continue;
         const hx = (c.x1 - c.x0) / 2,
@@ -1939,6 +1942,11 @@ nearRoads(h.x, h.z);
           c.vis = vis;
           c.mesh.visible = vis;
           for (const k in c.it.TR) c.it.TR[k].im.visible = vis;
+        }
+        if (vis) {
+          /* its trees in fewer triangles the further off it lies (TLOD) */
+          const d = Math.hypot(W.near(c, m[12], m[14]), up) * ek;
+          for (const k in c.it.TR) if (c.it.TR[k].on) TLOD.set(c.it.TR[k].im, k, d);
         }
       }
     },

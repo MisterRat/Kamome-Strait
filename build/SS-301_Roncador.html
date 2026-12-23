@@ -470,13 +470,84 @@ var RAPIER = (function () {
 /* $$(id): the page's elements by id, looked up once and remembered */
 const _el = {},
   $$ = (id) => _el[id] || (_el[id] = document.getElementById(id));
+/* setHTML(e, html): an element's contents, written only when they differ from what this last wrote there: the same text put in again every
+   frame made the browser take the element apart and lay the page out again for nothing. Returns true if it wrote. (An element written this
+   way is written only this way.) */
+const setHTML = (e, html) => {
+  if (e._html === html) return false;
+  e.innerHTML = e._html = html;
+  return true;
+};
 /* Error handling: nothing in this file is allowed to fail silently.
    store.get / store.set - saved settings (localStorage). Blocked storage (private window, cleared site data) is expected and
                            tolerated; corrupt saved data is reported and ignored.
    logWarn(what, e)      - optional browser features (wake lock, vibration, fullscreen, audio...): a failure is logged, never fatal. */
+/* ---------- matrices made again only when a thing has moved ----------
+   three.js composes the matrix of every object that has matrixAutoUpdate on, and multiplies it into the world, every frame, moved or
+   not: some 2,000 objects a frame here, most of them standing still (parked aircraft's parts, moored boats' fittings, idle crews).
+   Here each object keeps the place, turn and size its matrix was last made from. If all ten numbers are the same nothing is made, and
+   its children are left alone too unless they have moved themselves. The matrices come out the same to the last bit.
+   What else makes one afresh: updateMatrix() called by hand (always composes, as before); being hung on a parent (add, attach). An
+   object whose .matrix is written directly must have matrixAutoUpdate off, as three.js itself asks. */
+{
+  const P = THREE.Object3D.prototype,
+    add0 = P.add;
+  /* has o moved since its matrix was made? If so its numbers are noted */
+  const moved = (o) => {
+    const p = o.position,
+      q = o.quaternion,
+      s = o.scale;
+    let c = o._made;
+    if (c === undefined) c = o._made = new Float64Array(10).fill(NaN);
+    else if (c[0] === p.x && c[1] === p.y && c[2] === p.z && c[3] === q._x && c[4] === q._y && c[5] === q._z && c[6] === q._w && c[7] === s.x && c[8] === s.y && c[9] === s.z) return false;
+    c[0] = p.x;
+    c[1] = p.y;
+    c[2] = p.z;
+    c[3] = q._x;
+    c[4] = q._y;
+    c[5] = q._z;
+    c[6] = q._w;
+    c[7] = s.x;
+    c[8] = s.y;
+    c[9] = s.z;
+    return true;
+  };
+  const make = (o) => {
+    if (moved(o)) (o.matrix.compose(o.position, o.quaternion, o.scale), (o.matrixWorldNeedsUpdate = true));
+  };
+  P.updateMatrix = function () {
+    moved(this);
+    this.matrix.compose(this.position, this.quaternion, this.scale);
+    this.matrixWorldNeedsUpdate = true;
+  };
+  P.updateMatrixWorld = function (force) {
+    if (this.matrixAutoUpdate) this.updateMatrix === P.updateMatrix ? make(this) : this.updateMatrix();
+    if (this.matrixWorldNeedsUpdate || force) {
+      if (this.parent === null) this.matrixWorld.copy(this.matrix);
+      else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix);
+      this.matrixWorldNeedsUpdate = false;
+      force = true;
+    }
+    const ch = this.children;
+    for (let i = 0, n = ch.length; i < n; i++) ch[i].updateMatrixWorld(force);
+  };
+  P.updateWorldMatrix = function (up, down) {
+    const pr = this.parent;
+    if (up === true && pr !== null) pr.updateWorldMatrix(true, false);
+    if (this.matrixAutoUpdate) this.updateMatrix === P.updateMatrix ? make(this) : this.updateMatrix();
+    if (pr === null) this.matrixWorld.copy(this.matrix);
+    else this.matrixWorld.multiplyMatrices(pr.matrixWorld, this.matrix);
+    if (down === true) for (let i = 0, ch = this.children, n = ch.length; i < n; i++) ch[i].updateWorldMatrix(false, true);
+  };
+  /* hung on a parent: its place in the world is made afresh, though it has not moved in its own frame */
+  P.add = function (...a) {
+    for (const o of a) if (o && o.isObject3D) o.matrixWorldNeedsUpdate = true;
+    return add0.apply(this, a);
+  };
+}
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. The submarine's
    own line starts at 0.01, as the tank's did (PLAN_Roncador_SS-301 13.3), with a Kamome Strait bump on each submarine change */
-const VERSION = '0.45';
+const VERSION = '0.46';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'ss301', name: 'USS Roncador', key: 'ss301' };
@@ -1462,7 +1533,8 @@ function subHud() {
     st = { surf: P.lpBlow ? 'SURFACED (BLOWER ON)' : 'SURFACED', dive: 'DIVING', sub: 'SUBMERGED', surfacing: 'SURFACING' }[P.state],
     keel = subKeel(),
     deep = keel > SUBP.TEST ? ' <b style="color:#ff6050">PAST TEST DEPTH</b>' : '';
-  r.innerHTML =
+  setHTML(
+    r,
     '<b style="color:var(--acc)">' + (camMode == 1 && STATION.view() ? STATION.view().name : 'USS RONCADOR (SS-301)') + '</b><br>' +
     'Course ' + pad3(subHdgDeg()) + ' (ordered ' + pad3(P.crs) + ') &middot; ' + kn.toFixed(1) + ' kn<br>' +
     'Bell: ' + SUBP.BELLS[P.bell][0] + '<br>' +
@@ -1475,7 +1547,8 @@ function subHud() {
     (DMGI.planes > 0 ? '<br><b style="color:#ff6050">STERN PLANES JAMMED</b>' : '') +
     (DMGI.motor > 0 ? '<br><b style="color:#ff6050">A MOTOR OFF THE LINE</b>' : '') +
     (P.aground ? '<br><b style="color:#ff6050">AGROUND</b>' : '') +
-    (P.dmg > 0.01 ? '<br>Hull damage ' + Math.round(P.dmg * 100) + '%' : '');
+    (P.dmg > 0.01 ? '<br>Hull damage ' + Math.round(P.dmg * 100) + '%' : ''),
+  );
 }
 /* ---- the station's panel: a canvas at the bottom centre ---- */
 function subPanel() {
@@ -3181,7 +3254,8 @@ function GROUNDAT(x, z, w, d, yaw, tilt, gf, h) {
    gathers them again) and each 1 m cell is measured once, with a ray straight down. SURF.settle() puts every target that stands on the
    ground (mkT: vehicles and buildings) back down on the surfaces, once, after they have all been built. */
 const SURF = (() => {
-  let L = null;
+  let L = null,
+    settled = false /* the targets have been put down on the surfaces (settle): the world is built */;
   const C = new Map(),
     rc = new THREE.Raycaster(),
     _l = rc.layers.enableAll() /* a far site's meshes are kept off the camera's layer while it is far away: they still count */,
@@ -3247,6 +3321,107 @@ const SURF = (() => {
     for (const b of WET) if (x > b[0] && x < b[1] && z > b[2] && z < b[3]) return true;
     return false;
   };
+  /* the surfaces under a ray straight down (ray caster rc), into hit as three.js's own raycast finds them. three.js tries every triangle of
+     every surface whose ball the ray meets (a road or an apron has thousands); here each surface keeps its triangles by the 16 m
+     square of the map they lie over, and only those of the one square are tried. A surface's squares are made the first time it is
+     looked at, and again if it has moved, been given new vertices (a far chunk's roads: the buffers are used again) or drawn in part */
+  const SQ = 16,
+    IDX = new WeakMap(),
+    skey = (i, j) => (i + 32768) * 65536 + (j + 32768),
+    _sp = new THREE.Sphere(),
+    _im = new THREE.Matrix4(),
+    _ray = new THREE.Ray(),
+    _a = new THREE.Vector3(),
+    _b = new THREE.Vector3(),
+    _c = new THREE.Vector3(),
+    _pt = new THREE.Vector3();
+  const same = (e, m) => {
+    const g = m.geometry,
+      ps = g.attributes.position,
+      ix = g.index,
+      d = g.drawRange,
+      M = m.matrixWorld.elements,
+      E = e.M;
+    if (e.g !== g || e.ps !== ps || e.pv !== ps.version || e.ix !== ix || (ix && e.iv !== ix.version) || e.d0 !== d.start || e.dn !== d.count) return false;
+    for (let i = 12; i >= 0; i--) if (E[i] !== M[i]) return false;
+    return E[13] === M[13] && E[14] === M[14];
+  };
+  const squares = (m) => {
+    const g = m.geometry,
+      ps = g.attributes.position,
+      ix = g.index,
+      d = g.drawRange,
+      M = m.matrixWorld,
+      e = { g, ps, pv: ps.version, ix, iv: ix ? ix.version : 0, d0: d.start, dn: d.count, M: M.elements.slice(), C: new Map(), big: [], x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity },
+      n = Math.min(ix ? ix.count : ps.count, d.start + d.count);
+    for (let k = Math.max(0, d.start); k + 2 < n; k += 3) {
+      _a.fromBufferAttribute(ps, ix ? ix.getX(k) : k).applyMatrix4(M);
+      _b.fromBufferAttribute(ps, ix ? ix.getX(k + 1) : k + 1).applyMatrix4(M);
+      _c.fromBufferAttribute(ps, ix ? ix.getX(k + 2) : k + 2).applyMatrix4(M);
+      const x0 = Math.min(_a.x, _b.x, _c.x) - 0.05,
+        x1 = Math.max(_a.x, _b.x, _c.x) + 0.05,
+        z0 = Math.min(_a.z, _b.z, _c.z) - 0.05,
+        z1 = Math.max(_a.z, _b.z, _c.z) + 0.05;
+      if (!(x1 - x0 < 1e6 && z1 - z0 < 1e6)) continue;
+      e.x0 = Math.min(e.x0, x0);
+      e.x1 = Math.max(e.x1, x1);
+      e.z0 = Math.min(e.z0, z0);
+      e.z1 = Math.max(e.z1, z1);
+      const i0 = Math.floor(x0 / SQ),
+        i1 = Math.floor(x1 / SQ),
+        j0 = Math.floor(z0 / SQ),
+        j1 = Math.floor(z1 / SQ);
+      if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) {
+        e.big.push(k);
+        continue;
+      }
+      for (let i = i0; i <= i1; i++)
+        for (let j = j0; j <= j1; j++) {
+          const q = skey(i, j),
+            l = e.C.get(q);
+          if (l) l.push(k);
+          else e.C.set(q, [k]);
+        }
+    }
+    IDX.set(m, e);
+    return e;
+  };
+  const under = (L, rc, hit) => {
+    const O = rc.ray.origin,
+      q = skey(Math.floor(O.x / SQ), Math.floor(O.z / SQ));
+    for (const m of L) {
+      const g = m.geometry;
+      if (!g.isBufferGeometry || !g.attributes.position || g.morphAttributes.position || Array.isArray(m.material)) {
+        m.raycast(rc, hit);
+        continue;
+      }
+      let e = IDX.get(m);
+      if (!e || !same(e, m)) e = squares(m);
+      if (O.x < e.x0 || O.x > e.x1 || O.z < e.z0 || O.z > e.z1) continue;
+      const l = e.C.get(q);
+      if (!l && !e.big.length) continue;
+      /* from here as three.js's Mesh.raycast does it */
+      if (g.boundingSphere === null) g.computeBoundingSphere();
+      if (!rc.ray.intersectsSphere(_sp.copy(g.boundingSphere).applyMatrix4(m.matrixWorld))) continue;
+      _ray.copy(rc.ray).applyMatrix4(_im.copy(m.matrixWorld).invert());
+      if (g.boundingBox !== null && !_ray.intersectsBox(g.boundingBox)) continue;
+      const ps = g.attributes.position,
+        ix = g.index,
+        sd = m.material.side;
+      for (const T of [l, e.big])
+        if (T)
+          for (const k of T) {
+            _a.fromBufferAttribute(ps, ix ? ix.getX(k) : k);
+            _b.fromBufferAttribute(ps, ix ? ix.getX(k + 1) : k + 1);
+            _c.fromBufferAttribute(ps, ix ? ix.getX(k + 2) : k + 2);
+            const p = sd === THREE.BackSide ? _ray.intersectTriangle(_c, _b, _a, true, _pt) : _ray.intersectTriangle(_a, _b, _c, sd !== THREE.DoubleSide, _pt);
+            if (p === null) continue;
+            _pt.applyMatrix4(m.matrixWorld);
+            const dd = O.distanceTo(_pt);
+            if (dd >= rc.near && dd <= rc.far) hit.push({ distance: dd, point: _pt.clone(), object: m });
+          }
+    }
+  };
   const f = (x, z) => {
     const h0 = H(x, z);
     if (h0 <= SEA.PAINT + 0.01 && !wet(x, z)) return h0;
@@ -3261,7 +3436,8 @@ const SURF = (() => {
     rc.set(o.set(x, h0 + 6, z), dn);
     rc.far = 7;
     hit.length = 0;
-    rc.intersectObjects(L, false, hit);
+    if (settled) under(L, rc, hit);
+    else rc.intersectObjects(L, false, hit);
     for (let i = hit.length - 1; i >= 0; i--) if (!inScene(hit[i].object)) hit.splice(i, 1); /* taken away since */
     h = h0;
     for (const q of hit) if (q.point.y > h0 - 0.4) h = Math.max(h, q.point.y);
@@ -3276,7 +3452,6 @@ const SURF = (() => {
     WET.push([Math.min(...xs) - 1, Math.max(...xs) + 1, Math.min(...zs) - 1, Math.max(...zs) + 1]);
     C.clear();
   };
-  let settled = false;
   /* settle them all again at the next frame (the far sites, built after the page has loaded, are in) */
   f.resettle = () => (settled = false);
   f.settle = () => {
@@ -3329,7 +3504,9 @@ const terrU = { uTime: { value: 0 } };
    COLL.avoid(b, L): the answer for a body steering to a point (a waypoint): { turn: radians to add to its wanted heading (positive is
      to port), slow }. */
 const COLL = (() => {
-  const B = [];
+  const B = [],
+    BSEA = [] /* the same bodies apart: ships only ever meet ships, vehicles vehicles (a body's sea never changes) */,
+    BLAND = [];
   let frame = 0;
   const fresh = (o) => {
     if (o.get && o.fr !== frame) (o.fr = frame), o.get();
@@ -3344,8 +3521,8 @@ const COLL = (() => {
       nz = hx,
       mg = b.mg == null ? 4 : b.mg;
     let best = null;
-    for (const o of B) {
-      if (o === b || o === ex || o === b.self || o.on === false || !!o.sea !== !!b.sea) continue;
+    for (const o of b.sea ? BSEA : BLAND) {
+      if (o === b || o === ex || o === b.self || o.on === false) continue;
       fresh(o); /* its place now, before judging how far it is (a body that only moves through get() was skipped for good) */
       if (Math.abs(o.x - b.x) > L + b.hl + o.hl + 660 || Math.abs(o.z - b.z) > L + b.hl + o.hl + 660) continue;
       /* a moving body is seen where it is and where it will be when b gets there (the user's, 2026-11-23: a PT boat ran through the
@@ -3401,8 +3578,8 @@ const COLL = (() => {
       nx = -hz,
       nz = hx,
       mg = b.mg == null ? 4 : b.mg;
-    for (const o of B) {
-      if (o === b || o.on === false || !!o.sea !== !!b.sea) continue;
+    for (const o of b.sea ? BSEA : BLAND) {
+      if (o === b || o.on === false) continue;
       fresh(o); /* its place now, before judging how far it is (a body that only moves through get() was skipped for good) */
       if (Math.abs(o.x - b.x) > b.hl + o.hl + 200 || Math.abs(o.z - b.z) > b.hl + o.hl + 200) continue;
       const n = Math.max(1, Math.round(o.hl / Math.max(o.r * 1.5, 1))),
@@ -3442,8 +3619,8 @@ const COLL = (() => {
   const blocked = (b, fwd) => {
     const A0 = circles(b, 0),
       A1 = circles(b, fwd);
-    for (const o of B) {
-      if (o === b || o === b.self || o.on === false || !!o.sea !== !!b.sea) continue;
+    for (const o of b.sea ? BSEA : BLAND) {
+      if (o === b || o === b.self || o.on === false) continue;
       fresh(o); /* its place now, before judging how far it is (a body that only moves through get() was skipped for good) */
       if (Math.abs(o.x - b.x) > b.hl + o.hl + fwd + 10 || Math.abs(o.z - b.z) > b.hl + o.hl + fwd + 10) continue;
       const Op = circles(o, 0),
@@ -3456,8 +3633,8 @@ const COLL = (() => {
   const intrudes = (b, x, z, yaw) => {
     const A0 = circles(b, 0),
       A1 = circles({ x, z, yaw, hl: b.hl, r: b.r }, 0);
-    for (const o of B) {
-      if (o === b || o === b.self || o.on === false || !!o.sea !== !!b.sea) continue;
+    for (const o of b.sea ? BSEA : BLAND) {
+      if (o === b || o === b.self || o.on === false) continue;
       fresh(o); /* its place now, before judging how far it is (a body that only moves through get() was skipped for good) */
       if (Math.abs(o.x - x) > b.hl + o.hl + 10 || Math.abs(o.z - z) > b.hl + o.hl + 10) continue;
       const Op = circles(o, 0),
@@ -3510,10 +3687,12 @@ const COLL = (() => {
   return {
     B,
     intrudes,
-    add: (b) => (B.push(b), b),
+    add: (b) => (B.push(b), (b.sea ? BSEA : BLAND).push(b), b),
     remove: (b) => {
-      const i = B.indexOf(b);
-      if (i >= 0) B.splice(i, 1);
+      for (const L of [B, BSEA, BLAND]) {
+        const i = L.indexOf(b);
+        if (i >= 0) L.splice(i, 1);
+      }
     },
     /* once a frame; a simulator's own bodies (HOOKS.collJoin: the PCE's ship, her practice targets) join the first time they exist:
        the others keep clear of them (they do not steer for them) */
@@ -4880,6 +5059,7 @@ const PHYS = (() => {
     CACHE = new WeakMap() /* geometry -> Map(scale key -> parts) */,
     ACT = new Set() /* the actives */,
     PROBE = new Map() /* blocked(): one probe box for each size asked for (not in byH, so nothing else sees it) */,
+    TGTS = new Set() /* the solids that are targets (T): looked over each frame for the dead */,
     MOVS = new Set() /* the solids that move (posed each frame near an active; tested in code, not through Rapier's index) */,
     LATER = [] /* boxes whose deck height is read from SURF on the first frame (the world is built by then) */,
     SRC = [] /* the flyer sources */,
@@ -5136,6 +5316,7 @@ const PHYS = (() => {
       if (s.mov) MOVS.add(s);
       dirty = true;
       SOL.add(s);
+      if (s.t) TGTS.add(s);
       if (s.act) ACT.add(s);
     } catch (e) {
       s.cols = s.cols || [];
@@ -5156,6 +5337,7 @@ const PHYS = (() => {
     }
     s.cols = [];
     SOL.delete(s);
+    TGTS.delete(s);
     ACT.delete(s);
     MOVS.delete(s);
     dirty = true;
@@ -5412,7 +5594,7 @@ const PHYS = (() => {
         const t = T[nT];
         if (t && t.m) job(t.m.position.x, t.m.position.z, () => fromT(t));
       }
-      for (const s of SOL) if (s.t && s.t.dead) (drop(s), (s.t.solid = null));
+      for (const s of TGTS) if (s.t.dead) (drop(s), (s.t.solid = null));
     }
     if (NEW.length) {
       const L = NEW.splice(0, NEW.length),
@@ -5990,7 +6172,7 @@ const TFELL = (() => {
             for (let i = 0; i < n; i++) {
               const dx = A[i * 16 + 12] - x,
                 dz = A[i * 16 + 14] - z;
-              if (dx * dx + dz * dz < R2) emit('palm' + id + ':' + i, tree(im.geometry, A, i * 16));
+              if (dx * dx + dz * dz < R2) emit('palm' + id + ':' + i, tree(GEO.palm, A, i * 16));
             }
           }
       },
@@ -11768,6 +11950,121 @@ function addSpecies(key, items) {
   FARM.treeCounts = { con: con.length, oak: oak.length, shr: shr.length, palm: palm.length };
 }
 
+/* ---------- the far trees in fewer triangles, the further off they stand ----------
+   The world's trees beyond the detailed ones (the home map's buckets, TREEM, and every far chunk's) are instanced models of 110 to 160
+   triangles. Nearly all of them stand kilometres away, two or three pixels tall or less, and they were some 95% of every
+   triangle drawn (4 to 9 million a frame). TLOD draws a whole bucket or chunk of them with a simpler model once its nearest edge is far
+   enough: level 1 where a 10 m tree is under about 2.6 pixels tall, level 2 under about 1. Both cover the same area in the same mean colour as the
+   full model (matched by rendering the one against the other), so the woods look the same.
+   The distance is judged on the screen: a narrow field of view (a sight, binoculars, the periscope) or a bigger screen brings the trees nearer.
+   Photo mode always draws the full models.
+     TLOD.eff()                       the factor that turns metres into metres seen at 65 degrees on a 1080-line screen, this frame
+     TLOD.set(im, key, metres * eff)  the level for one instanced mesh of trees (key: con, oak, shr, palm)
+     TLOD.home()                      the home map's buckets: their level, and none drawn that lie wholly in the fog */
+const TLOD = (() => {
+  const D1 = 3200,
+    D2 = 8000,
+    oct = (r, x, y, z, sy, c) => {
+      const g = new THREE.OctahedronGeometry(r, 0);
+      g.scale(1, sy, 1);
+      g.translate(x, y, z);
+      return { g, c };
+    },
+    /* a trunk: three sides, leaning by lean at its top */
+    trunk = (r0, r1, h, lean, c) => {
+      const g = new THREE.CylinderGeometry(r0, r1, h, 3, 1, true),
+        p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setX(i, p.getX(i) + lean);
+      g.translate(0, h / 2, 0);
+      g.computeVertexNormals();
+      return { g, c };
+    },
+    /* a palm's crown: n drooping blades of two triangles each */
+    blades = (n, len, w, drop, x, y, z, c) =>
+      Array.from({ length: n }, (_, i) => {
+        const g = new THREE.PlaneGeometry(len, w, 1, 1);
+        g.translate(len / 2, 0, 0);
+        g.rotateX(-Math.PI / 2);
+        g.rotateZ(-drop);
+        g.rotateY((i / n) * Math.PI * 2);
+        g.translate(x, y, z);
+        return { g, c };
+      });
+  /* [level 1, level 2] of each kind */
+  const PARTS = {
+    con: [
+      [
+        trunk(0.24, 0.42, 8.2, 0.9, [0.34, 0.24, 0.16]),
+        oct(3.85, 1.0, 8.7, 0.1, 0.36, [0.12, 0.3, 0.12]),
+        oct(2.9, -1.3, 7.7, 1.0, 0.4, [0.1, 0.27, 0.11]),
+        oct(2.55, 1.9, 9.6, -1.0, 0.36, [0.14, 0.34, 0.13]),
+        oct(2.0, -0.3, 10.3, -0.7, 0.42, [0.13, 0.32, 0.12]),
+      ],
+      [oct(4.3, 0.5, 8.8, 0, 0.5, [0.13, 0.3, 0.12]), trunk(0.24, 0.42, 7.5, 0.7, [0.34, 0.24, 0.16])],
+    ],
+    oak: [
+      [
+        trunk(0.45, 0.6, 3.8, 0, [0.3, 0.2, 0.12]),
+        oct(3.85, 0, 5.9, 0, 0.85, [0.19, 0.41, 0.12]),
+        oct(2.9, 1.9, 4.9, 0.8, 0.85, [0.24, 0.48, 0.14]),
+        oct(2.8, -1.8, 5.1, -1.0, 0.85, [0.17, 0.37, 0.11]),
+      ],
+      [oct(4.9, 0, 5.4, 0, 0.75, [0.2, 0.42, 0.12])],
+    ],
+    shr: [[oct(1.2, 0, 1.45, 0, 0.42, [0.28, 0.42, 0.19])], [oct(1.2, 0, 1.45, 0, 0.42, [0.28, 0.42, 0.19])]],
+    palm: [
+      [trunk(0.32, 0.5, 9.5, 2.4, [0.42, 0.3, 0.18]), ...blades(8, 6.2, 2.7, 0.42, 2.4, 9.7, 0, [0.23, 0.485, 0.165])],
+      [trunk(0.32, 0.5, 9.5, 2.4, [0.42, 0.3, 0.18]), ...blades(5, 6.2, 4.3, 0.42, 2.4, 9.7, 0, [0.225, 0.485, 0.165])],
+    ],
+  };
+  const LV = {};
+  for (const k in PARTS) LV[k] = PARTS[k].map((p) => mergeParts(p));
+  /* an instanced mesh keeps a geometry of its own for each level (they share the model's buffers): its bounding ball is that of its trees */
+  const own = (im, key, l) => {
+    const S = im.userData.lods || (im.userData.lods = [im.geometry, null, null]);
+    if (S[l]) return S[l];
+    const g = new THREE.BufferGeometry(),
+      src = LV[key][l - 1];
+    for (const a in src.attributes) g.setAttribute(a, src.attributes[a]);
+    if (src.index) g.setIndex(src.index);
+    return (S[l] = g);
+  };
+  const T = {
+    D1,
+    D2,
+    LV,
+    on: true,
+    eff() {
+      return ((Math.tan((cam.fov * Math.PI) / 360) / 0.637) * 1080) / Math.max(200, innerHeight * QL.pr);
+    },
+    set(im, key, d) {
+      const was = im.userData.lod || 0,
+        /* a tenth further before it goes a level down than it came up at, so it never flickers between two */
+        l = !T.on || PHOTO.on || !LV[key] ? 0 : d > D2 * (was === 2 ? 0.9 : 1) ? 2 : d > D1 * (was >= 1 ? 0.9 : 1) ? 1 : 0;
+      if (l === was) return;
+      const bs = im.geometry.boundingSphere;
+      if (l) own(im, key, l);
+      im.geometry = l ? im.userData.lods[l] : im.userData.lods[0];
+      im.geometry.boundingSphere = bs;
+      im.userData.lod = l;
+    },
+    home() {
+      const m = cam.matrixWorld.elements,
+        k = T.eff(),
+        far = PHOTO.on || !scene.fog ? Infinity : scene.fog.far;
+      for (const o of TREEM) {
+        const s = o.m.geometry.boundingSphere,
+          x = s.center.x - m[12],
+          y = s.center.y - m[13],
+          z = s.center.z - m[14];
+        /* the fog is measured along the view: past its end nothing of the bucket shows */
+        o.m.visible = -(x * m[8] + y * m[9] + z * m[10]) - s.radius < far;
+        T.set(o.m, o.key, Math.max(0, Math.sqrt(x * x + y * y + z * z) - s.radius) * k);
+      }
+    },
+  };
+  return T;
+})();
 /* ---------- near-camera grass: blade tufts and wild flowers around the camera (nothing is drawn far away; the ground shader paints the far grass) ---------- */
 const PDET = { list: null, on: null };
 const GR = { R: 0, k: 1, gx: 1e9, gz: 0, act: false, grass: null, flow: null, cap: 8000, fcap: 900, lay: [] };
@@ -18447,6 +18744,7 @@ void main() { vec4 t = texture2D(map, vUv); gl_FragColor = vec4(diffuse * t.rgb,
   const m = new THREE.Mesh(g, mat);
   m.frustumCulled = false;
   const L = [],
+    POOL = CLOUDS.map(() => [null, 0]) /* the list's entries, used again each frame */,
     w = new THREE.Vector3(),
     cp = new THREE.Vector3();
   /* each frame, as it is drawn: the visible puffs, far to near, with their sizes; the material's colour and opacity as the sprites' */
@@ -18455,7 +18753,13 @@ void main() { vec4 t = texture2D(map, vUv); gl_FragColor = vec4(diffuse * t.rgb,
     mat.uniforms.opacity.value = CLM.mc.opacity;
     c.getWorldPosition(cp);
     L.length = 0;
-    for (const p of CLOUDS) if (p.visible) L.push([p, p.getWorldPosition(w).distanceToSquared(cp)]);
+    for (const p of CLOUDS)
+      if (p.visible) {
+        const e = POOL[L.length];
+        e[0] = p;
+        e[1] = w.setFromMatrixPosition(p.matrixWorld).distanceToSquared(cp) /* the scene's matrices are this frame's by now */;
+        L.push(e);
+      }
     L.sort((a, b) => b[1] - a[1]);
     for (let i = 0; i < L.length; i++) {
       const p = L[i][0];
@@ -23175,7 +23479,10 @@ nearRoads(h.x, h.z);
         fx = -m[8],
         fy = -m[9],
         fz = -m[10],
-        lim = scene.fog.far + 900;
+        lim = scene.fog.far + 900,
+        ek = TLOD.eff(),
+        up = Math.max(0, m[13] - 800);
+      TLOD.home();
       for (const c of CH) {
         if (c.st !== 2) continue;
         const hx = (c.x1 - c.x0) / 2,
@@ -23193,6 +23500,11 @@ nearRoads(h.x, h.z);
           c.vis = vis;
           c.mesh.visible = vis;
           for (const k in c.it.TR) c.it.TR[k].im.visible = vis;
+        }
+        if (vis) {
+          /* its trees in fewer triangles the further off it lies (TLOD) */
+          const d = Math.hypot(W.near(c, m[12], m[14]), up) * ek;
+          for (const k in c.it.TR) if (c.it.TR[k].on) TLOD.set(c.it.TR[k].im, k, d);
         }
       }
     },
@@ -37551,7 +37863,10 @@ function fogCut() {
   const L = FOGCUT.list, f = scene.fog;
   L.length = 0;
   if (!FOGCUT.on || !f || !(f.far > 0)) return;
-  const cx = cam.matrixWorld.elements[12], cy = cam.matrixWorld.elements[13], cz = cam.matrixWorld.elements[14];
+  // the fog is measured along the view direction, so the distance is too: near
+  // the screen's edges things further off than fog.far still show
+  const E = cam.matrixWorld.elements, fx = -E[8], fy = -E[9], fz = -E[10],
+    lim = f.far + E[12] * fx + E[13] * fy + E[14] * fz;
   const ch = scene.children;
   for (let i = 0; i < ch.length; i++) {
     const o = ch[i];
@@ -37561,10 +37876,11 @@ function fogCut() {
     const g = o.geometry;
     if (!g.boundingSphere) g.computeBoundingSphere();
     const sp = g.boundingSphere;
-    _fcV.copy(sp.center).applyMatrix4(o.matrixWorld);
-    const r = sp.radius * o.matrixWorld.getMaxScaleOnAxis();
-    const dx = _fcV.x - cx, dy = _fcV.y - cy, dz = _fcV.z - cz, d = f.far + r;
-    if (dx * dx + dy * dy + dz * dz > d * d) ((o.visible = false), L.push(o));
+    const mw = o.matrixWorld;
+    _fcV.copy(sp.center).applyMatrix4(mw);
+    const d = _fcV.x * fx + _fcV.y * fy + _fcV.z * fz - lim;
+    // the ball's radius (the scale's cost) only for those whose centre lies past the end
+    if (d > 0 && d > sp.radius * mw.getMaxScaleOnAxis()) ((o.visible = false), L.push(o));
   }
   FOGCUT.n = L.length;
 }

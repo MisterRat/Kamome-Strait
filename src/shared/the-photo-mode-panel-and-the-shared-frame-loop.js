@@ -207,7 +207,10 @@ function fogCut() {
   const L = FOGCUT.list, f = scene.fog;
   L.length = 0;
   if (!FOGCUT.on || !f || !(f.far > 0)) return;
-  const cx = cam.matrixWorld.elements[12], cy = cam.matrixWorld.elements[13], cz = cam.matrixWorld.elements[14];
+  // the fog is measured along the view direction, so the distance is too: near
+  // the screen's edges things further off than fog.far still show
+  const E = cam.matrixWorld.elements, fx = -E[8], fy = -E[9], fz = -E[10],
+    lim = f.far + E[12] * fx + E[13] * fy + E[14] * fz;
   const ch = scene.children;
   for (let i = 0; i < ch.length; i++) {
     const o = ch[i];
@@ -217,10 +220,11 @@ function fogCut() {
     const g = o.geometry;
     if (!g.boundingSphere) g.computeBoundingSphere();
     const sp = g.boundingSphere;
-    _fcV.copy(sp.center).applyMatrix4(o.matrixWorld);
-    const r = sp.radius * o.matrixWorld.getMaxScaleOnAxis();
-    const dx = _fcV.x - cx, dy = _fcV.y - cy, dz = _fcV.z - cz, d = f.far + r;
-    if (dx * dx + dy * dy + dz * dz > d * d) ((o.visible = false), L.push(o));
+    const mw = o.matrixWorld;
+    _fcV.copy(sp.center).applyMatrix4(mw);
+    const d = _fcV.x * fx + _fcV.y * fy + _fcV.z * fz - lim;
+    // the ball's radius (the scale's cost) only for those whose centre lies past the end
+    if (d > 0 && d > sp.radius * mw.getMaxScaleOnAxis()) ((o.visible = false), L.push(o));
   }
   FOGCUT.n = L.length;
 }

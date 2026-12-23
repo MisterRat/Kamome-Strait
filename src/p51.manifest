@@ -17,6 +17,7 @@ shared/script-open.html
 p51/what-this-file-is-and-how-it-is-organised.js
 shared/element-lookup-by-id-cached.js
 shared/error-handling-nothing-in-this-file-is-allowed-t.js
+shared/matrices-made-again-only-when-a-thing-has-moved.js
 p51/version-major-minor-the-user-decides-when-the-ma.js
 shared/saved-settings-and-warnings-store-logwarn.js
 shared/hooks-how-a-game-s-own-modules-plug-into-the-world.js
@@ -78,6 +79,7 @@ shared/vegetation-conifers-broadleaf-trees-palms-on-the.js
 shared/near-far-tree-levels-fade-into-each-other-with-a.js
 shared/every-frame-tell-the-shaders-where-the-camera-is.js
 shared/detailed-trees-for-the-few-hundred-metres-around.js
+shared/the-far-trees-in-fewer-triangles-the-further-off.js
 shared/near-camera-grass-blade-tufts-and-wild-flowers-a.js
 shared/is-this-spot-bare-grass-land-not-sand-or-water-n.js
 p51/the-engraved-panel-lines-rivets-and-small-parts.js

@@ -66,7 +66,8 @@ function GROUNDAT(x, z, w, d, yaw, tilt, gf, h) {
    gathers them again) and each 1 m cell is measured once, with a ray straight down. SURF.settle() puts every target that stands on the
    ground (mkT: vehicles and buildings) back down on the surfaces, once, after they have all been built. */
 const SURF = (() => {
-  let L = null;
+  let L = null,
+    settled = false /* the targets have been put down on the surfaces (settle): the world is built */;
   const C = new Map(),
     rc = new THREE.Raycaster(),
     _l = rc.layers.enableAll() /* a far site's meshes are kept off the camera's layer while it is far away: they still count */,
@@ -132,6 +133,107 @@ const SURF = (() => {
     for (const b of WET) if (x > b[0] && x < b[1] && z > b[2] && z < b[3]) return true;
     return false;
   };
+  /* the surfaces under a ray straight down (ray caster rc), into hit as three.js's own raycast finds them. three.js tries every triangle of
+     every surface whose ball the ray meets (a road or an apron has thousands); here each surface keeps its triangles by the 16 m
+     square of the map they lie over, and only those of the one square are tried. A surface's squares are made the first time it is
+     looked at, and again if it has moved, been given new vertices (a far chunk's roads: the buffers are used again) or drawn in part */
+  const SQ = 16,
+    IDX = new WeakMap(),
+    skey = (i, j) => (i + 32768) * 65536 + (j + 32768),
+    _sp = new THREE.Sphere(),
+    _im = new THREE.Matrix4(),
+    _ray = new THREE.Ray(),
+    _a = new THREE.Vector3(),
+    _b = new THREE.Vector3(),
+    _c = new THREE.Vector3(),
+    _pt = new THREE.Vector3();
+  const same = (e, m) => {
+    const g = m.geometry,
+      ps = g.attributes.position,
+      ix = g.index,
+      d = g.drawRange,
+      M = m.matrixWorld.elements,
+      E = e.M;
+    if (e.g !== g || e.ps !== ps || e.pv !== ps.version || e.ix !== ix || (ix && e.iv !== ix.version) || e.d0 !== d.start || e.dn !== d.count) return false;
+    for (let i = 12; i >= 0; i--) if (E[i] !== M[i]) return false;
+    return E[13] === M[13] && E[14] === M[14];
+  };
+  const squares = (m) => {
+    const g = m.geometry,
+      ps = g.attributes.position,
+      ix = g.index,
+      d = g.drawRange,
+      M = m.matrixWorld,
+      e = { g, ps, pv: ps.version, ix, iv: ix ? ix.version : 0, d0: d.start, dn: d.count, M: M.elements.slice(), C: new Map(), big: [], x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity },
+      n = Math.min(ix ? ix.count : ps.count, d.start + d.count);
+    for (let k = Math.max(0, d.start); k + 2 < n; k += 3) {
+      _a.fromBufferAttribute(ps, ix ? ix.getX(k) : k).applyMatrix4(M);
+      _b.fromBufferAttribute(ps, ix ? ix.getX(k + 1) : k + 1).applyMatrix4(M);
+      _c.fromBufferAttribute(ps, ix ? ix.getX(k + 2) : k + 2).applyMatrix4(M);
+      const x0 = Math.min(_a.x, _b.x, _c.x) - 0.05,
+        x1 = Math.max(_a.x, _b.x, _c.x) + 0.05,
+        z0 = Math.min(_a.z, _b.z, _c.z) - 0.05,
+        z1 = Math.max(_a.z, _b.z, _c.z) + 0.05;
+      if (!(x1 - x0 < 1e6 && z1 - z0 < 1e6)) continue;
+      e.x0 = Math.min(e.x0, x0);
+      e.x1 = Math.max(e.x1, x1);
+      e.z0 = Math.min(e.z0, z0);
+      e.z1 = Math.max(e.z1, z1);
+      const i0 = Math.floor(x0 / SQ),
+        i1 = Math.floor(x1 / SQ),
+        j0 = Math.floor(z0 / SQ),
+        j1 = Math.floor(z1 / SQ);
+      if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) {
+        e.big.push(k);
+        continue;
+      }
+      for (let i = i0; i <= i1; i++)
+        for (let j = j0; j <= j1; j++) {
+          const q = skey(i, j),
+            l = e.C.get(q);
+          if (l) l.push(k);
+          else e.C.set(q, [k]);
+        }
+    }
+    IDX.set(m, e);
+    return e;
+  };
+  const under = (L, rc, hit) => {
+    const O = rc.ray.origin,
+      q = skey(Math.floor(O.x / SQ), Math.floor(O.z / SQ));
+    for (const m of L) {
+      const g = m.geometry;
+      if (!g.isBufferGeometry || !g.attributes.position || g.morphAttributes.position || Array.isArray(m.material)) {
+        m.raycast(rc, hit);
+        continue;
+      }
+      let e = IDX.get(m);
+      if (!e || !same(e, m)) e = squares(m);
+      if (O.x < e.x0 || O.x > e.x1 || O.z < e.z0 || O.z > e.z1) continue;
+      const l = e.C.get(q);
+      if (!l && !e.big.length) continue;
+      /* from here as three.js's Mesh.raycast does it */
+      if (g.boundingSphere === null) g.computeBoundingSphere();
+      if (!rc.ray.intersectsSphere(_sp.copy(g.boundingSphere).applyMatrix4(m.matrixWorld))) continue;
+      _ray.copy(rc.ray).applyMatrix4(_im.copy(m.matrixWorld).invert());
+      if (g.boundingBox !== null && !_ray.intersectsBox(g.boundingBox)) continue;
+      const ps = g.attributes.position,
+        ix = g.index,
+        sd = m.material.side;
+      for (const T of [l, e.big])
+        if (T)
+          for (const k of T) {
+            _a.fromBufferAttribute(ps, ix ? ix.getX(k) : k);
+            _b.fromBufferAttribute(ps, ix ? ix.getX(k + 1) : k + 1);
+            _c.fromBufferAttribute(ps, ix ? ix.getX(k + 2) : k + 2);
+            const p = sd === THREE.BackSide ? _ray.intersectTriangle(_c, _b, _a, true, _pt) : _ray.intersectTriangle(_a, _b, _c, sd !== THREE.DoubleSide, _pt);
+            if (p === null) continue;
+            _pt.applyMatrix4(m.matrixWorld);
+            const dd = O.distanceTo(_pt);
+            if (dd >= rc.near && dd <= rc.far) hit.push({ distance: dd, point: _pt.clone(), object: m });
+          }
+    }
+  };
   const f = (x, z) => {
     const h0 = H(x, z);
     if (h0 <= SEA.PAINT + 0.01 && !wet(x, z)) return h0;
@@ -146,7 +248,8 @@ const SURF = (() => {
     rc.set(o.set(x, h0 + 6, z), dn);
     rc.far = 7;
     hit.length = 0;
-    rc.intersectObjects(L, false, hit);
+    if (settled) under(L, rc, hit);
+    else rc.intersectObjects(L, false, hit);
     for (let i = hit.length - 1; i >= 0; i--) if (!inScene(hit[i].object)) hit.splice(i, 1); /* taken away since */
     h = h0;
     for (const q of hit) if (q.point.y > h0 - 0.4) h = Math.max(h, q.point.y);
@@ -161,7 +264,6 @@ const SURF = (() => {
     WET.push([Math.min(...xs) - 1, Math.max(...xs) + 1, Math.min(...zs) - 1, Math.max(...zs) + 1]);
     C.clear();
   };
-  let settled = false;
   /* settle them all again at the next frame (the far sites, built after the page has loaded, are in) */
   f.resettle = () => (settled = false);
   f.settle = () => {

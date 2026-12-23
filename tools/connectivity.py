@@ -165,7 +165,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
     pg = b.new_page(viewport={'width': 400, 'height': 300})
     pg.add_init_script("window.__REC = [];")
-    pg.goto('file://' + os.path.abspath(html))
+    pg.goto('file://' + os.path.abspath(html), timeout=180000)
     pg.wait_for_timeout(2500)
     pg.evaluate("()=>document.getElementById('go').click()")
     pg.wait_for_timeout(6000)

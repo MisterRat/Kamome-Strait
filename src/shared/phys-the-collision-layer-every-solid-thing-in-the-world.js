@@ -38,6 +38,7 @@ const PHYS = (() => {
     CACHE = new WeakMap() /* geometry -> Map(scale key -> parts) */,
     ACT = new Set() /* the actives */,
     PROBE = new Map() /* blocked(): one probe box for each size asked for (not in byH, so nothing else sees it) */,
+    TGTS = new Set() /* the solids that are targets (T): looked over each frame for the dead */,
     MOVS = new Set() /* the solids that move (posed each frame near an active; tested in code, not through Rapier's index) */,
     LATER = [] /* boxes whose deck height is read from SURF on the first frame (the world is built by then) */,
     SRC = [] /* the flyer sources */,
@@ -294,6 +295,7 @@ const PHYS = (() => {
       if (s.mov) MOVS.add(s);
       dirty = true;
       SOL.add(s);
+      if (s.t) TGTS.add(s);
       if (s.act) ACT.add(s);
     } catch (e) {
       s.cols = s.cols || [];
@@ -314,6 +316,7 @@ const PHYS = (() => {
     }
     s.cols = [];
     SOL.delete(s);
+    TGTS.delete(s);
     ACT.delete(s);
     MOVS.delete(s);
     dirty = true;
@@ -570,7 +573,7 @@ const PHYS = (() => {
         const t = T[nT];
         if (t && t.m) job(t.m.position.x, t.m.position.z, () => fromT(t));
       }
-      for (const s of SOL) if (s.t && s.t.dead) (drop(s), (s.t.solid = null));
+      for (const s of TGTS) if (s.t.dead) (drop(s), (s.t.solid = null));
     }
     if (NEW.length) {
       const L = NEW.splice(0, NEW.length),

@@ -56,7 +56,8 @@ function subHud() {
     st = { surf: P.lpBlow ? 'SURFACED (BLOWER ON)' : 'SURFACED', dive: 'DIVING', sub: 'SUBMERGED', surfacing: 'SURFACING' }[P.state],
     keel = subKeel(),
     deep = keel > SUBP.TEST ? ' <b style="color:#ff6050">PAST TEST DEPTH</b>' : '';
-  r.innerHTML =
+  setHTML(
+    r,
     '<b style="color:var(--acc)">' + (camMode == 1 && STATION.view() ? STATION.view().name : 'USS RONCADOR (SS-301)') + '</b><br>' +
     'Course ' + pad3(subHdgDeg()) + ' (ordered ' + pad3(P.crs) + ') &middot; ' + kn.toFixed(1) + ' kn<br>' +
     'Bell: ' + SUBP.BELLS[P.bell][0] + '<br>' +
@@ -69,7 +70,8 @@ function subHud() {
     (DMGI.planes > 0 ? '<br><b style="color:#ff6050">STERN PLANES JAMMED</b>' : '') +
     (DMGI.motor > 0 ? '<br><b style="color:#ff6050">A MOTOR OFF THE LINE</b>' : '') +
     (P.aground ? '<br><b style="color:#ff6050">AGROUND</b>' : '') +
-    (P.dmg > 0.01 ? '<br>Hull damage ' + Math.round(P.dmg * 100) + '%' : '');
+    (P.dmg > 0.01 ? '<br>Hull damage ' + Math.round(P.dmg * 100) + '%' : ''),
+  );
 }
 /* ---- the station's panel: a canvas at the bottom centre ---- */
 function subPanel() {

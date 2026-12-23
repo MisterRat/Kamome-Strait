@@ -15,7 +15,9 @@
    COLL.avoid(b, L): the answer for a body steering to a point (a waypoint): { turn: radians to add to its wanted heading (positive is
      to port), slow }. */
 const COLL = (() => {
-  const B = [];
+  const B = [],
+    BSEA = [] /* the same bodies apart: ships only ever meet ships, vehicles vehicles (a body's sea never changes) */,
+    BLAND = [];
   let frame = 0;
   const fresh = (o) => {
     if (o.get && o.fr !== frame) (o.fr = frame), o.get();
@@ -30,8 +32,8 @@ const COLL = (() => {
       nz = hx,
       mg = b.mg == null ? 4 : b.mg;
     let best = null;
-    for (const o of B) {
-      if (o === b || o === ex || o === b.self || o.on === false || !!o.sea !== !!b.sea) continue;
+    for (const o of b.sea ? BSEA : BLAND) {
+      if (o === b || o === ex || o === b.self || o.on === false) continue;
       fresh(o); /* its place now, before judging how far it is (a body that only moves through get() was skipped for good) */
       if (Math.abs(o.x - b.x) > L + b.hl + o.hl + 660 || Math.abs(o.z - b.z) > L + b.hl + o.hl + 660) continue;
       /* a moving body is seen where it is and where it will be when b gets there (the user's, 2026-11-23: a PT boat ran through the
@@ -87,8 +89,8 @@ const COLL = (() => {
       nx = -hz,
       nz = hx,
       mg = b.mg == null ? 4 : b.mg;
-    for (const o of B) {
-      if (o === b || o.on === false || !!o.sea !== !!b.sea) continue;
+    for (const o of b.sea ? BSEA : BLAND) {
+      if (o === b || o.on === false) continue;
       fresh(o); /* its place now, before judging how far it is (a body that only moves through get() was skipped for good) */
       if (Math.abs(o.x - b.x) > b.hl + o.hl + 200 || Math.abs(o.z - b.z) > b.hl + o.hl + 200) continue;
       const n = Math.max(1, Math.round(o.hl / Math.max(o.r * 1.5, 1))),
@@ -128,8 +130,8 @@ const COLL = (() => {
   const blocked = (b, fwd) => {
     const A0 = circles(b, 0),
       A1 = circles(b, fwd);
-    for (const o of B) {
-      if (o === b || o === b.self || o.on === false || !!o.sea !== !!b.sea) continue;
+    for (const o of b.sea ? BSEA : BLAND) {
+      if (o === b || o === b.self || o.on === false) continue;
       fresh(o); /* its place now, before judging how far it is (a body that only moves through get() was skipped for good) */
       if (Math.abs(o.x - b.x) > b.hl + o.hl + fwd + 10 || Math.abs(o.z - b.z) > b.hl + o.hl + fwd + 10) continue;
       const Op = circles(o, 0),
@@ -142,8 +144,8 @@ const COLL = (() => {
   const intrudes = (b, x, z, yaw) => {
     const A0 = circles(b, 0),
       A1 = circles({ x, z, yaw, hl: b.hl, r: b.r }, 0);
-    for (const o of B) {
-      if (o === b || o === b.self || o.on === false || !!o.sea !== !!b.sea) continue;
+    for (const o of b.sea ? BSEA : BLAND) {
+      if (o === b || o === b.self || o.on === false) continue;
       fresh(o); /* its place now, before judging how far it is (a body that only moves through get() was skipped for good) */
       if (Math.abs(o.x - x) > b.hl + o.hl + 10 || Math.abs(o.z - z) > b.hl + o.hl + 10) continue;
       const Op = circles(o, 0),
@@ -196,10 +198,12 @@ const COLL = (() => {
   return {
     B,
     intrudes,
-    add: (b) => (B.push(b), b),
+    add: (b) => (B.push(b), (b.sea ? BSEA : BLAND).push(b), b),
     remove: (b) => {
-      const i = B.indexOf(b);
-      if (i >= 0) B.splice(i, 1);
+      for (const L of [B, BSEA, BLAND]) {
+        const i = L.indexOf(b);
+        if (i >= 0) L.splice(i, 1);
+      }
     },
     /* once a frame; a simulator's own bodies (HOOKS.collJoin: the PCE's ship, her practice targets) join the first time they exist:
        the others keep clear of them (they do not steer for them) */

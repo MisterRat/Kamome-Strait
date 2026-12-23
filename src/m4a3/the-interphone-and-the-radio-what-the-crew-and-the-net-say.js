@@ -33,10 +33,10 @@ function iphStep(dt) {
     show = started && L.length && !PHOTO.on;
   e.style.display = show ? 'block' : 'none';
   if (!show) return;
-  e.innerHTML = L.map(
+  setHTML(e, L.map(
     (l) =>
       '<div style="opacity:' + Math.min(1, (IPH_KEEP - (IPH.t - l.t)) / 3).toFixed(2) + '">' + (l.radio ? '<span style="color:#ffd27a">RADIO </span>' : '') + '<b style="color:#9fc3d6">' + l.who + ':</b> ' + l.txt + '</div>',
-  ).join('');
+  ).join(''));
 }
 function iphReset() {
   if (IPH) IPH.L.length = 0;

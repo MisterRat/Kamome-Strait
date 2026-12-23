@@ -37,6 +37,7 @@ void main() { vec4 t = texture2D(map, vUv); gl_FragColor = vec4(diffuse * t.rgb,
   const m = new THREE.Mesh(g, mat);
   m.frustumCulled = false;
   const L = [],
+    POOL = CLOUDS.map(() => [null, 0]) /* the list's entries, used again each frame */,
     w = new THREE.Vector3(),
     cp = new THREE.Vector3();
   /* each frame, as it is drawn: the visible puffs, far to near, with their sizes; the material's colour and opacity as the sprites' */
@@ -45,7 +46,13 @@ void main() { vec4 t = texture2D(map, vUv); gl_FragColor = vec4(diffuse * t.rgb,
     mat.uniforms.opacity.value = CLM.mc.opacity;
     c.getWorldPosition(cp);
     L.length = 0;
-    for (const p of CLOUDS) if (p.visible) L.push([p, p.getWorldPosition(w).distanceToSquared(cp)]);
+    for (const p of CLOUDS)
+      if (p.visible) {
+        const e = POOL[L.length];
+        e[0] = p;
+        e[1] = w.setFromMatrixPosition(p.matrixWorld).distanceToSquared(cp) /* the scene's matrices are this frame's by now */;
+        L.push(e);
+      }
     L.sort((a, b) => b[1] - a[1]);
     for (let i = 0; i < L.length; i++) {
       const p = L[i][0];
