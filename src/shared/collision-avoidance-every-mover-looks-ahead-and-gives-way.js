@@ -140,8 +140,8 @@ const COLL = (() => {
     }
     return false;
   };
-  /* would b, moved to (x, z, yaw), lie within 2 m of another hull, and closer to it than b lies now? (a mover then holds where it is) */
-  const intrudes = (b, x, z, yaw) => {
+  /* would b, moved to (x, z, yaw), lie within m metres (2 unless given) of another hull, and closer to it than b lies now? (a mover then holds where it is) */
+  const intrudes = (b, x, z, yaw, m = 2) => {
     const A0 = circles(b, 0),
       A1 = circles({ x, z, yaw, hl: b.hl, r: b.r }, 0);
     for (const o of b.sea ? BSEA : BLAND) {
@@ -150,7 +150,7 @@ const COLL = (() => {
       if (Math.abs(o.x - x) > b.hl + o.hl + 10 || Math.abs(o.z - z) > b.hl + o.hl + 10) continue;
       const Op = circles(o, 0),
         g1 = gap(A1, b.r, Op, o.r);
-      if (g1 < 2 && g1 < gap(A0, b.r, Op, o.r) - 0.001) return true;
+      if (g1 < m && g1 < gap(A0, b.r, Op, o.r) - 0.001) return true;
     }
     return false;
   };

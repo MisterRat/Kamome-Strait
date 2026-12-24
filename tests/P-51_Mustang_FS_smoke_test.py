@@ -655,8 +655,11 @@ with sync_playwright() as p:
     pg.evaluate("()=>{PP.off=true;trn.mode='free';placeAt(0,300,420,-200,300,70)}"); pg.wait_for_timeout(500)
     pg.keyboard.press('KeyY'); pg.wait_for_timeout(400)
     rm0 = pg.evaluate("()=>({on:ROAM.on,c:cam.position.toArray()})")
-    pg.mouse.move(400,225); pg.mouse.down(button='right'); pg.mouse.move(400,150,steps=6); pg.mouse.up(button='right'); pg.wait_for_timeout(400)
-    rm1 = pg.evaluate("()=>cam.position.toArray()")
+    pg.mouse.move(400,225); pg.mouse.down(button='right'); pg.mouse.move(400,150,steps=6); pg.mouse.up(button='right')
+    for _ in range(20):  # a frame can take longer than 0.4 s in software GL: wait until one has been drawn (8 s at most)
+        pg.wait_for_timeout(400)
+        rm1 = pg.evaluate("()=>cam.position.toArray()")
+        if abs(rm1[0]-rm0['c'][0])+abs(rm1[2]-rm0['c'][2]) > 0.5: break
     check("roam camera: Y starts it and the mouse moves the camera", rm0['on'] and abs(rm1[0]-rm0['c'][0])+abs(rm1[2]-rm0['c'][2]) > 0.5, str([rm0, rm1]))
     pg.keyboard.press('KeyY'); pg.wait_for_timeout(600)
     pg.keyboard.press('KeyY'); pg.wait_for_timeout(300)

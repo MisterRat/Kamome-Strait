@@ -23,6 +23,7 @@ JS = r"""(mins) => {
       const a = B[i], b = B[j];
       if (!!a.sea !== !!b.sea || (a.fixed && b.fixed) || a.on === false || b.on === false) continue;
       if ((a.v || 0) < 0.3 && (b.v || 0) < 0.3) continue;
+      if (AFLD.rp && a === AFLD.rp.pl && b === AFLD.rp.man) continue; /* the mechanic looking over the fighter in his care: he is meant to be under her wing */
       if (Math.abs(a.x - b.x) > a.hl + b.hl + 60 || Math.abs(a.z - b.z) > a.hl + b.hl + 60) continue;
       let m = Infinity; for (const p of circ(a)) for (const q of circ(b)) m = Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1]) - a.r - b.r);
       const key = i + '-' + j, w = pairs.get(key);

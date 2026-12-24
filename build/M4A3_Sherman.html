@@ -603,7 +603,7 @@ const setHTML = (e, html) => {
 }
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. The tank's own
    line starts at 0.01 (the user's, 2026-11-24: "M4A3 0.01", with a Kamome Strait bump on each tank change) */
-const VERSION = '0.81';
+const VERSION = '0.82';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'm4a3', name: 'M4A3 Sherman', key: 'm4a3' };
@@ -5688,8 +5688,8 @@ const COLL = (() => {
     }
     return false;
   };
-  /* would b, moved to (x, z, yaw), lie within 2 m of another hull, and closer to it than b lies now? (a mover then holds where it is) */
-  const intrudes = (b, x, z, yaw) => {
+  /* would b, moved to (x, z, yaw), lie within m metres (2 unless given) of another hull, and closer to it than b lies now? (a mover then holds where it is) */
+  const intrudes = (b, x, z, yaw, m = 2) => {
     const A0 = circles(b, 0),
       A1 = circles({ x, z, yaw, hl: b.hl, r: b.r }, 0);
     for (const o of b.sea ? BSEA : BLAND) {
@@ -5698,7 +5698,7 @@ const COLL = (() => {
       if (Math.abs(o.x - x) > b.hl + o.hl + 10 || Math.abs(o.z - z) > b.hl + o.hl + 10) continue;
       const Op = circles(o, 0),
         g1 = gap(A1, b.r, Op, o.r);
-      if (g1 < 2 && g1 < gap(A0, b.r, Op, o.r) - 0.001) return true;
+      if (g1 < m && g1 < gap(A0, b.r, Op, o.r) - 0.001) return true;
     }
     return false;
   };
@@ -17368,6 +17368,44 @@ const AFLD = {
     }
     return false;
   },
+  /* one step (st metres along the heading w) of a man or a vehicle, never into another: if the way is taken (whoever has the right of way: the other
+     may be standing, having stopped for him) a man goes round, keeping to the side he began on, to starboard first, and never off the
+     edge of what he walks on; a vehicle waits. Long shut in, he goes on to his next place, and a vehicle turns back; one on a round
+     (loop) cannot, and is let by. o.dev is how far he has turned aside, for his heading */
+  walk(o, w, st, dt) {
+    const man = o.kind === 'walk',
+      mg = man ? 0.25 : 0.6,
+      to = (a) => {
+        const x = o.x + Math.cos(w + a) * st,
+          z = o.z - Math.sin(w + a) * st;
+        if (COLL.intrudes(o, x, z, man ? w + a : o.yaw, mg)) return false;
+        if (a && !(o.opt && o.opt.y) && Math.abs(SURF(x, z) - SURF(o.x, o.z)) > 0.4) return false;
+        o.x = x;
+        o.z = z;
+        o.dev = a;
+        return true;
+      };
+    o.stk = o.stk || 0;
+    if (st <= 0) return;
+    if (to(0)) return void (o.stk = Math.max(0, o.stk - dt * 0.5));
+    o.stk += dt;
+    if (man) {
+      const s = o.sd || -1;
+      if (to(s * 0.8) || to(s * 1.5)) return void (o.sd = s);
+      if (to(-s * 0.8) || to(-s * 1.5)) return void (o.sd = -s);
+    }
+    o.v = 0;
+    if (o.stk < (man ? 12 : 30)) return;
+    o.stk = 0;
+    if (o.opt && o.opt.loop) {
+      if (man) o.i = (o.i + 1) % o.pts.length;
+      else (o.x += Math.cos(w) * st), (o.z -= Math.sin(w) * st);
+      return;
+    }
+    if (!man) o.dir = -o.dir;
+    o.i += o.dir;
+    if (o.i < 0 || o.i >= o.pts.length) (o.dir = -o.dir), (o.i += 2 * o.dir);
+  },
   update(dt) {
     COLL.tick(); /* a new frame: every body's position is fetched afresh when it is looked at */
     SURF.settle(); /* once: every ground target down onto the roads, pads and aprons now that they are all built */
@@ -17426,6 +17464,7 @@ const AFLD = {
         av = COLL.avoid(o, Math.max(6 * o.hl, o.v * 45));
         want += av.turn;
       } else {
+        want += o.dev || 0; /* turned aside to go round somebody (walk) */
         /* a vehicle or a man waits while anything is in the way (anything fixed, or anyone ahead of it in the queue) */
         const q = COLL.look(o, o.v * 3 + 4 + o.hl);
         if (q && (q.o.fixed || q.o.prio == null || q.o.prio < o.prio) && q.d < o.hl + 3 + q.o.r) hold = true;
@@ -17433,7 +17472,13 @@ const AFLD = {
       let err = want - o.yaw;
       err = Math.atan2(Math.sin(err), Math.cos(err));
       const rate = o.kind === 'ship' ? 0.07 : o.kind === 'walk' ? 4 : o.kind === 'plane' ? 0.7 : 1.4;
-      o.yaw += Math.max(-rate * dt, Math.min(rate * dt, err));
+      const ty = o.yaw + Math.max(-rate * dt, Math.min(rate * dt, err));
+      /* a vehicle does not swing its tail into somebody beside it: it waits for him to move on (8 s at most) */
+      if ((o.kind === 'veh' || o.kind === 'plane') && (o.swg || 0) < 8 && COLL.intrudes(o, o.x, o.z, ty, 0.3)) (o.swg = (o.swg || 0) + dt), (hold = true);
+      else {
+        o.yaw = ty;
+        o.swg = Math.max(0, (o.swg || 0) - dt * 0.2);
+      }
       const go = hold ? 0 : o.kind === 'ship' ? av.slow : Math.max(0, 1 - Math.abs(err) / 0.7);
       o.v += (o.sp * go - o.v) * Math.min(1, (o.kind === 'ship' ? 0.6 : 2.5) * dt);
       if (o.kind === 'ship') {
@@ -17441,9 +17486,8 @@ const AFLD = {
         o.x += Math.cos(o.yaw) * o.v * dt;
         o.z -= Math.sin(o.yaw) * o.v * dt;
       } else {
-        const st = Math.min(d, o.v * dt);
-        o.x += (dx / d) * st;
-        o.z += (dz / d) * st;
+        o.dev = 0;
+        this.walk(o, Math.atan2(-dz, dx), Math.min(d, o.v * dt), dt);
       }
       if (o.kind === 'ship') {
         /* she rides the ocean's waves (RIDE): the sample points from her length (0.43 x) and her sides 0.08 x it (0.45 of a beam about 0.18 of her length), roll period by size */
