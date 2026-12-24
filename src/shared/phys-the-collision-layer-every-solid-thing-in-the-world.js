@@ -800,7 +800,7 @@ const PHYS = (() => {
     if (!t || t.dead || typeof damage !== 'function' || !(info.E > 0)) return;
     const m = o.m === Infinity || !o.m ? 1e6 : o.m,
       f = info.E / m / (t.type === 'ship' ? EK.ship : EK.other);
-    damage(t, f * (t.hp0 || t.hp || 1));
+    damage(t, f * (t.hp0 || t.hp || 1), true);
   };
   /* ---- the debug view: every collider in green ---- */
   let dbg = null;

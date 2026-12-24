@@ -262,6 +262,7 @@ shared/paint-the-hud-boxes-dom-onto-the-photo.js
 ss301/the-sight-rings-at-her-in-game-guns.js
 ss301/the-objective-marker-roncador-s-next-place.js
 shared/the-objective-marker-where-to-go-next.js
+shared/models-that-appear-in-play-built-while-the-page-loads.js
 shared/the-photo-mode-panel-and-the-shared-frame-loop.js
 shared/the-start-screen-s-way-back-to-kamome-strait.js
 shared/script-close.html

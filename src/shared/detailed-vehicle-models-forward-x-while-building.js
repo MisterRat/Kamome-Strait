@@ -417,9 +417,10 @@ function note(x) {
   note.t = setTimeout(() => (e.style.display = 'none'), 1600);
   if (typeof SIMS !== 'undefined' && SIMS.cur) SIMS.cur.noted(String(x)) /* the simulator keeps it (the PCE: on the radio paper) */;
 }
-function damage(t, d) {
+/* bump: the blow is a collision's (PHYS), not fire: a boat nudging another at her berth calls nobody */
+function damage(t, d, bump) {
   if (t.dead) return;
-  if (typeof AIRSUP !== 'undefined') AIRSUP.hit(t); /* a sea unit or ground installation under fire calls for air support */
+  if (!bump && typeof AIRSUP !== 'undefined') AIRSUP.hit(t); /* a sea unit or ground installation under fire calls for air support */
   t.hp -= d;
   if (t.hp <= 0) killT(t);
 }

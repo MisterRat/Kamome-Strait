@@ -685,7 +685,7 @@ const setHTML = (e, html) => {
   };
 }
 /* VERSION: major.minor. The user decides when the major number changes; the minor number goes up with every change. */
-const VERSION = '1.53';
+const VERSION = '1.54';
 document.querySelectorAll('.verTag').forEach((e) => (e.textContent = 'Version ' + VERSION));
 /* GAME: which game this build is: its name in messages and the prefix of its saved settings (the only place either is written) */
 const GAME = { id: 'pce', name: 'PCE-842', key: 'pce842' };
@@ -2630,14 +2630,24 @@ const SURF = (() => {
     hit = [];
   /* is m a surface: a decal (polygon offset) or a thin flat plate laid over the ground, or one marked userData.surface? Hidden ones count
      too (a far site's apron is hidden while it is far away, and what stands on it is placed then) */
+  /* a geometry's box and ball, measured afresh: a draped apron's vertices are moved after it is made, and a stale bounding sphere hides it
+     from the ray. Once the world is built (settled) a geometry already measured, with the same vertices, is not measured again: a model
+     many vehicles share would be, each time one more of them appears */
+  const KNOWN = new WeakMap();
+  const measure = (g) => {
+    const p = g.attributes.position,
+      k = KNOWN.get(g);
+    if (settled && k && p && k[0] === p && k[1] === p.version && g.boundingBox && g.boundingSphere) return;
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
+    if (settled && p) KNOWN.set(g, [p, p.version]);
+  };
   const isSurf = (m) => {
     if (!m.isMesh || m.isInstancedMesh || m.userData.surface === false) return false; /* false: a ground mesh, never a surface (the tank's fine ground) */
     const mt = m.material;
     if (!mt || Array.isArray(mt) || mt.transparent || mt.type === 'ShaderMaterial') return false;
     const g = m.geometry;
-    /* measured afresh: a draped apron's vertices are moved after it is made, and a stale bounding sphere hides it from the ray */
-    g.computeBoundingBox();
-    g.computeBoundingSphere();
+    measure(g);
     m.updateMatrixWorld(true);
     const b = g.boundingBox.clone().applyMatrix4(m.matrixWorld),
       sx = b.max.x - b.min.x,
@@ -2688,12 +2698,12 @@ const SURF = (() => {
     return false;
   };
   /* the surfaces under a ray straight down (ray caster rc), into hit as three.js's own raycast finds them. three.js tries every triangle of
-     every surface whose ball the ray meets (a road or an apron has thousands); here each surface keeps its triangles by the 16 m
-     square of the map they lie over, and only those of the one square are tried. A surface's squares are made the first time it is
-     looked at, and again if it has moved, been given new vertices (a far chunk's roads: the buffers are used again) or drawn in part */
-  const SQ = 16,
-    IDX = new WeakMap(),
-    skey = (i, j) => (i + 32768) * 65536 + (j + 32768),
+     every surface whose ball the ray meets (a road or an apron has thousands); here each surface keeps its triangles by the square of
+     the map they lie over (16 m, or more on a very wide one), and only those of the one square are tried. A surface's squares are made
+     the first time something stands within its ball, and again if it has moved, been given new vertices (a far chunk's roads: the
+     buffers are used again) or drawn in part. They are two plain arrays (at: where each square's triangles begin in tri), made in a
+     millisecond or two for the longest roads, so it never shows as a hitch */
+  const IDX = new WeakMap(),
     _sp = new THREE.Sphere(),
     _im = new THREE.Matrix4(),
     _ray = new THREE.Ray(),
@@ -2701,6 +2711,7 @@ const SURF = (() => {
     _b = new THREE.Vector3(),
     _c = new THREE.Vector3(),
     _pt = new THREE.Vector3();
+  let BX = new Float64Array(4096) /* scratch: each triangle's x0, x1, z0, z1 */;
   const same = (e, m) => {
     const g = m.geometry,
       ps = g.attributes.position,
@@ -2717,44 +2728,77 @@ const SURF = (() => {
       ps = g.attributes.position,
       ix = g.index,
       d = g.drawRange,
-      M = m.matrixWorld,
-      e = { g, ps, pv: ps.version, ix, iv: ix ? ix.version : 0, d0: d.start, dn: d.count, M: M.elements.slice(), C: new Map(), big: [], x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity },
-      n = Math.min(ix ? ix.count : ps.count, d.start + d.count);
-    for (let k = Math.max(0, d.start); k + 2 < n; k += 3) {
-      _a.fromBufferAttribute(ps, ix ? ix.getX(k) : k).applyMatrix4(M);
-      _b.fromBufferAttribute(ps, ix ? ix.getX(k + 1) : k + 1).applyMatrix4(M);
-      _c.fromBufferAttribute(ps, ix ? ix.getX(k + 2) : k + 2).applyMatrix4(M);
-      const x0 = Math.min(_a.x, _b.x, _c.x) - 0.05,
-        x1 = Math.max(_a.x, _b.x, _c.x) + 0.05,
-        z0 = Math.min(_a.z, _b.z, _c.z) - 0.05,
-        z1 = Math.max(_a.z, _b.z, _c.z) + 0.05;
-      if (!(x1 - x0 < 1e6 && z1 - z0 < 1e6)) continue;
-      e.x0 = Math.min(e.x0, x0);
-      e.x1 = Math.max(e.x1, x1);
-      e.z0 = Math.min(e.z0, z0);
-      e.z1 = Math.max(e.z1, z1);
-      const i0 = Math.floor(x0 / SQ),
-        i1 = Math.floor(x1 / SQ),
-        j0 = Math.floor(z0 / SQ),
-        j1 = Math.floor(z1 / SQ);
-      if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) {
-        e.big.push(k);
-        continue;
+      E = m.matrixWorld.elements,
+      e = { g, ps, pv: ps.version, ix, iv: ix ? ix.version : 0, d0: d.start, dn: d.count, M: E.slice(), sq: 16, nx: 0, nz: 0, at: null, tri: null, big: [], x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity },
+      k0 = Math.max(0, d.start),
+      nt = Math.max(0, Math.floor((Math.min(ix ? ix.count : ps.count, d.start + d.count) - k0) / 3));
+    if (BX.length < nt * 4) BX = new Float64Array(nt * 4);
+    for (let t = 0; t < nt; t++) {
+      let x0 = Infinity,
+        x1 = -Infinity,
+        z0 = Infinity,
+        z1 = -Infinity;
+      for (let c = 0; c < 3; c++) {
+        const k = k0 + t * 3 + c,
+          i = ix ? ix.getX(k) : k,
+          x = ps.getX(i),
+          y = ps.getY(i),
+          z = ps.getZ(i),
+          wx = E[0] * x + E[4] * y + E[8] * z + E[12],
+          wz = E[2] * x + E[6] * y + E[10] * z + E[14];
+        if (wx < x0) x0 = wx;
+        if (wx > x1) x1 = wx;
+        if (wz < z0) z0 = wz;
+        if (wz > z1) z1 = wz;
       }
-      for (let i = i0; i <= i1; i++)
-        for (let j = j0; j <= j1; j++) {
-          const q = skey(i, j),
-            l = e.C.get(q);
-          if (l) l.push(k);
-          else e.C.set(q, [k]);
-        }
+      /* 5 cm to spare; an empty or broken triangle (x1 - x0 not a number) lies nowhere */
+      const ok = x1 - x0 < 1e6 && z1 - z0 < 1e6;
+      BX[t * 4] = x0 -= 0.05;
+      BX[t * 4 + 1] = ok ? (x1 += 0.05) : -Infinity;
+      BX[t * 4 + 2] = z0 -= 0.05;
+      BX[t * 4 + 3] = z1 += 0.05;
+      if (!ok) continue;
+      if (x0 < e.x0) e.x0 = x0;
+      if (x1 > e.x1) e.x1 = x1;
+      if (z0 < e.z0) e.z0 = z0;
+      if (z1 > e.z1) e.z1 = z1;
     }
     IDX.set(m, e);
+    if (!(e.x1 > e.x0)) return e;
+    const cells = () => (e.nx = Math.floor((e.x1 - e.x0) / e.sq) + 1) * (e.nz = Math.floor((e.z1 - e.z0) / e.sq) + 1);
+    while (cells() > 65536) e.sq *= 2;
+    const { sq, nx, nz } = e,
+      at = (e.at = new Int32Array(nx * nz + 1));
+    /* twice over the triangles: how many lie over each square, then which */
+    for (let pass = 0; pass < 2; pass++) {
+      for (let t = 0; t < nt; t++) {
+        const b = t * 4;
+        if (BX[b + 1] === -Infinity) continue;
+        const i0 = Math.floor((BX[b] - e.x0) / sq),
+          i1 = Math.floor((BX[b + 1] - e.x0) / sq),
+          j0 = Math.floor((BX[b + 2] - e.z0) / sq),
+          j1 = Math.floor((BX[b + 3] - e.z0) / sq);
+        if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) {
+          if (pass) e.big.push(k0 + t * 3);
+          continue;
+        }
+        for (let j = j0; j <= j1; j++)
+          for (let i = i0; i <= i1; i++)
+            if (pass) e.tri[at[j * nx + i]++] = k0 + t * 3;
+            else at[j * nx + i + 1]++;
+      }
+      if (!pass) {
+        for (let c = 0; c < nx * nz; c++) at[c + 1] += at[c];
+        e.tri = new Int32Array(at[nx * nz]);
+      }
+    }
+    /* filling moved each beginning on to the next one's: put them back */
+    for (let c = nx * nz; c > 0; c--) at[c] = at[c - 1];
+    at[0] = 0;
     return e;
   };
   const under = (L, rc, hit) => {
-    const O = rc.ray.origin,
-      q = skey(Math.floor(O.x / SQ), Math.floor(O.z / SQ));
+    const O = rc.ray.origin;
     for (const m of L) {
       const g = m.geometry;
       if (!g.isBufferGeometry || !g.attributes.position || g.morphAttributes.position || Array.isArray(m.material)) {
@@ -2762,30 +2806,34 @@ const SURF = (() => {
         continue;
       }
       let e = IDX.get(m);
-      if (!e || !same(e, m)) e = squares(m);
-      if (O.x < e.x0 || O.x > e.x1 || O.z < e.z0 || O.z > e.z1) continue;
-      const l = e.C.get(q);
-      if (!l && !e.big.length) continue;
+      const had = e && same(e, m);
+      if (had && !(O.x >= e.x0 && O.x <= e.x1 && O.z >= e.z0 && O.z <= e.z1)) continue;
       /* from here as three.js's Mesh.raycast does it */
       if (g.boundingSphere === null) g.computeBoundingSphere();
       if (!rc.ray.intersectsSphere(_sp.copy(g.boundingSphere).applyMatrix4(m.matrixWorld))) continue;
+      if (!had) e = squares(m);
+      if (!(O.x >= e.x0 && O.x <= e.x1 && O.z >= e.z0 && O.z <= e.z1)) continue;
+      const c = Math.floor((O.z - e.z0) / e.sq) * e.nx + Math.floor((O.x - e.x0) / e.sq),
+        n0 = e.at[c],
+        n1 = e.at[c + 1],
+        nb = e.big.length;
+      if (n0 === n1 && !nb) continue;
       _ray.copy(rc.ray).applyMatrix4(_im.copy(m.matrixWorld).invert());
       if (g.boundingBox !== null && !_ray.intersectsBox(g.boundingBox)) continue;
       const ps = g.attributes.position,
         ix = g.index,
         sd = m.material.side;
-      for (const T of [l, e.big])
-        if (T)
-          for (const k of T) {
-            _a.fromBufferAttribute(ps, ix ? ix.getX(k) : k);
-            _b.fromBufferAttribute(ps, ix ? ix.getX(k + 1) : k + 1);
-            _c.fromBufferAttribute(ps, ix ? ix.getX(k + 2) : k + 2);
-            const p = sd === THREE.BackSide ? _ray.intersectTriangle(_c, _b, _a, true, _pt) : _ray.intersectTriangle(_a, _b, _c, sd !== THREE.DoubleSide, _pt);
-            if (p === null) continue;
-            _pt.applyMatrix4(m.matrixWorld);
-            const dd = O.distanceTo(_pt);
-            if (dd >= rc.near && dd <= rc.far) hit.push({ distance: dd, point: _pt.clone(), object: m });
-          }
+      for (let u = n0; u < n1 + nb; u++) {
+        const k = u < n1 ? e.tri[u] : e.big[u - n1];
+        _a.fromBufferAttribute(ps, ix ? ix.getX(k) : k);
+        _b.fromBufferAttribute(ps, ix ? ix.getX(k + 1) : k + 1);
+        _c.fromBufferAttribute(ps, ix ? ix.getX(k + 2) : k + 2);
+        const p = sd === THREE.BackSide ? _ray.intersectTriangle(_c, _b, _a, true, _pt) : _ray.intersectTriangle(_a, _b, _c, sd !== THREE.DoubleSide, _pt);
+        if (p === null) continue;
+        _pt.applyMatrix4(m.matrixWorld);
+        const dd = O.distanceTo(_pt);
+        if (dd >= rc.near && dd <= rc.far) hit.push({ distance: dd, point: _pt.clone(), object: m });
+      }
     }
   };
   const f = (x, z) => {
@@ -2820,6 +2868,8 @@ const SURF = (() => {
   };
   /* settle them all again at the next frame (the far sites, built after the page has loaded, are in) */
   f.resettle = () => (settled = false);
+  /* a model's geometries measured ahead (what the first look at one that appears in play would have to do) */
+  f.measured = (o) => o.traverse((m) => m.isMesh && m.geometry && m.geometry.attributes.position && measure(m.geometry));
   f.settle = () => {
     if (settled || typeof T === 'undefined') return;
     settled = true;
@@ -5192,7 +5242,7 @@ const PHYS = (() => {
     if (!t || t.dead || typeof damage !== 'function' || !(info.E > 0)) return;
     const m = o.m === Infinity || !o.m ? 1e6 : o.m,
       f = info.E / m / (t.type === 'ship' ? EK.ship : EK.other);
-    damage(t, f * (t.hp0 || t.hp || 1));
+    damage(t, f * (t.hp0 || t.hp || 1), true);
   };
   /* ---- the debug view: every collider in green ---- */
   let dbg = null;
@@ -18146,9 +18196,10 @@ function note(x) {
   note.t = setTimeout(() => (e.style.display = 'none'), 1600);
   if (typeof SIMS !== 'undefined' && SIMS.cur) SIMS.cur.noted(String(x)) /* the simulator keeps it (the PCE: on the radio paper) */;
 }
-function damage(t, d) {
+/* bump: the blow is a collision's (PHYS), not fire: a boat nudging another at her berth calls nobody */
+function damage(t, d, bump) {
   if (t.dead) return;
-  if (typeof AIRSUP !== 'undefined') AIRSUP.hit(t); /* a sea unit or ground installation under fire calls for air support */
+  if (!bump && typeof AIRSUP !== 'undefined') AIRSUP.hit(t); /* a sea unit or ground installation under fire calls for air support */
   t.hp -= d;
   if (t.hp <= 0) killT(t);
 }
@@ -39698,6 +39749,29 @@ function objHud() {
   g.strokeStyle = 'rgba(0,0,0,0.75)';
   g.strokeText(t, tx, ty);
   g.fillText(t, tx, ty);
+}
+/* ---------- models that appear in play, built while the page loads ----------
+   Some models are made the first time they are wanted, and kept: both sides' fighters when a flight is called up, the convoy's trucks as
+   each kind first drives out. Made in play, each stopped the picture for a twentieth of a second or more, just as a fight began. Here
+   each is made once as the page loads, where it is not noticed. The P-51 is copied from the player's own aircraft's visible parts,
+   so made now it is also whole, whichever view the player is in when it is first wanted.
+   A new model that first appears in play is added here.
+   The same for the shaders: the graphics driver compiles one the first time a thing that needs it is drawn (a wreck, another country's
+   ground), and the picture waits. All the scene's, and these models', are compiled now. */
+{
+  const ahead = [
+    () => buildEnemy().g,
+    () => P51DISP.make({ gear: false }).g,
+    ...['jeep', 'supply', 'tanker', 'apc'].map((t) => () => new THREE.Mesh(VM.makeDriven(t, SP[t].s))),
+  ];
+  const G = new THREE.Group();
+  for (const f of ahead) G.add(f());
+  SURF.measured(G);
+  scene.add(G);
+  /* a weathered material is given its patch as it is first drawn (the geometry kit): it must have it before it is compiled */
+  scene.traverse((o) => o.isMesh && o.geometry && o.geometry.attributes.wxa && THREE.Mesh.prototype.onBeforeRender.call(o, R, scene, cam, o.geometry, o.material));
+  R.compile(scene, cam);
+  scene.remove(G);
 }
 /* the photo mode panel */
 $$('pmPhoto').onclick = () => photoEnter();
