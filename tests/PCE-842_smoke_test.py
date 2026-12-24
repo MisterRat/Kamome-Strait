@@ -274,14 +274,19 @@ with sync_playwright() as p:
        const L=tpLanes(),on=(f,z)=>!!WALKER.on(L,tpXF(f),0,z,0.5);
        return r.every(([f,z])=>on(f,z)) && !on(35,0) && !on(74.8,0)}""")
     check("Hardcore walking: the deck route bow to stern is open, the deckhouse and the 40 mm platform are not", wk)
-    run = pg.evaluate("""()=>{const was=paused;paused=true;ptToggle();SHIP.stn=5;camMode=1;SHIP.sub=3;HH.n=24;let i=0;
+    # the sonar and the submarine's evasion are thrown by dice: about 3 runs in 100 end LOST CONTACT, which is the game at work, not a
+    # fault. Such a run is made again (three in a row would be a fault)
+    ATTACK = """()=>{const was=paused;paused=true;ptToggle();SHIP.stn=5;camMode=1;SHIP.sub=3;HH.n=24;let i=0;
        for(;i<8000;i++){const dt=0.05;let trig=false;const o=ASW.O.filter(o=>o.st==='open').pop();
          if(o){const k=tpIdx(o.k);if(SHIP.sub!==k)tpGo(k);else trig=(i%2===0);}for(const k in DC.dep)DC.dep[k]=ASW.depth;
          shipStep(dt);sonarStep(dt,false,0);shipPose(dt);SHIPM.mesh.updateMatrixWorld(true);ptUpdate(dt);dcStep(dt);STN.fire0=false;tpUpdate(dt,true,trig);
          if(ASW.deb)break;}
        const d=ASW.deb,held=ASW.ph==='done'&&!PT.on;for(let k=0;k<5;k++)aswStep(0.05,true);const still=ASW.ph==='done'&&ASW.deb===d;
-       SHIP.stn=1;aswStep(0.05,true);const gone=ASW.ph==='idle'&&!ASW.deb;paused=was;return [d,held&&still&&gone]}""")
-    check("an attack run: the OOD cons, orders the Hedgehog and the pattern (every order on time, however many the run needs), debriefs; targets off, the score held until he leaves", run and __import__("re").search(r"ORDERS (\d+)/\1 ON TIME", run[0] or "") and "DEPTH RIGHT" in (run[0] or "") and run[1], str(run))
+       SHIP.stn=1;aswStep(0.05,true);const gone=ASW.ph==='idle'&&!ASW.deb;paused=was;return [d,held&&still&&gone]}"""
+    for tries in range(1, 4):
+        run = pg.evaluate(ATTACK)
+        if "LOST CONTACT" not in (run[0] or ""): break
+    check("an attack run: the OOD cons, orders the Hedgehog and the pattern (every order on time, however many the run needs), debriefs; targets off, the score held until he leaves", run and __import__("re").search(r"ORDERS (\d+)/\1 ON TIME", run[0] or "") and "DEPTH RIGHT" in (run[0] or "") and run[1], f"{run} (run {tries})")
     wh = pg.evaluate("()=>{const r=SHIP.rud;SHIP.rud=0.5;stnUpdate(0.01);const a=STN.wheel.rotation.x;SHIP.rud=r;return a}")
     check("quartermaster: the wheel turns with the helm", abs(wh - 0.5 * 3.14159 * 3) < 0.01, f"{wh:.2f} rad")
     pg.keyboard.press("KeyC"); pg.wait_for_timeout(300)

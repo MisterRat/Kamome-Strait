@@ -236,6 +236,10 @@ const GX = (() => {
      object (the code that moves, sinks or claims it is untouched); one marked m.userData.player (the player's own) keeps its near
      form. A mesh without vertex colours is left as it is. */
   const FARS = new WeakMap() /* a geometry's distant form, made once for all its copies */;
+  /* metres as seen through a sight: 1 at the ordinary 65 degree view and any wider one, less through a glass (a 6 power sight about 1/6),
+     so what a sight or the periscope brings near keeps its near form for as much further off */
+  const TAN65 = Math.tan((65 * Math.PI) / 360),
+    glass = (c) => (c.isPerspectiveCamera ? Math.min(1, Math.tan((c.fov * Math.PI) / 360) / TAN65) : 1);
   const far = (m, cell, at, ready) => {
     const near = m.geometry;
     if (!ready && (!near || !near.attributes.position || !near.attributes.position.count || !near.attributes.color || !near.attributes.normal)) return m; /* empty (its model comes later) or not vertex coloured */
@@ -246,7 +250,8 @@ const GX = (() => {
     m.userData.near = near;
     m.userData.far = f;
     m.onBeforeRender = (r, s, c) => {
-      const g = !m.userData.player && m.getWorldPosition(wp).distanceToSquared(c.position) > d2 ? f : near;
+      const k = glass(c),
+        g = !m.userData.player && m.getWorldPosition(wp).distanceToSquared(c.position) * k * k > d2 ? f : near;
       if (m.geometry !== g) m.geometry = g;
     };
     return m;
